@@ -406,7 +406,7 @@ function render(){
 if(S.adj===undefined)S.adj=0;
 const ids=['fx','age','interest','base','isaT','isaY','hi','hiO','target','adj'];
 const money=el=>{const raw=el.value,pos=el.selectionStart??raw.length,dig=raw.slice(0,pos).replace(/[^0-9]/g,'').length,v=raw.replace(/[^0-9]/g,''),f=v?Number(v).toLocaleString('ko-KR'):'';el.value=f;let c=0,n=0;while(c<f.length&&n<dig){if(/[0-9]/.test(f[c]))n++;c++}try{el.setSelectionRange(c,c)}catch(_){}};
-ids.forEach(k=>{const e=$(k);e.value=e.classList.contains('money')?fmtN(S[k]):S[k];if(e.classList.contains('money'))e.addEventListener('input',()=>money(e));e.addEventListener('input',()=>{S[k]=e.tagName==='SELECT'&&k!=='isaT'?e.value:num(e.value);render()})});
+ids.forEach(k=>{const e=$(k);e.value=e.classList.contains('money')?fmtN(S[k]):S[k];if(e.classList.contains('money'))e.addEventListener('input',()=>money(e));e.addEventListener('input',()=>{S[k]=e.tagName==='SELECT'&&k!=='isaT'?e.value:num(e.value);if(k==='age')drawRows();render()})});
 ['hdAuto','hiDed'].forEach(k=>{$(k).checked=!!S[k];$(k).addEventListener('change',e=>{S[k]=e.target.checked;render()})});
 const rows=$('rows');
 const applyPre=(h,p)=>{h.edit=false;Object.assign(h,{pre:p.id,n:p.n,code:p.code||'',t:p.t,p:p.p,d:p.d,fq:p.fq,mo:(p.mo||[]).join(','),r:p.r??100,man:false,rMan:false});if(p.t==='us')h.acc='gen'};
@@ -430,7 +430,7 @@ rows.addEventListener('input',e=>{if(e.target.classList.contains('money'))money(
    if(uniq){applyPre(h,it);drawRows();const f=document.querySelector(`.h[data-i="${i}"] [data-k="${k}"]`);if(f){f.focus();f.setSelectionRange(f.value.length,f.value.length)}}
    else h[key]=k==='name'?v:V}}
  else if(k==='t'){h.t=e.target.value;if(h.t==='us')h.acc='gen';drawRows()}
- else if(k==='mode'||k==='fq'){h[k]=e.target.value;drawRows()}
+ else if(k==='mode'||k==='fq'||k==='acc'){h[k]=e.target.value;drawRows()}
  else{h[k]=e.target.value;if(k==='p'||k==='d')h.man=true;if(k==='r')h.rMan=true}
  render()});
 rows.addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.target.dataset.k==='name'||e.target.dataset.k==='code')){e.preventDefault();e.target.blur()}});
