@@ -14,135 +14,166 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Inter:wght@400;500;600&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-/* VOICE: 차분하고 정확한 계기판 — 돈 계산 도구답게 숫자가 주인공
-   IDEA: 은퇴 후 매달 들어오는 '월급 명세서'를 읽는 계기판(control room)
-   PICTURE: 왼쪽의 큰 세후 월배당 판독창 + 12개월 입금 막대, 세금 구성 막대
-   COLOUR and TYPE: steel #d5dbe0 바탕, 검정·흰색, 경고 빨강 #e8251a / 밤 #16191c · Inter Tight + Inter + Noto Sans KR
-   LAYOUT: 40% 판독창(고정) + 오른쪽 얇은 입력 스트립들, 600px 이하에선 제목→판독창→입력 */
-:root{color-scheme:light dark;--bg:light-dark(#d5dbe0,#16191c);--panel:light-dark(#ffffff,#1f2428);--ink:light-dark(#0b0d0e,#eef1f3);--mute:light-dark(#57626b,#9aa6ae);--line:light-dark(#c3cbd1,#323a40);--red:#e8251a;--read:#0b0d0e;--readink:#f4f6f7;--field:light-dark(#f1f4f6,#15191c)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+/* VOICE: 밝고 기분 좋은 은퇴 설계 노트 — 숫자는 정확하게, 분위기는 산뜻하게
+   IDEA: 매달 통장에 꽂히는 '두 번째 월급' 명세서와 목표 게이지
+   PICTURE: 민트 띠 위의 큰 실수령액 + 목표 달성 링, 그 아래 포트폴리오 도넛·월별 입금·경계선 카드
+   COLOUR and TYPE: 흰 바탕, 민트 #c6efd9 띠, 짙은 초록 #0e5a3c, 코랄 #ff6a3d 강조 · Inter Tight + Inter + Noto Sans KR
+   LAYOUT: 상단 민트 히어로(결과) → 흰 바탕 입력 카드 → 세금 규칙, 700px 이하 1단 */
+:root{color-scheme:light;--bg:#ffffff;--mint:#c6efd9;--mint2:#e8f8ef;--deep:#0e5a3c;--coral:#ff6a3d;--warnc:#c2410c;--panel:#ffffff;--ink:#10231b;--mute:#4f6359;--line:#d6e3dc;--field:#f6faf8}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,'Noto Sans KR',system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3,.num{font-family:'Inter Tight','Noto Sans KR',sans-serif}
+h1,h2,h3,.big{font-family:'Inter Tight','Noto Sans KR',sans-serif}
 .band{padding:clamp(20px,3.5vw,48px) max(4vw,16px)}
 .wrap{max-width:1240px;margin:0 auto}
-header h1{font-size:clamp(30px,4.4vw,46px);line-height:1.05;margin:0 0 8px;text-wrap:balance;font-weight:700}
-header p{margin:0;color:var(--mute);max-width:68ch}
-.grid{display:block}
-.read{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) minmax(0,.9fr);gap:28px;margin-bottom:20px}
-.c1,.c2,.c3{min-width:0}
-.pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
-.pair .strip{margin-bottom:12px}
-.pair .f{grid-template-columns:repeat(2,minmax(0,1fr))}
-.mini{position:fixed;top:0;left:0;right:0;z-index:5;display:flex;flex-wrap:wrap;gap:4px 20px;align-items:center;padding:10px max(4vw,16px);background:var(--read);color:#a9b3ba;font-size:14px;transform:translateY(-110%);transition:transform .2s ease}
-.mini b{color:var(--readink);font:600 17px 'Inter Tight','Noto Sans KR';white-space:nowrap}
-.mini.on{transform:none}
-.read{background:var(--read);color:var(--readink);border-radius:14px;padding:24px}
-.read .lab{font-size:14px;color:#a9b3ba}
-.big{font-size:clamp(40px,6vw,64px);font-weight:700;line-height:1.02;letter-spacing:-.02em;white-space:nowrap}
-.big small{font-size:.42em;font-weight:600;margin-left:4px}
-.kv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:18px 0}
-.kv div{border-top:1px solid #2c3338;padding-top:8px}
-.kv b{display:block;font:600 19px 'Inter Tight','Noto Sans KR';white-space:nowrap}
-.kv span{font-size:13px;color:#a9b3ba}
-.cal{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px;align-items:end;height:110px;margin-top:6px}
+.top{background:var(--mint);padding:clamp(24px,4vw,48px) max(4vw,16px) clamp(28px,4vw,52px)}
+.brand{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:600;color:var(--deep);margin-bottom:10px}
+.brand i{width:10px;height:10px;border-radius:50%;background:var(--coral);display:inline-block}
+header h1{font-size:clamp(30px,4.4vw,46px);line-height:1.05;margin:0 0 8px;text-wrap:balance;font-weight:700;color:var(--deep)}
+header p{margin:0;color:#2f4a3e;max-width:70ch}
+#dataInfo{margin:10px 0 0!important;font-size:14px;color:#2f4a3e!important}
+.hero{margin-top:24px;display:grid;gap:16px}
+.htop{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px}
+.card{background:var(--panel);border-radius:16px;padding:22px;box-shadow:0 1px 0 rgba(14,90,60,.08),0 10px 30px -18px rgba(14,90,60,.35)}
+.card h3{font-size:16px;margin:0 0 12px;font-weight:600;display:flex;justify-content:space-between;gap:8px;color:var(--ink)}
+.card h3 span{font:500 14px Inter,'Noto Sans KR';color:var(--mute)}
+.lab{font-size:15px;color:var(--mute);font-weight:500}
+.big{font-size:clamp(46px,7vw,78px);font-weight:700;line-height:1;letter-spacing:-.02em;white-space:nowrap;color:var(--deep);margin:6px 0 4px}
+.big small{font-size:.36em;font-weight:600;margin-left:6px;color:var(--ink)}
+.kv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:16px 0 4px}
+.kv div{background:var(--mint2);border-radius:10px;padding:10px 12px}
+.kv b{display:block;font:600 19px 'Inter Tight','Noto Sans KR';white-space:nowrap;color:var(--ink)}
+.kv span{font-size:13px;color:var(--mute)}
+.adj{display:grid;grid-template-columns:auto minmax(0,1fr) 3.6em;gap:12px;align-items:center;margin-top:12px;font-size:14px;color:var(--mute);font-weight:500}
+.adj input{height:44px;padding:0;border:0;background:transparent;accent-color:var(--coral)}
+.adj b{color:var(--ink);text-align:right;font-variant-numeric:tabular-nums}
+.goal{display:grid;grid-template-columns:132px minmax(0,1fr);gap:18px;align-items:center}
+.ring{position:relative;width:132px;height:132px}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring div{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.ring b{font:700 26px 'Inter Tight','Noto Sans KR';color:var(--deep)}
+.ring span{font-size:12px;color:var(--mute)}
+.goal label{color:var(--mute);font-weight:500}
+#tgtOut{font:600 20px 'Inter Tight','Noto Sans KR';margin-top:14px;color:var(--ink)}
+#tgtNote{font-size:14px;color:var(--mute);margin:4px 0 0}
+.cards{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr) minmax(0,.95fr);gap:16px}
+.donuts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.donuts figure{margin:0;text-align:center}
+.donuts svg{width:100%;max-width:150px;aspect-ratio:1;display:block;margin:0 auto}
+.donuts figcaption{font-size:13px;color:var(--mute);margin-top:4px}
+.legend{list-style:none;margin:0;padding:0;font-size:14px}
+.legend li{display:grid;grid-template-columns:12px minmax(0,1fr) 4.2em 4.2em;gap:8px;align-items:center;padding:6px 0;border-top:1px solid var(--line)}
+.legend li.hd{border-top:0;color:var(--mute);font-size:12px;padding-bottom:2px}
+.legend i{width:12px;height:12px;border-radius:3px;display:block}
+.legend em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.legend span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cal{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:5px;align-items:end;height:130px}
 .cal div{display:flex;flex-direction:column;justify-content:flex-end;height:100%;text-align:center}
-.cal i{display:block;background:#e9edf0;border-radius:3px 3px 0 0;min-height:2px}
-.cal i.t{background:var(--red)}
-.cal em{font-style:normal;font-size:13px;color:#a9b3ba;margin-top:4px}
-.sec{font-size:13px;color:#a9b3ba;margin:20px 0 8px;display:flex;justify-content:space-between;gap:8px}
-.bars .r{display:grid;grid-template-columns:8.5em minmax(0,1fr) auto;gap:8px;align-items:center;font-size:14px;margin:6px 0}
-.bars .t{height:8px;background:#22282d;border-radius:4px;overflow:hidden}
-.bars .t i{display:block;height:100%;background:var(--red)}
+.cal i{display:block;background:#7fd3a8;border-radius:5px 5px 2px 2px;min-height:3px}
+.cal i.t{background:var(--coral)}
+.cal em{font-style:normal;font-size:12px;color:var(--mute);margin-top:4px}
+.bars .r{display:grid;grid-template-columns:7.5em minmax(0,1fr) auto;gap:8px;align-items:center;font-size:14px;margin:7px 0}
+.bars .t{height:10px;background:var(--mint2);border-radius:5px;overflow:hidden}
+.bars .t i{display:block;height:100%;background:var(--coral);border-radius:5px}
 .bars .r b{font-weight:600;white-space:nowrap}
-.meter{margin:10px 0}
-.meter .top{display:flex;justify-content:space-between;font-size:14px;gap:8px}
-.meter .t{height:10px;background:#22282d;border-radius:5px;position:relative;margin-top:4px;overflow:hidden}
-.meter .t i{display:block;height:100%;background:#e9edf0}
-.meter.over .t i{background:var(--red)}
-.meter.over .top b{color:#ff6a60}
-.note{font-size:13px;color:#a9b3ba;margin-top:14px}
-.adj{display:grid;grid-template-columns:auto minmax(0,1fr) 3.5em;gap:10px;align-items:center;margin-top:12px;font-size:14px;color:#a9b3ba}
-.adj input{height:44px;padding:0;border:0;background:transparent;accent-color:var(--red)}
-.adj b{color:var(--readink);text-align:right;font-variant-numeric:tabular-nums}
+.meter{margin:0 0 14px}
+.meter .top{display:flex;justify-content:space-between;font-size:14px;gap:8px;font-weight:500}
+.meter .top b{white-space:nowrap}
+.meter .t{height:10px;background:var(--mint2);border-radius:5px;margin-top:6px;overflow:hidden}
+.meter .t i{display:block;height:100%;background:#2fae73;border-radius:5px}
+.meter.over .t i{background:var(--coral)}
+.meter.over .top b{color:var(--warnc)}
+.meter .note{margin-top:4px}
+.note{font-size:13px;color:var(--mute);margin:12px 0 0}
+.mini{position:fixed;top:0;left:0;right:0;z-index:5;display:flex;flex-wrap:wrap;gap:4px 20px;align-items:center;padding:10px max(4vw,16px);background:#fff;color:var(--mute);font-size:14px;box-shadow:0 4px 16px rgba(14,90,60,.15);border-bottom:3px solid var(--mint);transform:translateY(-120%);transition:transform .2s ease}
+.mini b{color:var(--deep);font:700 17px 'Inter Tight','Noto Sans KR';white-space:nowrap}
+.mini.on{transform:none}
 .info{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;margin-top:10px;font-size:14px;color:var(--mute)}
 .info b{color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
 .info button{min-height:40px;padding:0 12px;font-size:14px;margin-left:auto}
-.strip{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:12px}
-.strip h2{font-size:20px;margin:0 0 4px;font-weight:600}
+.strip{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:16px}
+.strip h2{font-size:21px;margin:0 0 4px;font-weight:600;color:var(--deep)}
 .strip .sub{font-size:14px;color:var(--mute);margin:0 0 12px}
-.h{border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:10px;background:var(--field)}
+.h{border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:10px;background:var(--field);border-left:5px solid var(--hc,#2fae73)}
 .f{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .f.w2>*:first-child{grid-column:span 2}
 label{display:flex;flex-direction:column;font-size:13px;color:var(--mute);gap:3px}
 input,select,button{font:inherit;font-size:16px;color:var(--ink)}
-input,select{height:44px;border:1px solid var(--line);border-radius:8px;background:var(--panel);padding:0 10px;width:100%}
-input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--red);outline-offset:1px}
+input,select{height:44px;border:1px solid var(--line);border-radius:8px;background:#fff;padding:0 10px;width:100%}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--coral);outline-offset:1px}
+input:disabled,select:disabled{background:var(--mint2);color:var(--mute)}
 input[type=number]{text-align:right;font-variant-numeric:tabular-nums}
-button{min-height:44px;border-radius:8px;border:1px solid var(--ink);background:var(--ink);color:var(--panel);padding:0 16px;cursor:pointer;font-weight:600}
-button.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+button{min-height:44px;border-radius:10px;border:1px solid var(--deep);background:var(--deep);color:#fff;padding:0 16px;cursor:pointer;font-weight:600}
+button.ghost{background:#fff;color:var(--deep);border-color:var(--line)}
+button:hover{filter:brightness(1.08)}
 .res{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:10px;font-size:14px;align-items:center}
-.res b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.res b{font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--deep)}
 .res .x{margin-left:auto}
-.warn{color:var(--red);font-size:13px;margin-top:6px}
+.warn{color:var(--warnc);font-size:13px;margin-top:6px}
 .chk{flex-direction:row;align-items:center;gap:8px;font-size:15px;color:var(--ink);min-height:44px}
-.chk input{width:20px;height:20px}
-.tgt{display:flex;gap:10px;flex-wrap:wrap;align-items:end}
-.tgt label{flex:1 1 200px}
-.tgt .out{font:600 22px 'Inter Tight','Noto Sans KR';margin-top:10px}
+.chk input{width:20px;height:20px;accent-color:var(--deep)}
 table{width:100%;border-collapse:collapse;font-size:14px}
 th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
 th:first-child,td:first-child{text-align:left;white-space:normal}
 th{color:var(--mute);font-weight:500}
 .rules{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.rules div{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
-.rules h3{margin:0 0 6px;font-size:18px}
+.rules div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px}
+.rules h3{margin:0 0 6px;font-size:18px;color:var(--deep)}
 .rules p{margin:0;font-size:15px;color:var(--mute)}
-.src{font-size:14px;color:var(--mute)}.src a{color:var(--ink)}
+.src{font-size:14px;color:var(--mute)}.src a{color:var(--deep)}
+.rulesband{background:var(--field)}
 pre,.scroll{overflow-x:auto}
-@media(max-width:1000px){.read{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.c3{grid-column:1/-1}}
-@media(max-width:700px){.read{grid-template-columns:minmax(0,1fr);gap:8px}.pair{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:600px){.f{grid-template-columns:repeat(2,minmax(0,1fr))}.rules{grid-template-columns:minmax(0,1fr)}.kv{grid-template-columns:repeat(2,minmax(0,1fr))}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mute)}.stack td:empty{display:none}}
-@media(prefers-reduced-motion:no-preference){.cal i,.bars .t i,.meter .t i{transition:height .35s ease,width .35s ease}}
+@media(max-width:1000px){.cards{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.cards .card:last-child{grid-column:1/-1}.htop{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:700px){.cards{grid-template-columns:minmax(0,1fr)}.kv{grid-template-columns:repeat(2,minmax(0,1fr))}.goal{grid-template-columns:104px minmax(0,1fr)}.ring{width:104px;height:104px}}
+@media(max-width:600px){.f{grid-template-columns:repeat(2,minmax(0,1fr))}.rules{grid-template-columns:minmax(0,1fr)}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mute)}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:no-preference){.cal i,.bars .t i,.meter .t i,.ring circle{transition:height .35s ease,width .35s ease,stroke-dasharray .5s ease}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
-<header class="band"><div class="wrap">
+<header class="top"><div class="wrap">
+<div class="brand"><i></i>집사 시루의 파이어 계산기</div>
 <h1>월배당 세후 계산기</h1>
 <p>종목과 투입금액(또는 주식 수)만 넣으면 세전·세후 월배당을 바로 보여줘요. 배당소득세, 미국 원천징수, 금융소득종합과세, 고배당 분리과세, ISA·연금계좌, 건강보험료까지 2026년 11월 기준 제도로 함께 계산합니다.</p>
 <p id="dataInfo" style="margin:10px 0 0;font-size:14px;color:var(--mute)">시세 데이터를 불러오는 중이에요…</p>
-</div></header>
 
-<main class="band" style="padding-top:0"><div class="wrap grid">
-<aside class="read" id="read" aria-live="polite">
-  <div class="c1">
-  <div class="lab" id="netLab">세금·건보료 뺀 실수령 월배당 (연평균)</div>
-  <div class="big num" id="netM">0<small>원</small></div>
-  <div class="adj"><label for="adj">배당 변화 가정</label><input type="range" id="adj" min="-50" max="30" step="5"><b id="adjV">0%</b></div>
-  <div class="kv">
-    <div><b class="num" id="grossM">0원</b><span>세전 월배당</span></div>
-    <div><b class="num" id="netY">0원</b><span>세후 연배당</span></div>
-    <div><b class="num" id="effR">0%</b><span>실효 부담률</span></div>
-    <div><b class="num" id="inv">0원</b><span>총 투자금</span></div>
-    <div><b class="num" id="yld">0%</b><span>세전 배당률</span></div>
-    <div><b class="num" id="nyld">0%</b><span>세후 배당률</span></div>
+<section class="hero" id="read" aria-live="polite">
+ <div class="htop">
+  <div class="card">
+   <div class="lab" id="netLab">세금·건보료 빼고 매달 들어오는 돈</div>
+   <div class="big" id="netM">0<small>원</small></div>
+   <div class="adj"><label for="adj">배당이 변하면?</label><input type="range" id="adj" min="-50" max="30" step="5"><b id="adjV">0%</b></div>
+   <div class="kv">
+    <div><b id="grossM">0원</b><span>세전 월배당</span></div>
+    <div><b id="netY">0원</b><span>세후 연배당</span></div>
+    <div><b id="effR">0%</b><span>세금·건보료 부담률</span></div>
+    <div><b id="inv">0원</b><span>총 투자금</span></div>
+    <div><b id="yld">0%</b><span>세전 배당률</span></div>
+    <div><b id="nyld">0%</b><span>세후 배당률</span></div>
+   </div>
   </div>
+  <div class="card">
+   <h3>파이어 목표까지</h3>
+   <div class="goal">
+    <div class="ring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="50" fill="none" stroke="#e8f8ef" stroke-width="14"/><circle id="ringArc" cx="60" cy="60" r="50" fill="none" stroke="#2fae73" stroke-width="14" stroke-linecap="round" stroke-dasharray="0 400"/></svg><div><b id="goalPct">0%</b><span>달성</span></div></div>
+    <div><label>목표 세후 월배당 (원)<input type="number" id="target" step="100000"></label></div>
+   </div>
+   <div id="tgtOut"></div>
+   <p id="tgtNote"></p>
   </div>
-  <div class="c2">
-  <div class="sec" style="margin-top:0"><span>월별 예상 입금 (세전, 빨강은 최대 달)</span><span id="calMax"></span></div>
-  <div class="cal" id="cal"></div>
-  <div class="sec"><span>연간 세금·건보료 구성</span><span id="taxTot"></span></div>
-  <div class="bars" id="bars"></div>
-  </div>
-  <div class="c3">
-  <div class="sec" style="margin-top:0"><span>경계선 체크</span></div>
-  <div id="meters"></div>
-  <p class="note" id="msg"></p>
-  </div>
-</aside>
+ </div>
+ <div class="cards">
+  <div class="card"><h3>포트폴리오 구성</h3>
+   <div class="donuts"><figure><svg id="dInv" viewBox="0 0 120 120" role="img" aria-label="투자금 비중"></svg><figcaption>투자금 비중</figcaption></figure><figure><svg id="dDiv" viewBox="0 0 120 120" role="img" aria-label="배당 비중"></svg><figcaption>배당 비중</figcaption></figure></div>
+   <ul class="legend" id="legend"></ul></div>
+  <div class="card"><h3>월별 예상 입금 <span id="calMax"></span></h3><div class="cal" id="cal"></div>
+   <h3 style="margin-top:20px">연간 세금·건보료 <span id="taxTot"></span></h3><div class="bars" id="bars"></div></div>
+  <div class="card"><h3>경계선 체크</h3><div id="meters"></div><p class="note" id="msg"></p></div>
+ </div>
+</section>
+</div></header>
 <div class="mini" id="mini" aria-hidden="true"><span>실수령 월 <b id="miniN">0원</b></span><span>세전 월 <b id="miniG">0원</b></span><span id="miniA"></span></div>
 
+<main class="band"><div class="wrap">
 <section>
   <div class="strip">
     <h2>보유 종목</h2>
@@ -155,7 +186,6 @@ pre,.scroll{overflow-x:auto}
     </div>
   </div>
 
-  <div class="pair">
   <div class="strip">
     <h2>내 상황</h2>
     <p class="sub">세금은 개인별로 달라져요. 파이어 이후라면 근로소득 칸은 0으로 두면 됩니다.</p>
@@ -174,17 +204,6 @@ pre,.scroll{overflow-x:auto}
   </div>
 
   <div class="strip">
-    <h2>목표 월배당 역산</h2>
-    <p class="sub">지금 비중 그대로 금액만 키운다면, 세금·건보료 뺀 실수령이 목표에 닿으려면 얼마가 필요할까요?</p>
-    <div class="tgt">
-      <label>목표 세후 월배당 (원)<input type="number" id="target" step="100000"></label>
-    </div>
-    <div class="tgt out" id="tgtOut"></div>
-    <p class="sub" id="tgtNote" style="margin-top:6px"></p>
-  </div>
-
-  </div>
-  <div class="strip">
     <h2>종목별 결과</h2>
     <table class="stack"><thead><tr><th>종목</th><th>계좌</th><th>세전 월</th><th>세금(연)</th><th>세후 월</th></tr></thead><tbody id="tbl"></tbody></table>
     <p class="sub" style="margin-top:8px">종합과세 추가분은 일반계좌 과세 배당 비율로 나눠 배분한 값이에요. 건보료는 종목별로 나누지 않았어요.</p>
@@ -192,8 +211,8 @@ pre,.scroll{overflow-x:auto}
 </section>
 </div></main>
 
-<section class="band" style="padding-top:0"><div class="wrap">
-<h2 style="font-size:32px;margin:0 0 14px;line-height:1.1">계산에 쓴 2026년 세금 규칙</h2>
+<section class="band rulesband"><div class="wrap">
+<h2 style="font-size:32px;margin:0 0 14px;line-height:1.1;color:var(--deep)">계산에 쓴 2026년 세금 규칙</h2>
 <div class="rules">
   <div><h3>기본 배당소득세 15.4%</h3><p>국내 주식 배당과 국내상장 ETF 분배금(과세대상분)은 소득세 14% + 지방소득세 1.4%를 떼고 들어와요. 연 금융소득 2,000만원 이하면 여기서 끝나요.</p></div>
   <div><h3>미국 직상장은 15%</h3><p>JEPI·SCHD처럼 미국에 상장된 종목은 미국에서 15%를 먼저 떼요. 한국 세율 14%보다 높아서 2,000만원 이하면 추가 납부가 없고, 넘으면 종합과세 때 외국납부세액공제를 받아요.</p></div>
@@ -306,9 +325,18 @@ function monthly(R){
   if(!mo.length)mo={Q:[3,6,9,12],S:[6,12],A:[12]}[f];mo.forEach(x=>m[x-1]+=r.gross/n/(mo.length/n))});
  return m;
 }
+const COL=['#1f9d68','#ff7a45','#3b6fe0','#f2b300','#8b5cf6','#0fb5c0'],OTH='#b7c4bd';
+function groups(R){const m=new Map();R.forEach(r=>{const k=(r.h.code||r.h.n||'?').toUpperCase();const g=m.get(k)||{k,n:r.h.n||r.h.code||'이름 없음',inv:0,gross:0};g.inv+=r.inv;g.gross+=r.gross;m.set(k,g)});
+ let a=[...m.values()].filter(g=>g.inv>0||g.gross>0).sort((x,y)=>y.inv-x.inv);
+ if(a.length>6){const rest=a.slice(5);a=a.slice(0,5);a.push({k:'_etc',n:`기타 ${rest.length}종목`,inv:rest.reduce((s,g)=>s+g.inv,0),gross:rest.reduce((s,g)=>s+g.gross,0)})}
+ a.forEach((g,i)=>g.c=g.k==='_etc'?OTH:COL[i%COL.length]);return a}
+function donut(svg,parts,center,sub){const tot=parts.reduce((s,p)=>s+p.v,0),C=2*Math.PI*44;let off=0;
+ svg.innerHTML=`<circle cx="60" cy="60" r="44" fill="none" stroke="#e8f8ef" stroke-width="18"/>`+(tot>0?parts.filter(p=>p.v>0).map(p=>{const L=p.v/tot*C,seg=`<circle cx="60" cy="60" r="44" fill="none" stroke="${p.c}" stroke-width="18" stroke-dasharray="${Math.max(0,L-1.5)} ${C}" stroke-dashoffset="${-off}" transform="rotate(-90 60 60)"/>`;off+=L;return seg}).join(''):'')+
+ `<text x="60" y="58" text-anchor="middle" font-size="15" font-weight="700" fill="#0e5a3c" font-family="Inter Tight,Noto Sans KR">${esc(center)}</text><text x="60" y="75" text-anchor="middle" font-size="10" fill="#4f6359" font-family="Inter,Noto Sans KR">${esc(sub)}</text>`}
+const short=n=>{n=Math.round(n);return n>=1e8?(n/1e8).toFixed(1).replace(/\.0$/,'')+'억':n>=1e4?Math.round(n/1e4).toLocaleString('ko-KR')+'만':n.toLocaleString('ko-KR')};
 function render(){
  const c=calc(1);
- const a=num(S.adj);$('adjV').textContent=(a>0?'+':'')+a+'%';$('netLab').textContent='세금·건보료 뺀 실수령 월배당 (연평균)'+(a?` · 배당 ${a>0?'+':''}${a}% 가정`:'');
+ const a=num(S.adj);$('adjV').textContent=(a>0?'+':'')+a+'%';$('netLab').textContent='세금·건보료 빼고 매달 들어오는 돈 (연평균)'+(a?` · 배당 ${a>0?'+':''}${a}% 가정`:'');
  $('netM').innerHTML=esc(Math.round(c.net/12).toLocaleString('ko-KR'))+'<small>원</small>';
  $('grossM').textContent=man(c.gross/12);$('netY').textContent=man(c.net);
  $('effR').textContent=pct(c.gross?(c.tax+c.hiD)/c.gross:0);$('inv').textContent=man(c.inv);
@@ -327,13 +355,20 @@ function render(){
   +(S.hi==='dep'?mt('피부양자 소득 기준',c.cnt+num(S.hiO),2e7,c.lose?'초과 — 피부양자에서 탈락해 지역가입자가 돼요.':'이하 — 소득 요건은 유지돼요. (재산 요건 별도)'):'');
  const w=c.withheld,add=c.divTax-w;
  $('msg').textContent=`일반계좌는 배당 때 약 ${man(w)}이 원천징수되고${Math.abs(add)>1000?`, 다음 해 5월에 약 ${man(add)}${add>0?'을 더 내요':' 환급 가능성이 있어요'}`:', 추가 신고 부담은 없어요'}. 연금계좌는 55세 이후 연금으로 받는다고 보고 ${(c.penRate*100).toFixed(1)}%로 계산했어요(중도인출은 16.5%). 건보료는 재산분 제외, 전년도 소득 기준으로 11월부터 바뀌어요.`;
+ const G=groups(c.R),gi=new Map(G.map(g=>[g.k,g]));
+ donut($('dInv'),G.map(g=>({v:g.inv,c:g.c})),short(c.inv)+'원','총 투자금');donut($('dDiv'),G.map(g=>({v:g.gross,c:g.c})),short(c.gross/12)+'원','세전 월배당');
+ const ti=G.reduce((s,g)=>s+g.inv,0)||1,tg=G.reduce((s,g)=>s+g.gross,0)||1;
+ $('legend').innerHTML=G.length?'<li class="hd"><i></i><span>종목</span><em>투자</em><em>배당</em></li>'+G.map(g=>`<li><i style="background:${g.c}"></i><span title="${esc(g.n)}">${esc(g.n)}</span><em>${(g.inv/ti*100).toFixed(0)}%</em><em>${(g.gross/tg*100).toFixed(0)}%</em></li>`).join(''):'<li>종목을 추가해 보세요.</li>';
+ document.querySelectorAll('.h').forEach(b=>{const h=S.h[+b.dataset.i];const g=h&&(gi.get((h.code||h.n||'?').toUpperCase()));b.style.setProperty('--hc',g?g.c:OTH)});
+ const T0=num(S.target),pr=T0?Math.min(1,c.net/12/T0):0;$('ringArc').setAttribute('stroke-dasharray',`${(pr*2*Math.PI*50).toFixed(1)} 400`);$('ringArc').setAttribute('stroke',pr>=1?'#ff6a3d':'#2fae73');$('goalPct').textContent=T0?Math.round(c.net/12/T0*100)+'%':'-';
  c.R.forEach((r,i)=>{const g=$('g'+i);if(!g)return;g.textContent=won(r.gross/12);$('n'+i).textContent=won((r.gross-r.tax)/12);$('y'+i).textContent=pct(r.inv?r.gross/r.inv:0)});
  $('tbl').innerHTML=c.R.map(r=>`<tr><td>${esc(r.h.n)}</td><td>${AC[r.h.t==='us'?'gen':r.h.acc]}</td><td>${won(r.gross/12)}</td><td>${won(r.tax)}</td><td>${won((r.gross-r.tax)/12)}</td></tr>`).join('');
  const T=num(S.target);
  if(!c.inv||!T){$('tgtOut').textContent='종목과 목표를 넣어주세요.';$('tgtNote').textContent=''}
  else{let lo=0,hi=1;while(calc(hi).net/12<T&&hi<1e4)hi*=2;for(let k=0;k<50;k++){const md=(lo+hi)/2;calc(md).net/12<T?lo=md:hi=md}
   const need=calc(hi);$('tgtOut').textContent=hi>=1e4?'이 조합으로는 계산 범위를 넘어요.':`필요 투자금 약 ${man(need.inv)}`;
-  $('tgtNote').textContent=hi>=1e4?'':`지금보다 ${man(Math.max(0,need.inv-c.inv))} 더 필요해요. 그때 세전 월 ${man(need.gross/12)}, 세금·건보료 연 ${man(need.tax+need.hiD)}${need.F>2e7?' (금융소득종합과세 구간)':''}.`}
+  $('tgtNote').textContent=hi>=1e4?'':`지금보다 ${man(Math.max(0,need.inv-c.inv))} 더 필요해요. 그때 세전 월 ${man(need.gross/12)}, 세금·건보료 연 ${man(need.tax+need.hiD)}${need.F>2e7?' (금융소득종합과세 구간)':''}.`;
+  if(c.net/12>=T){$('tgtOut').textContent='목표 달성! 지금 비중이면 충분해요';$('tgtNote').textContent=`목표보다 매달 ${man(c.net/12-T)} 여유가 있어요. 배당이 줄어도 버티는지 위 슬라이더로 확인해 보세요.`}}
  save();
 }
 if(S.adj===undefined)S.adj=0;
