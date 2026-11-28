@@ -69,18 +69,26 @@ header p{margin:0;color:#2f4a3e;max-width:70ch}
 .legend i{width:12px;height:12px;border-radius:3px;display:block}
 .legend em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .legend span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.cal{position:relative;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:6px;align-items:end;height:120px}
-.cal div[data-m]{cursor:pointer;outline:none}
-.cal div.on i{background:#2fae73}.cal div.on i.t{background:#e5532b}
-.cal div.on em{color:var(--ink);font-weight:700}
+.cal{position:relative;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:6px;height:170px;margin-top:6px}
+.col{position:relative;height:100%;cursor:pointer;outline:none}
+.col .stk{position:absolute;left:0;right:0;bottom:0;display:flex;flex-direction:column-reverse;border-radius:6px 6px 2px 2px;overflow:hidden;min-height:2px;transition:filter .15s,transform .15s}
+.col .stk i{display:block;min-height:0}
+.col .v{position:absolute;left:-4px;right:-4px;bottom:calc(var(--h) + 3px);text-align:center;font-size:11px;color:var(--mute);white-space:nowrap;font-variant-numeric:tabular-nums}
+.col.max .v{color:var(--coral);font-weight:700}
+.col.on .stk,.col:focus-visible .stk{filter:brightness(.88);box-shadow:0 0 0 2px var(--ink)}
+.col.on .v{color:var(--ink);font-weight:700}
+.cal:has(.col.on) .col:not(.on) .stk{opacity:.55}
+.avg{position:absolute;left:0;right:0;border-top:1.5px dashed rgba(14,90,60,.55);pointer-events:none;z-index:1}
+.avg span{position:absolute;left:0;top:-19px;font-size:11px;font-weight:600;color:var(--deep);background:rgba(255,255,255,.9);padding:0 4px;border-radius:4px}
+.mlab{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:6px;margin-top:6px;text-align:center;font-size:12px;color:var(--mute)}
+.calsum{margin:-4px 0 6px;font-size:13.5px;color:var(--mute)}
+.seg.sm{height:30px;margin:0;font:inherit}.seg.sm button{padding:0 12px;font-size:12.5px}
+.tt b em{font-style:normal;font-weight:500;color:#cfe9db;font-size:11.5px}
+.tt .row{display:flex;align-items:center;gap:6px;color:#fff;font-size:12px;margin-top:2px}.tt .row i{width:8px;height:8px;border-radius:2px;display:inline-block}.tt .row b{margin-left:auto;padding-left:10px;font-size:12px;font-variant-numeric:tabular-nums}
 .tt{position:absolute;transform:translate(-50%,-100%);background:var(--ink);color:#fff;padding:7px 11px;border-radius:9px;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .12s;z-index:2;display:grid;gap:1px;text-align:left;box-shadow:0 6px 16px rgba(0,0,0,.18)}
 .tt.on{opacity:1}.tt b{font-size:14px}.tt span{font-size:12px;color:#cfe9db}
 .donuts .seg{cursor:pointer;transition:opacity .15s,stroke-width .15s}
 .legend li[data-g]{cursor:pointer;border-radius:6px}.legend li.on{background:var(--mint2)}.legend li.on span{font-weight:600;color:var(--ink)}
-.cal div{display:flex;flex-direction:column;justify-content:flex-end;height:100%;text-align:center}
-.cal i{display:block;background:#7fd3a8;border-radius:5px 5px 2px 2px;min-height:3px}
-.cal i.t{background:var(--coral)}
-.cal em{font-style:normal;font-size:12px;color:var(--mute);margin-top:4px}
 .bars .r{display:grid;grid-template-columns:7.5em minmax(0,1fr) auto;gap:8px;align-items:center;font-size:14px;margin:7px 0}
 .bars .t{height:10px;background:var(--mint2);border-radius:5px;overflow:hidden}
 .bars .t i{display:block;height:100%;background:var(--coral);border-radius:5px}
@@ -162,7 +170,8 @@ pre,.scroll{overflow-x:auto}
 @media(max-width:700px){.pf{grid-template-columns:minmax(0,1fr)}.kv{grid-template-columns:repeat(2,minmax(0,1fr))}.goal{grid-template-columns:104px minmax(0,1fr)}.ring{width:104px;height:104px}}
 @media(max-width:760px){.hr{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.c-name{grid-column:1/-1;padding-right:46px}.c-res{grid-column:1/-1;text-align:left;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px}.c-res .lbl,.c-res b,.c-res small{display:inline;height:auto;margin:0}.del{position:absolute;top:14px;right:14px;margin-top:0}.meta .sp{margin-left:0}}
 @media(max-width:600px){.f{grid-template-columns:repeat(2,minmax(0,1fr))}.rules{grid-template-columns:minmax(0,1fr)}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mute)}.stack td:empty{display:none}}
-@media(prefers-reduced-motion:no-preference){.cal i,.bars .t i,.meter .t i,.ring circle{transition:height .35s ease,width .35s ease,stroke-dasharray .5s ease}}
+@media(max-width:520px){.col .v{display:none}}
+@media(prefers-reduced-motion:no-preference){.col .stk,.bars .t i,.meter .t i,.ring circle{transition:height .35s ease,width .35s ease,stroke-dasharray .5s ease}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -191,7 +200,7 @@ pre,.scroll{overflow-x:auto}
   <div class="card o3"><h3>포트폴리오 구성</h3>
    <div class="pf"><div class="donuts"><figure><svg id="dInv" viewBox="0 0 120 120" role="img" aria-label="투자금 비중"></svg><figcaption>투자금 비중</figcaption></figure><figure><svg id="dDiv" viewBox="0 0 120 120" role="img" aria-label="배당 비중"></svg><figcaption>배당 비중</figcaption></figure></div>
    <ul class="legend" id="legend"></ul></div></div>
-  <div class="card o4"><h3>월별 예상 입금 <span id="calMax"></span></h3><div class="cal" id="cal"></div><p class="note" id="calNote"></p></div>
+  <div class="card o4"><h3>월별 예상 입금 <span class="seg sm" role="group" aria-label="세전·세후"><button type="button" data-cm="g" class="on">세전</button><button type="button" data-cm="n">세후</button></span></h3><p class="calsum" id="calMax"></p><div class="cal" id="cal"></div><div class="mlab"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span><span>11</span><span>12</span></div><p class="note" id="calNote"></p></div>
  </div>
  <div class="col">
   <div class="card o2">
@@ -360,13 +369,13 @@ function rowsHTML(){
 function drawRows(){$('rows').innerHTML=rowsHTML()}
 
 function monthly(R){
- const m=Array(12).fill(0);let real=0,tot=0;
- R.forEach(r=>{if(!r.gross)return;tot+=r.gross;const P=getP(r.h.pre),hs=!r.h.man&&P&&Array.isArray(P.hist)&&P.hist.length===12?P.hist:null,hsum=hs?hs.reduce((a,b)=>a+b,0):0;
-  if(hsum>0){real+=r.gross;hs.forEach((v,k)=>m[k]+=r.gross*v/hsum);return}
-  const f=r.h.fq;if(f==='M'){for(let k=0;k<12;k++)m[k]+=r.gross/12;return}
-  let mo=String(r.h.mo).split(/[ ,]+/).map(Number).filter(x=>x>=1&&x<=12);
-  if(!mo.length)mo={Q:[3,6,9,12],S:[6,12],A:[12]}[f]||[12];mo.forEach(x=>m[x-1]+=r.gross/mo.length)});
- m.realShare=tot?real/tot:0;return m;
+ const m=Array(12).fill(0),rows=[];let real=0,tot=0;
+ R.forEach(r=>{const a=Array(12).fill(0);rows.push(a);if(!r.gross)return;tot+=r.gross;const P=getP(r.h.pre),hs=!r.h.man&&P&&Array.isArray(P.hist)&&P.hist.length===12?P.hist:null,hsum=hs?hs.reduce((x,y)=>x+y,0):0;
+  if(hsum>0){real+=r.gross;hs.forEach((v,k)=>a[k]=r.gross*v/hsum)}
+  else if(r.h.fq==='M'){a.fill(r.gross/12)}
+  else{let mo=String(r.h.mo).split(/[ ,]+/).map(Number).filter(x=>x>=1&&x<=12);if(!mo.length)mo={Q:[3,6,9,12],S:[6,12],A:[12]}[r.h.fq]||[12];mo.forEach(x=>a[x-1]+=r.gross/mo.length)}
+  a.forEach((v,k)=>m[k]+=v)});
+ m.rows=rows;m.realShare=tot?real/tot:0;return m;
 }
 const COL=['#1f9d68','#ff7a45','#3b6fe0','#f2b300','#8b5cf6','#0fb5c0'],OTH='#b7c4bd';
 function groups(R){const m=new Map();R.forEach(r=>{const k=(r.h.code||r.h.n||'?').toUpperCase();const g=m.get(k)||{k,n:r.h.n||r.h.code||'이름 없음',inv:0,gross:0};g.inv+=r.inv;g.gross+=r.gross;m.set(k,g)});
@@ -382,10 +391,22 @@ function hlG(i){const on=i!=null&&LASTG[i];['dInv','dDiv'].forEach(id=>{const sv
   if(on){const g=LASTG[i],ti=LASTG.reduce((a,x)=>a+x.inv,0)||1,tg=LASTG.reduce((a,x)=>a+x.gross,0)||1;ct.textContent=id==='dInv'?(g.inv/ti*100).toFixed(1)+'%':(g.gross/tg*100).toFixed(1)+'%';cs.textContent=id==='dInv'?short(g.inv)+'원':'월 '+short(g.gross/12)+'원'}
   else{ct.textContent=svg.dataset.c;cs.textContent=svg.dataset.s}});
  document.querySelectorAll('#legend li[data-g]').forEach(li=>li.classList.toggle('on',on&&+li.dataset.g===i))}
-function hlM(k,el){const tt=$('calTip');document.querySelectorAll('#cal div').forEach((d,j)=>d.classList.toggle('on',j===k));
- if(k==null||!el){tt.classList.remove('on');return}const v=LASTM[k]||0,tot=LASTM.reduce((a,b)=>a+b,0)||1,box=$('cal').getBoundingClientRect(),b=el.querySelector('i').getBoundingClientRect();
- tt.innerHTML=`<b>${k+1}월 ${esc(won(v))}</b><span>세후 약 ${esc(won(v*LASTR))} · 1년의 ${(v/tot*100).toFixed(1)}%</span>`;
- tt.style.left=Math.min(Math.max(b.left-box.left+b.width/2,90),box.width-90)+'px';tt.style.top=Math.max(b.top-box.top-8,46)+'px';tt.classList.add('on')}
+let CALD=null;
+function drawCal(c,m,G){const net=S.calNet,key=r=>(r.h.code||r.h.n||'?').toUpperCase(),gk=new Map(G.map((g,i)=>[g.k,i]));
+ const per=Array.from({length:12},()=>G.map(()=>0));
+ c.R.forEach((r,ri)=>{let gi=gk.get(key(r));if(gi===undefined)gi=G.findIndex(g=>g.k==='_etc');if(gi<0)return;const f=net&&r.gross?(r.gross-r.tax)/r.gross:1;m.rows[ri].forEach((v,k)=>per[k][gi]+=v*f)});
+ const tot=per.map(a=>a.reduce((x,y)=>x+y,0)),mx=Math.max(...tot,1),sum=tot.reduce((a,b)=>a+b,0),avg=sum/12,flat=mx-Math.min(...tot)<mx*0.02,mi=tot.indexOf(mx),mn=tot.indexOf(Math.min(...tot));
+ CALD={per,tot,sum,G,net};const H=v=>v/mx*84;
+ $('cal').innerHTML=tot.map((v,k)=>`<div class="col${!flat&&k===mi&&v>0?' max':''}" data-m="${k}" tabindex="0" aria-label="${k+1}월 ${won(v)}" style="--h:${H(v)}%"><span class="v">${v>0?esc(short(v)):''}</span><div class="stk" style="height:${H(v)}%">${per[k].map((x,gi)=>x>0?`<i style="flex:${x};background:${G[gi].c}"></i>`:'').join('')}</div></div>`).join('')
+  +(sum>0?`<div class="avg" style="bottom:${H(avg)}%"><span>월평균 ${esc(short(avg))}</span></div>`:'')+'<div class="tt" id="calTip" role="tooltip"></div>';
+ $('calMax').textContent=!sum?'':flat?`매달 약 ${man(tot[0])} (${net?'세후':'세전'})`:`최대 ${mi+1}월 ${man(tot[mi])} · 최소 ${mn+1}월 ${man(tot[mn])} (${net?'세후':'세전'})`;
+ document.querySelectorAll('[data-cm]').forEach(b=>b.classList.toggle('on',(b.dataset.cm==='n')===!!net));
+ $('calNote').textContent=c.gross?(m.realShare>0.5?'최근 1년 실제 배당 기록을 달별로 나눠 그렸어요. 색은 포트폴리오 구성과 같아요. 배당 기준일이 속한 달 기준이라 실제 입금은 며칠~한 달 늦을 수 있어요.':'일부 종목은 배당 기록이 없어 1년 배당을 지급 주기대로 고르게 나눴어요. 색은 포트폴리오 구성과 같아요.')+(net?' 세후는 종목별 세금을 뺀 값이고 건보료는 빠져 있어요.':''):''}
+function hlM(k,el){const tt=$('calTip');document.querySelectorAll('#cal .col').forEach((d,j)=>d.classList.toggle('on',j===k));
+ if(k==null||!el||!CALD){tt&&tt.classList.remove('on');return}const D=CALD,v=D.tot[k],box=$('cal').getBoundingClientRect(),b=el.querySelector('.stk').getBoundingClientRect();
+ const parts=D.G.map((g,i)=>({g,x:D.per[k][i]})).filter(p=>p.x>0).sort((a,b)=>b.x-a.x).slice(0,5);
+ tt.innerHTML=`<b>${k+1}월 ${esc(won(v))} <em>${D.net?'세후':'세전'}</em></b><span>1년의 ${(v/(D.sum||1)*100).toFixed(1)}%</span>`+parts.map(p=>`<span class="row"><i style="background:${p.g.c}"></i>${esc(p.g.n.length>14?p.g.n.slice(0,14)+'…':p.g.n)}<b>${esc(won(p.x))}</b></span>`).join('');
+ tt.style.left=Math.min(Math.max(b.left-box.left+b.width/2,120),box.width-120)+'px';tt.style.top=Math.max(b.top-box.top-8,0)+'px';tt.classList.add('on')}
 const short=n=>{n=Math.round(n);return n>=1e8?(n/1e8).toFixed(1).replace(/\.0$/,'')+'억':n>=1e4?Math.round(n/1e4).toLocaleString('ko-KR')+'만':n.toLocaleString('ko-KR')};
 function render(){
  const c=calc(1);
@@ -396,8 +417,8 @@ function render(){
  $('yld').textContent=pct(c.inv?c.gross/c.inv:0);$('nyld').textContent=pct(c.inv?c.net/c.inv:0);
  const m=monthly(c.R),mx=Math.max(...m,1),flat=Math.max(...m)-Math.min(...m)<Math.max(...m)*0.02,mi=flat?-1:m.indexOf(Math.max(...m));
  $('miniN').textContent=won(c.net/12);$('miniG').textContent=won(c.gross/12);$('miniA').textContent=num(S.adj)?`배당 ${num(S.adj)>0?'+':''}${num(S.adj)}% 가정`:'';
- LASTM=[...m];$('cal').innerHTML=m.map((v,k)=>`<div data-m="${k}" tabindex="0" aria-label="${k+1}월 ${won(v)}"><i class="${k===mi&&v>0?'t':''}" style="height:${v/mx*82}%"></i><em>${k+1}</em></div>`).join('')+'<div class="tt" id="calTip" role="tooltip"></div>';
- {const mn=m.indexOf(Math.min(...m));$('calMax').textContent=flat?(m[0]>0?`매달 약 ${man(m[0])}`:''):`최대 ${mi+1}월 ${man(m[mi])} · 최소 ${mn+1}월 ${man(m[mn])}`;$('calNote').textContent=c.gross?(m.realShare>0.5?'최근 1년 실제 배당 기록을 달마다 나눠 그렸어요. 배당 기준일이 속한 달 기준이라 실제 입금은 며칠~한 달 늦을 수 있어요.':'일부 종목은 배당 기록이 없어 1년 배당을 지급 주기대로 고르게 나눴어요.'):''}
+
+
  const B=[['배당소득세 (일반)',c.divTax],['ISA 만기 과세',c.isaTax],['연금 인출 과세',c.penTax],['건보료 증가',c.hiInc]],bm=Math.max(...B.map(b=>b[1]),1);
  $('bars').innerHTML=B.map(([l,v])=>`<div class="r"><span>${l}</span><span class="t"><i style="width:${v/bm*100}%"></i></span><b>${man(v)}</b></div>`).join('');
  $('taxTot').textContent='합계 '+man(c.tax+c.hiInc);
@@ -409,6 +430,7 @@ function render(){
  const w=c.withheld,add=c.divTax-w;
  $('msg').textContent=`일반계좌는 배당 때 약 ${man(w)}이 원천징수되고${Math.abs(add)>1000?`, 다음 해 5월에 약 ${man(add)}${add>0?'을 더 내요':' 환급 가능성이 있어요'}`:', 추가 신고 부담은 없어요'}. 연금계좌는 55세 이후 연금으로 받는다고 보고 ${(c.penRate*100).toFixed(1)}%로 계산했어요(중도인출은 16.5%). 건보료는 재산분 제외, 전년도 소득 기준으로 11월부터 바뀌어요.`;
  const G=groups(c.R),gi=new Map(G.map(g=>[g.k,g]));LASTG=G;LASTR=c.gross?c.net/c.gross:1;
+ drawCal(c,m,G);
  donut($('dInv'),G.map(g=>({v:g.inv,c:g.c})),short(c.inv),'총 투자금');donut($('dDiv'),G.map(g=>({v:g.gross,c:g.c})),short(c.gross/12),'월 배당');
  const ti=G.reduce((s,g)=>s+g.inv,0)||1,tg=G.reduce((s,g)=>s+g.gross,0)||1;
  $('legend').innerHTML=G.length?'<li class="hd"><i></i><span>종목</span><em>투자</em><em>배당</em></li>'+G.map((g,i)=>`<li data-g="${i}"><i style="background:${g.c}"></i><span title="${esc(g.n)}">${esc(g.n)}</span><em>${(g.inv/ti*100).toFixed(0)}%</em><em>${(g.gross/tg*100).toFixed(0)}%</em></li>`).join(''):'<li>종목을 추가해 보세요.</li>';
@@ -489,6 +511,7 @@ $('fx').addEventListener('input',()=>{S.fxMan=true});
  $('dataInfo').textContent=`시세 기준일 ${D.priceDate||'-'} · 자동 갱신 ${up.toLocaleString('ko-KR',{dateStyle:'medium',timeStyle:'short'})} · 환율 ${Number(D.fx||0).toLocaleString('ko-KR')}원 · 검색 가능 ${(pool().length).toLocaleString('ko-KR')}종목`+(age>4?' · 갱신이 며칠째 멈췄어요. 숫자를 확인해 주세요.':'');
 }catch(e){$('dataInfo').textContent='자동 시세를 불러오지 못해 기본값으로 보여줘요. 주가·배당금은 직접 고쳐 쓸 수 있어요.'}})();
 {const pf=document.querySelector('.pf');pf.addEventListener('pointerover',e=>{const t=e.target.closest('[data-g]');hlG(t?+t.dataset.g:null)});pf.addEventListener('pointerleave',()=>hlG(null));
+ document.querySelectorAll('[data-cm]').forEach(b=>b.addEventListener('click',()=>{S.calNet=b.dataset.cm==='n';render()}));
  const cal=$('cal');cal.addEventListener('pointerover',e=>{const t=e.target.closest('[data-m]');t?hlM(+t.dataset.m,t):hlM(null)});cal.addEventListener('pointerleave',()=>hlM(null));cal.addEventListener('focusin',e=>{const t=e.target.closest('[data-m]');if(t)hlM(+t.dataset.m,t)});cal.addEventListener('focusout',()=>hlM(null))}
 try{const io=new IntersectionObserver(([en])=>$('mini').classList.toggle('on',!en.isIntersecting&&en.boundingClientRect.top<0));io.observe($('read'))}catch(e){}
 drawRows();render();
