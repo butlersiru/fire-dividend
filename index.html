@@ -300,7 +300,7 @@ function calc(sc){
 
 function rowsHTML(){
  return S.h.map((h,i)=>{const usd=h.t==='us';
-  const P0=PRE.find(p=>p.id===h.pre),lock=!!P0&&!['kr','hd','cus'].includes(P0.id)&&num(P0.d)>0&&!h.edit&&!h.man,cur=v=>usd?'$'+num(v).toLocaleString('en-US',{maximumFractionDigits:4}):Math.round(num(v)).toLocaleString('ko-KR')+'원';
+  const P0=getP(h.pre),lock=!!P0&&!['kr','hd','cus'].includes(P0.id)&&num(P0.d)>0&&!h.edit&&!h.man,cur=v=>usd?'$'+num(v).toLocaleString('en-US',{maximumFractionDigits:4}):Math.round(num(v)).toLocaleString('ko-KR')+'원';
   return `<div class="h" data-i="${i}">
   <div class="f w2"><label>종목명<input data-k="name" list="dlName" value="${esc(h.n)}" placeholder="예: JP모건 프리미엄인컴, 미국배당" autocomplete="off"></label>
    <label>티커·종목코드<input data-k="code" list="dlCode" value="${esc(h.code||'')}" placeholder="예: JEPI, 458730" autocomplete="off" style="text-transform:uppercase"></label>
@@ -317,7 +317,7 @@ function rowsHTML(){
   ${lock?`<div class="info"><span>주가 <b>${cur(h.p)}</b></span><span>최근 1년 배당 <b>${cur(h.d)}</b></span><span>${FQ[h.fq]||''}${h.fq!=='M'&&h.mo?` (${esc(h.mo)}월)`:''}</span><span>${DDATE?esc(DDATE)+' 기준 자동':'기본값'}</span><button type="button" class="ghost" data-edit="${i}">직접 수정</button></div>`:(P0&&!['kr','hd','cus'].includes(P0.id)&&num(P0.d)>0?`<div class="info"><span>직접 고친 값으로 계산 중이에요. 자동 갱신이 멈춰요.</span><button type="button" class="ghost" data-reset="${i}">자동값으로 되돌리기</button></div>`:'')}
   ${usd?'<div class="warn">미국 직상장 종목은 ISA·연금계좌에 담을 수 없어 일반계좌로 계산해요.</div>':''}
   ${h.pre==='cus'&&(h.code||h.n)&&!num(h.d)?'<div class="warn">자동 데이터에 없는 종목이에요. 주가와 최근 1년 주당 배당을 직접 넣어주세요.</div>':''}
-  ${PRE.find(p=>p.id===h.pre)?.w?`<div class="warn">${esc(PRE.find(p=>p.id===h.pre).w)}</div>`:''}
+  ${getP(h.pre)?.w?`<div class="warn">${esc(getP(h.pre).w)}</div>`:''}
   <div class="res"><span>세전 월 <b id="g${i}"></b></span><span>세후 월 <b id="n${i}"></b></span><span>배당률 <b id="y${i}"></b></span><button type="button" class="ghost x" data-del="${i}" aria-label="종목 삭제">삭제</button></div></div>`}).join('')||'<p class="sub">종목을 추가해 보세요.</p>';
 }
 function drawRows(){$('rows').innerHTML=rowsHTML()}
@@ -409,11 +409,13 @@ rows.addEventListener('change',e=>{const k=e.target.dataset.k,box=e.target.close
  if(pickField(h,k,e.target.value,true))drawRows();render()});
 rows.addEventListener('click',e=>{const ed=e.target.dataset.edit,rs=e.target.dataset.reset;
  if(ed!==undefined){S.h[+ed].edit=true;drawRows();return}
- if(rs!==undefined){const h=S.h[+rs],P0=PRE.find(p=>p.id===h.pre);if(P0){applyPre(h,P0);h.edit=false}drawRows();render();return}
+ if(rs!==undefined){const h=S.h[+rs],P0=getP(h.pre);if(P0){applyPre(h,P0);h.edit=false}drawRows();render();return}
 const d=e.target.dataset.del;if(d===undefined)return;S.h.splice(+d,1);drawRows();render()});
 $('add').addEventListener('click',()=>{S.h.push(mk('jepi','gen','amt',10000000));drawRows();render()});
 $('reset').addEventListener('click',()=>{const k={};ids.forEach(x=>k[x]=S[x]);S=DEF();ids.forEach(x=>$(x).value=S[x]);['hdAuto','hiDed'].forEach(x=>$(x).checked=S[x]);drawRows();render()});
-let UNI=[],DDATE='';
+let UNI=[],DDATE='',UMAP=new Map();
+const getP=id=>PRE.find(p=>p.id===id)||UMAP.get(id);
+const KRCC=n=>/커버드콜/.test(n)&&!/미국|나스닥|S&P|글로벌|채|달러|일본|중국|인도|테슬라|엔비디아|빅테크/.test(n);
 const fillDL=()=>{const P=pool();$('dlName').innerHTML=P.map(p=>`<option value="${esc(p.n)}">${esc(p.code||'')}</option>`).join('');$('dlCode').innerHTML=P.map(p=>`<option value="${esc(p.code||p.id)}">${esc(p.n)}</option>`).join('')};
 fillDL();
 $('fx').addEventListener('input',()=>{S.fxMan=true});
@@ -424,13 +426,16 @@ $('fx').addEventListener('input',()=>{S.fxMan=true});
  const byId=new Map(PRE.map(p=>[p.id,p]));items.forEach(i=>byId.set(i.id,i));
  PRE=[...[...byId.values()].filter(p=>!['kr','hd','cus'].includes(p.id)),...keep];
  const have=new Set(PRE.map(p=>p.code||p.id));
- UNI=(D.krEtfs||[]).filter(u=>u&&u.c&&!have.has(String(u.c))).map(u=>({id:String(u.c),code:String(u.c),n:String(u.n),t:'kr_etf',p:+u.p||0,d:0,fq:'M',mo:[],r:100,w:'최근 1년 분배금 데이터가 없어요. 운용사 공지를 보고 주당 배당 칸에 직접 넣어주세요.'+(/커버드콜/.test(u.n)&&!/미국|나스닥|S&P|글로벌|채|달러|일본|중국|인도/.test(u.n)?' 국내주식 커버드콜은 옵션 프리미엄이 비과세라 과세대상 비율이 100%보다 훨씬 낮아요. 운용사 공지의 주당 과세표준액을 보고 비율을 고쳐주세요.':'')}));
- S.h.forEach(h=>{const p=PRE.find(x=>x.id===h.pre);if(p&&!['kr','hd','cus'].includes(p.id)){Object.assign(h,{n:p.n,code:p.code||'',t:p.t});if(!h.man)Object.assign(h,{p:p.p,d:p.d,fq:p.fq,mo:(p.mo||[]).join(',')});if(!h.rMan)h.r=p.r??100}});
+ UNI=(D.krEtfs||[]).filter(u=>u&&u.c&&!have.has(String(u.c))).map(u=>{const d=+u.d||0,cc=KRCC(String(u.n));return{id:String(u.c),code:String(u.c),n:String(u.n),t:'kr_etf',p:+u.p||0,d,fq:['M','Q','S','A'].includes(u.f)?u.f:'M',mo:Array.isArray(u.m)?u.m.map(Number):[],r:100,
+  w:(d?'':'최근 1년 분배금 데이터가 없어요. 운용사 공지를 보고 주당 배당 칸에 직접 넣어주세요. ')+(cc?'국내주식 커버드콜은 옵션 프리미엄이 비과세라 과세대상 비율이 100%보다 훨씬 낮아요. 운용사 공지의 주당 과세표준액을 보고 비율을 고쳐주세요.':'')}});
+ try{const r2=await fetch('data/us_all.json',{cache:'no-store'});if(r2.ok){const U=await r2.json();(U.items||[]).forEach(u=>{if(!u||!u.s||have.has(String(u.s))||PRE.some(p=>p.code===u.s))return;UNI.push({id:String(u.s).toLowerCase(),code:String(u.s),n:String(u.n),t:'us',p:+u.p||0,d:+u.d||0,fq:['M','Q','S','A'].includes(u.f)?u.f:'M',mo:Array.isArray(u.m)?u.m.map(Number):[],r:100,w:''})})}}catch(e){}
+ UMAP=new Map(UNI.map(u=>[u.id,u]));
+ S.h.forEach(h=>{const p=getP(h.pre);if(p&&!['kr','hd','cus'].includes(p.id)){Object.assign(h,{n:p.n,code:p.code||'',t:p.t});if(!h.man)Object.assign(h,{p:p.p,d:p.d,fq:p.fq,mo:(p.mo||[]).join(',')});if(!h.rMan)h.r=p.r??100}});
  if(D.fx>0&&!S.fxMan){S.fx=Math.round(D.fx*10)/10;$('fx').value=S.fx}
  DDATE=D.priceDate?String(D.priceDate).slice(5).replace('-','/'):'';
  fillDL();drawRows();render();
  const up=new Date(D.updatedAt),age=(Date.now()-up)/864e5;
- $('dataInfo').textContent=`시세 기준일 ${D.priceDate||'-'} · 자동 갱신 ${up.toLocaleString('ko-KR',{dateStyle:'medium',timeStyle:'short'})} · 환율 ${Number(D.fx||0).toLocaleString('ko-KR')}원`+(age>4?' · 갱신이 며칠째 멈췄어요. 숫자를 확인해 주세요.':'');
+ $('dataInfo').textContent=`시세 기준일 ${D.priceDate||'-'} · 자동 갱신 ${up.toLocaleString('ko-KR',{dateStyle:'medium',timeStyle:'short'})} · 환율 ${Number(D.fx||0).toLocaleString('ko-KR')}원 · 검색 가능 ${(pool().length).toLocaleString('ko-KR')}종목`+(age>4?' · 갱신이 며칠째 멈췄어요. 숫자를 확인해 주세요.':'');
 }catch(e){$('dataInfo').textContent='자동 시세를 불러오지 못해 기본값으로 보여줘요. 주가·배당금은 직접 고쳐 쓸 수 있어요.'}})();
 try{const io=new IntersectionObserver(([en])=>$('mini').classList.toggle('on',!en.isIntersecting&&en.boundingClientRect.top<0));io.observe($('read'))}catch(e){}
 drawRows();render();

@@ -126,6 +126,78 @@ def sane(new, old, label):
     return new or old
 
 
+# ---------- 전체 종목 일괄 수집 ----------
+SYMDIR = [
+    ("https://www.nasdaqtrader.com/dynamic/SymDir/nasdaqlisted.txt", "Symbol", "ETF"),
+    ("https://www.nasdaqtrader.com/dynamic/SymDir/otherlisted.txt", "ACT Symbol", "ETF"),
+]
+STOCK_WORDS = ("Common Stock", "Ordinary Share", "Common Shares", "Depositary", "Beneficial Interest", "Class A", "Class B")
+SKIP_WORDS = ("Warrant", "Right", " Unit", "Units", "Preferred", "Notes", "Debenture", "Depositary Share representing")
+
+
+def us_universe():
+    """나스닥 Symbol Directory에서 미국 상장 ETF·보통주 목록을 {티커: (이름, ETF여부)}로."""
+    out = {}
+    for url, col, etf_col in SYMDIR:
+        try:
+            r = requests.get(url, timeout=60)
+            r.raise_for_status()
+        except Exception as e:
+            warn(f"미국 종목 목록 실패 {url.rsplit('/', 1)[-1]}: {e}")
+            continue
+        lines = [l for l in r.text.splitlines() if l and not l.startswith("File Creation Time")]
+        head = lines[0].split("|")
+        for l in lines[1:]:
+            row = dict(zip(head, l.split("|")))
+            sym = row.get(col, "").strip()
+            name = row.get("Security Name", "").strip()
+            if not sym or row.get("Test Issue") == "Y" or "$" in sym or len(sym) > 6:
+                continue
+            is_etf = row.get(etf_col) == "Y"
+            if not is_etf:
+                if not any(w in name for w in STOCK_WORDS) or any(w in name for w in SKIP_WORDS):
+                    continue
+            clean = name.split(" - ")[0].strip() if not is_etf else name
+            out[sym.replace(".", "-")] = (clean[:80], is_etf)
+    print(f"미국 상장 목록 {len(out)}종 (ETF {sum(1 for v in out.values() if v[1])})")
+    return out
+
+
+def bulk_yahoo(yf, symbols, chunk=200):
+    """여러 종목의 최근 종가와 최근 1년 배당을 묶어서 조회."""
+    import pandas as pd
+    res = {}
+    cutoff = pd.Timestamp.utcnow().tz_localize(None) - pd.Timedelta(days=365)
+    for i in range(0, len(symbols), chunk):
+        part = symbols[i:i + chunk]
+        try:
+            df = yf.download(part, period="1y", interval="1d", actions=True, auto_adjust=False,
+                             group_by="ticker", threads=True, progress=False)
+        except Exception as e:
+            warn(f"일괄 조회 실패 {i}~: {e}")
+            continue
+        if df is None or len(df) == 0:
+            continue
+        for sym in part:
+            try:
+                sub = df[sym] if isinstance(df.columns, pd.MultiIndex) else df
+                close = sub["Close"].dropna()
+                if len(close) == 0:
+                    continue
+                divs = sub["Dividends"].fillna(0) if "Dividends" in sub else pd.Series(dtype=float)
+                idx = divs.index.tz_localize(None) if getattr(divs.index, "tz", None) is not None else divs.index
+                divs = pd.Series(divs.values, index=idx)
+                recent = divs[(divs.index >= cutoff) & (divs > 0)]
+                n = len(recent)
+                freq = "M" if n >= 10 else "Q" if n >= 3 else "S" if n == 2 else "A"
+                res[sym] = {"price": round(float(close.iloc[-1]), 4), "dps12m": round(float(recent.sum()), 4),
+                            "freq": freq, "payMonths": sorted({int(d.month) for d in recent.index}) if freq != "M" and n else []}
+            except Exception:
+                continue
+        print(f"일괄 조회 {min(i + chunk, len(symbols))}/{len(symbols)}")
+    return res
+
+
 def main():
     cfg = load_json(TICKERS, {"us": [], "kr": []})
     prev = load_json(OUT, {})
@@ -198,16 +270,61 @@ def main():
             warn(f"환율 조회 실패: {e}")
 
     kr_all = kr_prices or {u["c"]: {"n": u["n"], "p": u["p"]} for u in prev.get("krEtfs", [])}
+    prev_kr = {u["c"]: u for u in prev.get("krEtfs", [])}
+
+    # 국내 ETF 전체 분배금 (숫자 코드만 Yahoo에 있음)
+    kr_div = {}
+    if yf and kr_all:
+        codes = [c for c in kr_all if c.isdigit()]
+        got = bulk_yahoo(yf, [c + ".KS" for c in codes])
+        kr_div = {k[:-3]: v for k, v in got.items()}
+        print(f"국내 ETF 분배금 {sum(1 for v in kr_div.values() if v['dps12m'] > 0)}종")
+    kr_list = []
+    for c, v in sorted(kr_all.items()):
+        e = {"c": c, "n": v["n"], "p": v["p"]}
+        dv = kr_div.get(c) or {}
+        old = prev_kr.get(c, {})
+        d = dv.get("dps12m") if dv else old.get("d")
+        if d:
+            e["d"] = d
+            e["f"] = (dv or old).get("freq", old.get("f", "M")) if dv else old.get("f", "M")
+            mo = dv.get("payMonths") if dv else old.get("m")
+            if mo:
+                e["m"] = mo
+        kr_list.append(e)
+
+    # 미국 전체 (배당 주는 ETF·보통주)
+    us_all = []
+    uni = us_universe() if yf else {}
+    curated = {u["symbol"] for u in cfg.get("us", [])}
+    prev_us = load_json(OUT.parent / "us_all.json", {}).get("items", [])
+    if uni:
+        syms = [s for s in sorted(uni) if s not in curated]
+        got = bulk_yahoo(yf, syms)
+        for sym in syms:
+            g = got.get(sym)
+            if g and g["dps12m"] > 0 and g["price"] > 0:
+                e = {"s": sym, "n": uni[sym][0], "p": g["price"], "d": g["dps12m"], "f": g["freq"], "e": 1 if uni[sym][1] else 0}
+                if g["payMonths"]:
+                    e["m"] = g["payMonths"]
+                us_all.append(e)
+    if len(us_all) < 0.5 * len(prev_us):
+        warn(f"미국 전체 종목이 {len(us_all)}개로 급감해 이전 목록({len(prev_us)}개)을 유지합니다.")
+        us_all = prev_us
+    (OUT.parent / "us_all.json").write_text(json.dumps({"updatedAt": datetime.now(KST).isoformat(timespec="seconds"), "items": us_all},
+                                                       ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+
     out = {
         "updatedAt": datetime.now(KST).isoformat(timespec="seconds"),
         "priceDate": price_date or prev.get("priceDate"),
         "fx": round(fx, 2) if fx else None,
         "items": items,
-        "krEtfs": [{"c": c, "n": v["n"], "p": v["p"]} for c, v in sorted(kr_all.items())],
+        "krEtfs": kr_list,
+        "usCount": len(us_all),
         "warnings": warnings,
     }
     OUT.write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
-    print(f"저장 완료: 종목 {len(items)}개, 국내 ETF 목록 {len(out['krEtfs'])}개, 경고 {len(warnings)}건")
+    print(f"저장 완료: 대표 종목 {len(items)}개, 국내 ETF {len(kr_list)}개, 미국 배당 종목 {len(us_all)}개, 경고 {len(warnings)}건")
 
 
 if __name__ == "__main__":

@@ -22,7 +22,7 @@ concurrency:
 jobs:
   update:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -38,7 +38,7 @@ jobs:
         run: |
           git config user.name "fire-data-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/etf.json
+          git add data/etf.json data/us_all.json
           git diff --cached --quiet && echo "변경 없음" && exit 0
           git commit -m "데이터 자동 갱신 $(TZ=Asia/Seoul date +'%Y-%m-%d %H:%M')"
           git push
