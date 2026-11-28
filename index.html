@@ -33,7 +33,7 @@ header p{margin:0;color:#2f4a3e;max-width:70ch}
 #dataInfo{margin:10px 0 0!important;font-size:14px;color:#2f4a3e!important}
 .hero{margin-top:24px}
 .hgrid{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:16px;align-items:start}
-.col{display:grid;gap:16px;align-content:start}
+.hcol{display:grid;gap:16px;align-content:start}
 .card{background:var(--panel);border-radius:18px;padding:22px 24px;border:1px solid rgba(14,90,60,.08);box-shadow:0 12px 32px -22px rgba(14,90,60,.45)}
 .card h3{font-size:16px;margin:0 0 12px;font-weight:600;display:flex;justify-content:space-between;gap:8px;color:var(--ink)}
 .card h3 span{font:500 14px Inter,'Noto Sans KR';color:var(--mute)}
@@ -167,7 +167,7 @@ th{color:var(--mute);font-weight:500}
 .src{font-size:14px;color:var(--mute)}.src a{color:var(--deep)}
 .rulesband{background:var(--field)}
 pre,.scroll{overflow-x:auto}
-@media(max-width:1000px){.hgrid{grid-template-columns:minmax(0,1fr)}.col{display:contents}.o1{order:1}.o2{order:2}.o3{order:3}.o4{order:4}.o5{order:5}.o6{order:6}}
+@media(max-width:1000px){.hgrid{grid-template-columns:minmax(0,1fr)}.hcol{display:contents}.o1{order:1}.o2{order:2}.o3{order:3}.o4{order:4}.o5{order:5}.o6{order:6}}
 @media(max-width:700px){.pf{grid-template-columns:minmax(0,1fr)}.kv{grid-template-columns:repeat(2,minmax(0,1fr))}.goal{grid-template-columns:104px minmax(0,1fr)}.ring{width:104px;height:104px}}
 @media(max-width:760px){.hr{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.c-name{grid-column:1/-1;padding-right:46px}.c-res{grid-column:1/-1;text-align:left;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px}.c-res .lbl,.c-res b,.c-res small{display:inline;height:auto;margin:0}.del{position:absolute;top:14px;right:14px;margin-top:0}.meta .sp{margin-left:0}}
 @media(max-width:600px){.f{grid-template-columns:repeat(2,minmax(0,1fr))}.rules{grid-template-columns:minmax(0,1fr)}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mute)}.stack td:empty{display:none}}
@@ -184,7 +184,7 @@ pre,.scroll{overflow-x:auto}
 <p id="dataInfo" style="margin:10px 0 0;font-size:14px;color:var(--mute)">시세 데이터를 불러오는 중이에요…</p>
 
 <section class="hero" id="read" aria-live="polite"><div class="hgrid">
- <div class="col">
+ <div class="hcol">
   <div class="card o1">
    <div class="lab" id="netLab">세금·건보료 빼고 매달 들어오는 돈</div>
    <div class="big" id="netM">0<small>원</small></div>
@@ -203,7 +203,7 @@ pre,.scroll{overflow-x:auto}
    <ul class="legend" id="legend"></ul></div></div>
   <div class="card o4"><h3>월별 예상 입금 <span class="seg sm" role="group" aria-label="세전·세후"><button type="button" data-cm="g" class="on">세전</button><button type="button" data-cm="n">세후</button></span></h3><p class="calsum" id="calMax"></p><div class="cal" id="cal"></div><div class="mlab"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span><span>11</span><span>12</span></div><p class="note" id="calNote"></p></div>
  </div>
- <div class="col">
+ <div class="hcol">
   <div class="card o2">
    <h3>파이어 목표까지</h3>
    <div class="goal">
