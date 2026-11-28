@@ -63,7 +63,9 @@ header .hero p{max-width:none}
 .ring span{font-size:12px;color:var(--mute)}
 .goal label{color:var(--mute);font-weight:500}
 #tgtOut{font:600 20px 'Inter Tight','Noto Sans KR';margin-top:14px;color:var(--ink)}
-#tgtNote{font-size:14px;color:var(--mute);margin:4px 0 0}
+#tgtNote{font-size:14px;color:var(--mute);margin:4px 0 0}#tgtNote b{color:var(--ink)}
+.tg{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.tg span{background:var(--field);border-radius:8px;padding:4px 10px;font-size:13px}.tg span.w{background:#ffe9e0;color:var(--warnc);font-weight:600}
+.pts{list-style:none;margin:14px 0 0;padding:12px 0 0;border-top:1px dashed var(--line);display:grid;gap:6px}.pts li{position:relative;padding-left:14px;font-size:13px;line-height:1.5;color:var(--mute)}.pts li::before{content:'';position:absolute;left:2px;top:.62em;width:5px;height:5px;border-radius:50%;background:#9fb5aa}.pts b{color:var(--ink)}
 .pf{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:24px;align-items:center}
 .donuts{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .donuts figure{margin:0;text-align:center}
@@ -253,7 +255,7 @@ pre,.scroll{overflow-x:auto}
    <p id="tgtNote"></p>
   </div>
   <div class="card o5"><h3>연간 세금·건보료 <span id="taxTot"></span></h3><div class="bars" id="bars"></div></div>
-  <div class="card o6"><h3>경계선 체크</h3><div id="meters"></div><p class="note" id="msg"></p></div>
+  <div class="card o6"><h3>경계선 체크</h3><div id="meters"></div><ul class="pts" id="msg"></ul></div>
  </div>
 </div></section>
 </div></header>
@@ -440,7 +442,7 @@ function drawCal(c,m,G){const net=S.calNet,key=r=>(r.h.code||r.h.n||'?').toUpper
   +(sum>0?`<div class="avg" style="bottom:${H(avg)}%"></div>`:'')+'<div class="tt" id="calTip" role="tooltip"></div>';
  $('calMax').innerHTML=!sum?'':(flat?`매달 약 <b>${esc(man(tot[0]))}</b>`:`최대 ${mi+1}월 <b>${esc(man(tot[mi]))}</b> · 최소 ${mn+1}월 <b>${esc(man(tot[mn]))}</b>`)+` · <span class="avgk"></span>월평균 <b>${esc(man(avg))}</b> (${net?'세후':'세전'})`;
  document.querySelectorAll('[data-cm]').forEach(b=>b.classList.toggle('on',(b.dataset.cm==='n')===!!net));
- $('calNote').textContent=c.gross?(m.realShare>0.5?'최근 1년 실제 배당 기록을 달별로 나눠 그렸어요. 색은 포트폴리오 구성과 같아요. 배당 기준일이 속한 달 기준이라 실제 입금은 며칠~한 달 늦을 수 있어요.':'일부 종목은 배당 기록이 없어 1년 배당을 지급 주기대로 고르게 나눴어요. 색은 포트폴리오 구성과 같아요.')+(net?' 세후는 종목별 세금을 뺀 값이고 건보료는 빠져 있어요.':''):''}
+ $('calNote').textContent=c.gross?(m.realShare>0.5?'최근 1년 실제 배당 기록 기준이에요. 실제 입금은 며칠~한 달 늦을 수 있어요.':'기록이 없는 종목은 1년 배당을 지급 주기대로 고르게 나눴어요.')+(net?' 세후는 세금만 뺀 값이에요. (건보료 미반영)':''):''}
 function hlM(k,el){const tt=$('calTip');document.querySelectorAll('#cal .col').forEach((d,j)=>d.classList.toggle('on',j===k));
  if(k==null||!el||!CALD){tt&&tt.classList.remove('on');return}const D=CALD,v=D.tot[k],box=$('cal').getBoundingClientRect(),b=el.querySelector('.stk').getBoundingClientRect();
  const parts=D.G.map((g,i)=>({g,x:D.per[k][i]})).filter(p=>p.x>0).sort((a,b)=>b.x-a.x).slice(0,5);
@@ -469,7 +471,11 @@ function render(){
   +mt('건보료 금융소득 기준',c.hiF,1e7,c.hiF>1e7?'초과 — 이자·배당 전액이 건보 소득으로 잡혀요.':'이하 — 건보료 계산에서 빠져요.')
   +(S.hi==='dep'?mt('피부양자 소득 기준',c.cnt+num(S.hiO),2e7,c.lose?'초과 — 피부양자에서 탈락해 지역가입자가 돼요.':'이하 — 소득 요건은 유지돼요. (재산 요건 별도)'):'');
  const w=c.withheld,add=c.divTax-w;
- $('msg').textContent=`일반계좌는 배당 때 약 ${man(w)}이 원천징수되고${Math.abs(add)>1000?`, 다음 해 5월에 약 ${man(add)}${add>0?'을 더 내요':' 환급 가능성이 있어요'}`:', 추가 신고 부담은 없어요'}. 연금계좌는 55세 이후 연금으로 받는다고 보고 ${(c.penRate*100).toFixed(1)}%로 계산했어요(중도인출은 16.5%). 건보료는 재산분 제외, 전년도 소득 기준으로 11월부터 바뀌어요.`;
+ {const L=[];if(w>0)L.push(`일반계좌는 배당 받을 때 약 <b>${esc(man(w))}</b>이 미리 떼여요.`);
+  L.push(add>1000?`5월 신고 때 약 <b>${esc(man(add))}</b>을 더 내요.`:add<-1000?`5월 신고 때 약 <b>${esc(man(-add))}</b> 돌려받을 수 있어요.`:fOver?'5월 신고는 해야 하지만, 더 낼 세금은 없어요.':'따로 신고하거나 더 낼 세금은 없어요.');
+  if(c.R.some(r=>r.h.acc==='pen'))L.push(`연금계좌는 55세 이후 연금으로 받을 때 <b>${(c.penRate*100).toFixed(1)}%</b>예요. (중도인출 16.5%)`);
+  L.push('건보료는 매년 11월, 전년도 소득 기준으로 바뀌어요. (재산분 제외)');
+  $('msg').innerHTML=L.map(x=>`<li>${x}</li>`).join('')}
  const G=groups(c.R),gi=new Map(G.map(g=>[g.k,g]));LASTG=G;LASTR=c.gross?c.net/c.gross:1;
  drawCal(c,m,G);
  donut($('dInv'),G.map(g=>({v:g.inv,c:g.c})),short(c.inv),'총 투자금');donut($('dDiv'),G.map(g=>({v:g.gross,c:g.c})),short(c.gross/12),'월 배당');
@@ -483,8 +489,8 @@ function render(){
  if(!c.inv||!T){$('tgtOut').textContent='종목과 목표를 넣어주세요.';$('tgtNote').textContent=''}
  else{let lo=0,hi=1;while(calc(hi).net/12<T&&hi<1e4)hi*=2;for(let k=0;k<50;k++){const md=(lo+hi)/2;calc(md).net/12<T?lo=md:hi=md}
   const need=calc(hi);$('tgtOut').textContent=hi>=1e4?'이 조합으로는 계산 범위를 넘어요.':`필요 투자금 약 ${man(need.inv)}`;
-  $('tgtNote').textContent=hi>=1e4?'':`지금보다 ${man(Math.max(0,need.inv-c.inv))} 더 필요해요. 그때 세전 월 ${man(need.gross/12)}, 세금·건보료 연 ${man(need.tax+need.hiD)}${need.F>2e7?' (금융소득종합과세 구간)':''}.`;
-  if(c.net/12>=T){$('tgtOut').textContent='목표 달성! 지금 비중이면 충분해요';$('tgtNote').textContent=`목표보다 매달 ${man(c.net/12-T)} 여유가 있어요. 배당이 줄어도 버티는지 위 슬라이더로 확인해 보세요.`}}
+  $('tgtNote').innerHTML=hi>=1e4?'':`지금보다 <b>${esc(man(Math.max(0,need.inv-c.inv)))}</b> 더 필요해요.<span class="tg"><span>세전 월 <b>${esc(man(need.gross/12))}</b></span><span>세금·건보료 연 <b>${esc(man(need.tax+need.hiD))}</b></span>${need.F>2e7?'<span class="w">종합과세 구간</span>':''}</span>`;
+  if(c.net/12>=T){$('tgtOut').textContent='목표 달성! 지금 비중이면 충분해요';$('tgtNote').innerHTML=`목표보다 매달 <b>${esc(man(c.net/12-T))}</b> 여유가 있어요.<br>배당이 줄어도 괜찮은지 위 슬라이더로 확인해 보세요.`}}
  save();
 }
 if(S.adj===undefined)S.adj=0;
