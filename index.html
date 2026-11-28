@@ -311,7 +311,7 @@ const ids=['fx','age','interest','base','isaT','isaY','hi','hiO','target'];
 ids.forEach(k=>{const e=$(k);e.value=S[k];e.addEventListener('input',()=>{S[k]=e.tagName==='SELECT'&&k!=='isaT'?e.value:num(e.value);render()})});
 ['hdAuto','hiDed'].forEach(k=>{$(k).checked=!!S[k];$(k).addEventListener('change',e=>{S[k]=e.target.checked;render()})});
 const rows=$('rows');
-const applyPre=(h,p)=>{Object.assign(h,{pre:p.id,n:p.n,code:p.code||'',t:p.t,p:p.p,d:p.d,fq:p.fq,mo:(p.mo||[]).join(','),r:p.r??100,man:false});if(p.t==='us')h.acc='gen'};
+const applyPre=(h,p)=>{Object.assign(h,{pre:p.id,n:p.n,code:p.code||'',t:p.t,p:p.p,d:p.d,fq:p.fq,mo:(p.mo||[]).join(','),r:p.r??100,man:false,rMan:false});if(p.t==='us')h.acc='gen'};
 const pool=()=>[...PRE.filter(p=>!['kr','hd','cus'].includes(p.id)),...UNI];
 const byName=v=>{v=String(v).trim();return v?pool().find(p=>p.n===v)||null:null};
 const byCode=v=>{v=String(v).trim().toUpperCase();return v?pool().find(p=>(p.code||p.id).toUpperCase()===v)||null:null};
@@ -333,7 +333,7 @@ rows.addEventListener('input',e=>{const k=e.target.dataset.k,box=e.target.closes
    else h[key]=k==='name'?v:V}}
  else if(k==='t'){h.t=e.target.value;if(h.t==='us')h.acc='gen';drawRows()}
  else if(k==='mode'||k==='fq'){h[k]=e.target.value;drawRows()}
- else{h[k]=e.target.value;if(k==='p'||k==='d')h.man=true}
+ else{h[k]=e.target.value;if(k==='p'||k==='d')h.man=true;if(k==='r')h.rMan=true}
  render()});
 rows.addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.target.dataset.k==='name'||e.target.dataset.k==='code')){e.preventDefault();e.target.blur()}});
 rows.addEventListener('change',e=>{const k=e.target.dataset.k,box=e.target.closest('.h');if(!box||(k!=='name'&&k!=='code'))return;const h=S.h[+box.dataset.i];
@@ -353,7 +353,7 @@ $('fx').addEventListener('input',()=>{S.fxMan=true});
  PRE=[...[...byId.values()].filter(p=>!['kr','hd','cus'].includes(p.id)),...keep];
  const have=new Set(PRE.map(p=>p.code||p.id));
  UNI=(D.krEtfs||[]).filter(u=>u&&u.c&&!have.has(String(u.c))).map(u=>({id:String(u.c),code:String(u.c),n:String(u.n),t:'kr_etf',p:+u.p||0,d:0,fq:'M',mo:[],r:100,w:'최근 1년 분배금 데이터가 없어요. 운용사 공지를 보고 주당 배당 칸에 직접 넣어주세요.'+(/커버드콜/.test(u.n)&&!/미국|나스닥|S&P|글로벌|채|달러|일본|중국|인도/.test(u.n)?' 국내주식 커버드콜은 옵션 프리미엄이 비과세라 과세대상 비율이 100%보다 훨씬 낮아요. 운용사 공지의 주당 과세표준액을 보고 비율을 고쳐주세요.':'')}));
- S.h.forEach(h=>{const p=PRE.find(x=>x.id===h.pre);if(p&&!['kr','hd','cus'].includes(p.id)){Object.assign(h,{n:p.n,code:p.code||'',t:p.t});if(!h.man)Object.assign(h,{p:p.p,d:p.d,fq:p.fq,mo:(p.mo||[]).join(',')})}});
+ S.h.forEach(h=>{const p=PRE.find(x=>x.id===h.pre);if(p&&!['kr','hd','cus'].includes(p.id)){Object.assign(h,{n:p.n,code:p.code||'',t:p.t});if(!h.man)Object.assign(h,{p:p.p,d:p.d,fq:p.fq,mo:(p.mo||[]).join(',')});if(!h.rMan)h.r=p.r??100}});
  if(D.fx>0&&!S.fxMan){S.fx=Math.round(D.fx*10)/10;$('fx').value=S.fx}
  fillDL();drawRows();render();
  const up=new Date(D.updatedAt),age=(Date.now()-up)/864e5;
