@@ -191,7 +191,7 @@ pre,.scroll{overflow-x:auto}
 .ded b{font:700 18px 'Inter Tight','Noto Sans KR';color:var(--ink);white-space:nowrap}
 .ded em{font-style:normal;font-size:12.5px;color:var(--mute)}.ded em i{font-style:normal;font-weight:700;color:var(--warnc)}
 .ded .tot{background:#ffe9e0}
-.ded em.off{color:var(--warnc);font-weight:600}.ded .tot b{color:var(--warnc)}
+.fh{display:block;margin-top:5px;font-size:12px;line-height:1.45;color:var(--mute);font-weight:400}.ded .tot b{color:var(--warnc)}
 .dk{width:9px;height:9px;border-radius:3px;display:inline-block}.dk.tx{background:#ff8257}.dk.hx{background:#e9a426}
 @media(max-width:640px){.flow{grid-template-columns:minmax(0,1fr)}.arr{height:16px}.arr::before{transform:translate(-50%,-70%) rotate(135deg)}.fs{flex-direction:row;flex-wrap:wrap;align-items:baseline;column-gap:10px}.fs span{flex-basis:100%}.fs em.ghost{display:none}.ded{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.ded .tot{grid-column:1/-1}}
 @media(max-width:1000px){.hgrid{grid-template-columns:minmax(0,1fr)}.hcol{display:contents}.o1{order:1}.o2{order:2}.o3{order:3}.o4{order:4}.o5{order:5}.o6{order:6}}
@@ -276,11 +276,10 @@ pre,.scroll{overflow-x:auto}
       <label>금융소득 외 종합소득 과세표준 (연)<input class="money" inputmode="numeric" id="base"></label>
       <label>ISA 유형<select id="isaT"><option value="200">일반형 (200만원 비과세)</option><option value="400">서민·농어민형 (400만원)</option></select></label>
       <label>ISA 유지 기간 (년)<input type="number" id="isaY" step="1" min="1"></label>
-      <label>건강보험 자격<select id="hi"><option value="dep">피부양자</option><option value="reg">지역가입자</option><option value="emp">직장가입자</option></select></label>
+      <label>건강보험 자격<select id="hi"><option value="dep">피부양자</option><option value="reg">지역가입자</option><option value="emp">직장가입자</option></select><small class="fh">퇴사 후엔 보통 지역가입자예요. 금융소득이 2천만원을 넘으면 피부양자에서 빠져요.</small></label>
       <label>그 외 건보 반영 연소득<input class="money" inputmode="numeric" id="hiO"></label>
     </div>
     <label class="chk"><input type="checkbox" id="hdAuto"> 고배당기업 배당은 종합과세·분리과세 중 유리한 쪽 자동 선택</label>
-    <label class="chk"><input type="checkbox" id="hiDed"> 건보료 증가분도 실수령액에서 빼기</label>
   </div>
 
   <div class="strip">
@@ -324,7 +323,7 @@ const TY={kr_stock:'국내 상장주식',kr_hd:'국내 고배당기업',kr_etf:'
 const AC={gen:'일반계좌',isa:'ISA',pen:'연금저축·IRP'};
 const FQ={M:'월배당',Q:'분기',S:'반기',A:'연 1회'};
 const mk=(id,acc,mode,v)=>{const p=PRE.find(x=>x.id===id)||PRE.at(-1);return{pre:id,n:p.n,code:p.code||'',t:p.t,acc,mode,v,p:p.p,d:p.d,fq:p.fq,mo:(p.mo||[]).join(','),r:p.r??100}};
-const DEF=()=>({fx:1340,age:45,interest:0,base:0,isaT:200,isaY:3,hi:'dep',hiO:0,hdAuto:true,hiDed:true,target:3000000,adj:0,h:[mk('jepi','gen','amt',30000000),mk('schd','gen','amt',20000000),mk('458730','isa','amt',20000000),mk('441640','pen','amt',20000000)]});
+const DEF=()=>({fx:1340,age:45,interest:0,base:0,isaT:200,isaY:3,hi:'dep',hiO:0,hdAuto:true,target:3000000,adj:0,h:[mk('jepi','gen','amt',30000000),mk('schd','gen','amt',20000000),mk('458730','isa','amt',20000000),mk('441640','pen','amt',20000000)]});
 let S;try{S=JSON.parse(localStorage.getItem('fireDiv1'))}catch(e){}
 if(!S||!Array.isArray(S.h))S=DEF();
 S.h.forEach(h=>{if(h.code===undefined){const p=PRE.find(x=>x.id===h.pre);h.code=p?.code||'';if(p)h.n=p.n}});
@@ -368,7 +367,7 @@ function calc(sc){
  if(S.hi==='reg')hiInc=(cnt-cnt0)*HIR;
  else if(S.hi==='emp'){const f=x=>Math.max(0,x+o-2e7)*HIR;hiInc=f(cnt)-f(cnt0)}
  else{lose=cnt+o>2e7;const l0=cnt0+o>2e7;hiInc=(lose?(cnt+o)*HIR:0)-(l0?(cnt0+o)*HIR:0)}
- const gross=sum(R,r=>r.gross),inv=sum(R,r=>r.inv),hiD=S.hiDed?hiInc:0,tax=divTax+isaTax+penTax;
+ const gross=sum(R,r=>r.gross),inv=sum(R,r=>r.inv),hiD=hiInc,tax=divTax+isaTax+penTax;
  const genTaxable=dom+hd+etf+us;
  R.forEach(r=>{const a=r.h.t==='us'?'gen':r.h.acc;r.tax=a==='gen'?(genTaxable?divTax*(r.h.t==='us'?r.gross:r.taxable)/genTaxable:0):a==='isa'?(isaInc?isaTax*r.taxable/isaInc:0):penInc?penTax*r.gross/penInc:0});
  return{R,gross,inv,divTax,withheld,isaTax,penTax,penRate,hiInc,hiD,tax,net:gross-tax-hiD,F:best.F,comp:best.comp,el:best.el,hd,hiF,cnt,lose,usG:us,age};
@@ -447,7 +446,7 @@ function render(){
  const a=num(S.adj);$('adjV').textContent=(a>0?'+':'')+a+'%';{const q=(a+50)/80*100;$('adj').style.background=`linear-gradient(90deg,var(--coral) 0 ${q}%,var(--mint2) ${q}% 100%)`}$('netLab').textContent='세금·건보료 빼고 매달 들어오는 돈 (연평균)'+(a?` · 배당 ${a>0?'+':''}${a}% 가정`:'');
  $('netM').innerHTML=esc(Math.round(c.net/12).toLocaleString('ko-KR'))+'<small>원</small>';
  $('grossM').textContent=man(c.gross/12);$('netY').textContent=man(c.net);$('netM2').textContent=man(c.net/12);
- {const g=c.gross||1,T=c.tax,Hh=c.hiInc,off=!S.hiDed&&Hh>0;$('taxY').textContent=man(T);$('taxM').textContent='월 '+man(T/12);$('hiY').textContent=man(Hh);$('hiM').textContent=off?'실수령액엔 안 뺐어요':'월 '+man(Hh/12);$('hiM').classList.toggle('off',off);$('allY').textContent=man(T+Hh);$('effR').textContent=pct(c.gross?(T+Hh)/c.gross:0);
+ {const g=c.gross||1,T=c.tax,Hh=c.hiInc;$('taxY').textContent=man(T);$('taxM').textContent='월 '+man(T/12);$('hiY').textContent=man(Hh);$('hiM').textContent='월 '+man(Hh/12)+' · '+(S.hi==='reg'?'지역가입자 기준':S.hi==='emp'?(Hh>0?'직장가입자 추가분':'직장가입자 · 추가 없음'):(c.lose?'피부양자 탈락 → 지역 기준':'피부양자 유지'));$('allY').textContent=man(T+Hh);$('effR').textContent=pct(c.gross?(T+Hh)/c.gross:0);
   $('spN').style.flex=`0 0 ${c.gross?Math.max(c.net,0)/g*100:0}%`;$('spT').style.flex=`0 0 ${T/g*100}%`;$('spH').style.flex=`0 0 ${Hh/g*100}%`}
  $('inv').textContent=man(c.inv);
  $('yld').textContent=pct(c.inv?c.gross/c.inv:0);$('nyld').textContent=pct(c.inv?c.net/c.inv:0);
@@ -486,7 +485,7 @@ if(S.adj===undefined)S.adj=0;
 const ids=['fx','age','interest','base','isaT','isaY','hi','hiO','target','adj'];
 const money=el=>{const raw=el.value,pos=el.selectionStart??raw.length,dig=raw.slice(0,pos).replace(/[^0-9]/g,'').length,v=raw.replace(/[^0-9]/g,''),f=v?Number(v).toLocaleString('ko-KR'):'';el.value=f;let c=0,n=0;while(c<f.length&&n<dig){if(/[0-9]/.test(f[c]))n++;c++}try{el.setSelectionRange(c,c)}catch(_){}};
 ids.forEach(k=>{const e=$(k);e.value=e.classList.contains('money')?fmtN(S[k]):S[k];if(e.classList.contains('money'))e.addEventListener('input',()=>money(e));e.addEventListener('input',()=>{S[k]=e.tagName==='SELECT'&&k!=='isaT'?e.value:num(e.value);if(k==='age')drawRows();render()})});
-['hdAuto','hiDed'].forEach(k=>{$(k).checked=!!S[k];$(k).addEventListener('change',e=>{S[k]=e.target.checked;render()})});
+['hdAuto'].forEach(k=>{$(k).checked=!!S[k];$(k).addEventListener('change',e=>{S[k]=e.target.checked;render()})});
 const rows=$('rows');
 const applyPre=(h,p)=>{h.edit=false;Object.assign(h,{pre:p.id,n:p.n,code:p.code||'',t:p.t,p:p.p,d:p.d,fq:p.fq,mo:(p.mo||[]).join(','),r:p.r??100,man:false,rMan:false});if(p.t==='us')h.acc='gen'};
 const pool=()=>[...PRE.filter(p=>!['kr','hd','cus'].includes(p.id)),...UNI];
@@ -521,7 +520,7 @@ rows.addEventListener('click',e=>{const ed=e.target.dataset.edit,rs=e.target.dat
  if(rs!==undefined){const h=S.h[+rs],P0=getP(h.pre);if(P0){applyPre(h,P0);h.edit=false}drawRows();render();return}
 const d=e.target.dataset.del;if(d===undefined)return;S.h.splice(+d,1);drawRows();render()});
 $('add').addEventListener('click',()=>{S.h.push(mk('jepi','gen','amt',10000000));drawRows();render()});
-$('reset').addEventListener('click',()=>{const k={};ids.forEach(x=>k[x]=S[x]);S=DEF();ids.forEach(x=>$(x).value=$(x).classList.contains('money')?fmtN(S[x]):S[x]);['hdAuto','hiDed'].forEach(x=>$(x).checked=S[x]);drawRows();render()});
+$('reset').addEventListener('click',()=>{const k={};ids.forEach(x=>k[x]=S[x]);S=DEF();ids.forEach(x=>$(x).value=$(x).classList.contains('money')?fmtN(S[x]):S[x]);['hdAuto'].forEach(x=>$(x).checked=S[x]);drawRows();render()});
 let UNI=[],DDATE='',UMAP=new Map();
 const getP=id=>PRE.find(p=>p.id===id)||UMAP.get(id);
 const KRCC=n=>/커버드콜/.test(n)&&!/미국|나스닥|S&P|글로벌|채|달러|일본|중국|인도|테슬라|엔비디아|빅테크/.test(n);
