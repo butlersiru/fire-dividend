@@ -325,12 +325,17 @@ const pickField=(h,k,v,final)=>{const it=k==='name'?byName(v):byCode(v);
  if(was){h.n='';h.pre='cus';Object.assign(h,{p:0,d:0,man:false})}
  return (final&&guessType(h,h.code))||was};
 rows.addEventListener('input',e=>{const k=e.target.dataset.k,box=e.target.closest('.h');if(!k||!box)return;const h=S.h[+box.dataset.i];
- if(k==='name'||k==='code'){if(e.inputType==='insertReplacementText'||!e.inputType){if(pickField(h,k,e.target.value,true))drawRows()}
-  else if(k==='name')h.n=e.target.value;else h.code=e.target.value.trim().toUpperCase()}
+ if(k==='name'||k==='code'){const v=e.target.value,i=+box.dataset.i;
+  if(e.inputType==='insertReplacementText'||!e.inputType){if(pickField(h,k,v,true))drawRows()}
+  else{const it=k==='name'?byName(v):byCode(v),key=k==='name'?'n':'code',V=k==='name'?v.trim():v.trim().toUpperCase();
+   const uniq=it&&!pool().some(p=>p!==it&&String(k==='name'?p.n:(p.code||p.id).toUpperCase()).startsWith(V));
+   if(uniq){applyPre(h,it);drawRows();const f=document.querySelector(`.h[data-i="${i}"] [data-k="${k}"]`);if(f){f.focus();f.setSelectionRange(f.value.length,f.value.length)}}
+   else h[key]=k==='name'?v:V}}
  else if(k==='t'){h.t=e.target.value;if(h.t==='us')h.acc='gen';drawRows()}
  else if(k==='mode'||k==='fq'){h[k]=e.target.value;drawRows()}
  else{h[k]=e.target.value;if(k==='p'||k==='d')h.man=true}
  render()});
+rows.addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.target.dataset.k==='name'||e.target.dataset.k==='code')){e.preventDefault();e.target.blur()}});
 rows.addEventListener('change',e=>{const k=e.target.dataset.k,box=e.target.closest('.h');if(!box||(k!=='name'&&k!=='code'))return;const h=S.h[+box.dataset.i];
  if(pickField(h,k,e.target.value,true))drawRows();render()});
 rows.addEventListener('click',e=>{const d=e.target.dataset.del;if(d===undefined)return;S.h.splice(+d,1);drawRows();render()});
