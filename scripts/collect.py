@@ -151,7 +151,13 @@ def main():
         if not price:
             warn(f"{t['symbol']} 주가가 없어 목록에서 뺍니다.")
             continue
-        items.append({"id": t["id"], "code": t["symbol"], "name": t["name"], "type": "us", "currency": "USD",
+        name = t.get("name") or old.get("name")
+        if not name and yf:
+            try:
+                name = yf.Ticker(t["symbol"]).info.get("shortName")
+            except Exception:
+                name = None
+        items.append({"id": t["id"], "code": t["symbol"], "name": name or t["symbol"], "type": "us", "currency": "USD",
                       "price": round(price, 4), "dps12m": dps or 0,
                       "freq": (info or old).get("freq", "M"), "payMonths": (info or old).get("payMonths", []),
                       "taxableRatio": 100})
