@@ -96,6 +96,7 @@ pre,.scroll{overflow-x:auto}
 <header class="band"><div class="wrap">
 <h1>월배당 세후 계산기</h1>
 <p>종목과 투입금액(또는 주식 수)만 넣으면 세전·세후 월배당을 바로 보여줘요. 배당소득세, 미국 원천징수, 금융소득종합과세, 고배당 분리과세, ISA·연금계좌, 건강보험료까지 2026년 11월 기준 제도로 함께 계산합니다.</p>
+<p id="dataInfo" style="margin:10px 0 0;font-size:14px;color:var(--mute)">시세 데이터를 불러오는 중이에요…</p>
 </div></header>
 
 <main class="band" style="padding-top:0"><div class="wrap grid">
@@ -122,7 +123,8 @@ pre,.scroll{overflow-x:auto}
 <section>
   <div class="strip">
     <h2>보유 종목</h2>
-    <p class="sub">목록에서 고르면 2026년 11월 웹 조회 기준 주가·최근 1년 주당 배당금이 채워져요. 값은 바뀌니 증권사 앱 기준으로 고쳐 쓰세요. 처음 보이는 4종목은 예시 포트폴리오예요.</p>
+    <p class="sub">종목명·티커·종목코드로 검색해서 고르면 최신 주가와 최근 1년 주당 배당금이 자동으로 채워져요. 숫자를 직접 고친 칸은 자동 갱신하지 않아요. 처음 보이는 4종목은 예시 포트폴리오예요.</p>
+    <datalist id="dl"></datalist>
     <div id="rows"></div>
     <div style="display:flex;gap:8px;flex-wrap:wrap">
       <button id="add" type="button">+ 종목 추가</button>
@@ -178,11 +180,12 @@ pre,.scroll{overflow-x:auto}
   <div><h3>건강보험료</h3><p>일반계좌 이자·배당이 연 1,000만원을 넘으면 전액이 건보 소득으로 잡혀요. 피부양자는 소득 합계 2,000만원 초과 시 탈락, 직장가입자는 월급 외 소득 2,000만원 초과분에 보험료가 붙어요. 2026년 요율 7.19%+장기요양 0.9448%로 계산했고 재산분은 빠져 있어요. 고배당 분리과세 배당이 건보에서 빠질지는 아직 확정 지침이 없어 포함해서 계산했어요.</p></div>
 </div>
 <p class="src" style="margin-top:16px">이 계산기는 이해를 돕는 추정치이고 세무 자문이 아니에요. 실제 신고 전엔 국세청 홈택스 모의계산, 국민건강보험공단(1577-1000), 세무사 확인을 권해요. 참고: <a href="https://kbthink.com/tax/guide/tax-financial-income.html">KB 금융소득종합과세</a> · <a href="https://www.pwc.com/kr/ko/insights/issue-brief/samilpwc_one-point-tax-11.pdf">삼일PwC 금융상품 과세</a> · <a href="https://www.watax.kr/3616b0d2-2682-8194-851e-dbe1cf12e1ef">Gross-up·배당세액공제</a> · <a href="https://etfshopping.com/guide/financial-income-tax">고배당 분리과세</a> · <a href="https://www.samsungfund.com/etf/lounge/notice-view.do?no=65093">ETF 외국납부세액 변경</a> · <a href="https://www.taxnet.co.kr/contents/taxnetpost/post-detail?id=5008">2026 세제개편안 정부안</a> · <a href="https://kbthink.com/life/daily/2026-national-health-insurance.html">2026 건강보험료</a></p>
+<p class="src">시세 자료: 국내 ETF 종가는 금융위원회 증권상품시세정보(공공데이터포털), 미국 종목 시세·배당과 환율은 Yahoo Finance에서 매일 자동으로 가져와요. 분배금은 최근 1년 합계라 앞으로 받을 금액과 다를 수 있어요.</p>
 </div></section>
 
 <script>
 {
-const PRE=[
+let PRE=[
  {id:'jepi',n:'JEPI (JP모건 프리미엄인컴)',t:'us',p:58.04,d:4.56,fq:'M'},
  {id:'jepq',n:'JEPQ (JP모건 나스닥 프리미엄인컴)',t:'us',p:57.11,d:6.95,fq:'M'},
  {id:'schd',n:'SCHD (슈왑 미국배당)',t:'us',p:35.86,d:1.05,fq:'Q',mo:[3,6,9,12]},
@@ -196,7 +199,7 @@ const PRE=[
 const TY={kr_stock:'국내 상장주식',kr_hd:'국내 고배당기업',kr_etf:'국내상장 ETF',us:'미국 직상장'};
 const AC={gen:'일반계좌',isa:'ISA',pen:'연금저축·IRP'};
 const FQ={M:'월배당',Q:'분기',S:'반기',A:'연 1회'};
-const mk=(id,acc,mode,v)=>{const p=PRE.find(x=>x.id===id);return{pre:id,n:p.n,t:p.t,acc,mode,v,p:p.p,d:p.d,fq:p.fq,mo:(p.mo||[]).join(','),r:p.r??100}};
+const mk=(id,acc,mode,v)=>{const p=PRE.find(x=>x.id===id)||PRE.at(-1);return{pre:id,n:p.n,t:p.t,acc,mode,v,p:p.p,d:p.d,fq:p.fq,mo:(p.mo||[]).join(','),r:p.r??100}};
 const DEF=()=>({fx:1340,age:45,interest:0,base:0,isaT:200,isaY:3,hi:'dep',hiO:0,hdAuto:true,hiDed:true,target:3000000,h:[mk('jepi','gen','amt',30000000),mk('schd','gen','amt',20000000),mk('458730','isa','amt',20000000),mk('441640','pen','amt',20000000)]});
 let S;try{S=JSON.parse(localStorage.getItem('fireDiv1'))}catch(e){}
 if(!S||!Array.isArray(S.h))S=DEF();
@@ -249,8 +252,7 @@ function calc(sc){
 function rowsHTML(){
  return S.h.map((h,i)=>{const usd=h.t==='us';
   return `<div class="h" data-i="${i}">
-  <div class="f w2"><label>종목 선택<select data-k="pre">${PRE.map(p=>`<option value="${p.id}"${p.id===h.pre?' selected':''}>${esc(p.n)}</option>`).join('')}</select></label>
-   <label>표시 이름<input data-k="n" value="${esc(h.n)}"></label>
+  <div class="f w2"><label>종목 검색 (이름·티커·코드)<input data-k="q" list="dl" value="${esc(h.n)}" placeholder="예: JEPI, 미국배당, 458730" autocomplete="off"></label>
    <label>종류<select data-k="t">${Object.entries(TY).map(([k,v])=>`<option value="${k}"${k===h.t?' selected':''}>${v}</option>`).join('')}</select></label></div>
   <div class="f" style="margin-top:8px">
    <label>계좌<select data-k="acc"${usd?' disabled':''}>${Object.entries(AC).map(([k,v])=>`<option value="${k}"${k===(usd?'gen':h.acc)?' selected':''}>${v}</option>`).join('')}</select></label>
@@ -306,15 +308,37 @@ const ids=['fx','age','interest','base','isaT','isaY','hi','hiO','target'];
 ids.forEach(k=>{const e=$(k);e.value=S[k];e.addEventListener('input',()=>{S[k]=e.tagName==='SELECT'&&k!=='isaT'?e.value:num(e.value);render()})});
 ['hdAuto','hiDed'].forEach(k=>{$(k).checked=!!S[k];$(k).addEventListener('change',e=>{S[k]=e.target.checked;render()})});
 const rows=$('rows');
+const applyPre=(h,p)=>{Object.assign(h,{pre:p.id,n:p.n,t:p.t,p:p.p,d:p.d,fq:p.fq,mo:(p.mo||[]).join(','),r:p.r??100,man:false});if(p.t==='us')h.acc='gen'};
+const findItem=q=>{q=String(q).trim();if(!q)return null;const lq=q.toLowerCase();
+ return PRE.find(p=>p.n===q||lbl(p)===q)||PRE.find(p=>p.id.toLowerCase()===lq)||UNI.find(u=>lbl(u)===q||u.id===q)||null};
 rows.addEventListener('input',e=>{const k=e.target.dataset.k,box=e.target.closest('.h');if(!k||!box)return;const h=S.h[+box.dataset.i];
- if(k==='pre'){const p=PRE.find(x=>x.id===e.target.value);Object.assign(h,{pre:p.id,n:p.n,t:p.t,p:p.p,d:p.d,fq:p.fq,mo:(p.mo||[]).join(','),r:p.r??100});if(p.t==='us')h.acc='gen';drawRows()}
+ if(k==='q'){const it=findItem(e.target.value);if(it){applyPre(h,it);drawRows()}else h.n=e.target.value}
  else if(k==='t'){h.t=e.target.value;if(h.t==='us')h.acc='gen';drawRows()}
  else if(k==='mode'||k==='fq'){h[k]=e.target.value;drawRows()}
- else h[k]=['n','acc','mo'].includes(k)?e.target.value:e.target.value;
+ else{h[k]=e.target.value;if(k==='p'||k==='d')h.man=true}
  render()});
 rows.addEventListener('click',e=>{const d=e.target.dataset.del;if(d===undefined)return;S.h.splice(+d,1);drawRows();render()});
 $('add').addEventListener('click',()=>{S.h.push(mk('jepi','gen','amt',10000000));drawRows();render()});
 $('reset').addEventListener('click',()=>{const k={};ids.forEach(x=>k[x]=S[x]);S=DEF();ids.forEach(x=>$(x).value=S[x]);['hdAuto','hiDed'].forEach(x=>$(x).checked=S[x]);drawRows();render()});
+let UNI=[];
+const lbl=p=>p.code?`${p.n} · ${p.code}`:p.n;
+const fillDL=()=>{$('dl').innerHTML=[...PRE.filter(p=>!['kr','hd','cus'].includes(p.id)),...UNI].map(p=>`<option value="${esc(lbl(p))}"></option>`).join('')};
+fillDL();
+$('fx').addEventListener('input',()=>{S.fxMan=true});
+(async()=>{try{
+ const r=await fetch('data/etf.json',{cache:'no-store'});if(!r.ok)throw 0;const D=await r.json();
+ const items=(D.items||[]).filter(x=>x&&x.id&&x.price>0).map(x=>({id:String(x.id),code:x.code||'',n:String(x.name),t:x.type==='us'?'us':'kr_etf',p:+x.price,d:+x.dps12m||0,fq:['M','Q','S','A'].includes(x.freq)?x.freq:'M',mo:Array.isArray(x.payMonths)?x.payMonths.map(Number):[],r:+x.taxableRatio||100,w:x.note||''}));
+ const keep=PRE.filter(p=>['kr','hd','cus'].includes(p.id));
+ const byId=new Map(PRE.map(p=>[p.id,p]));items.forEach(i=>byId.set(i.id,i));
+ PRE=[...[...byId.values()].filter(p=>!['kr','hd','cus'].includes(p.id)),...keep];
+ const have=new Set(PRE.map(p=>p.code||p.id));
+ UNI=(D.krEtfs||[]).filter(u=>u&&u.c&&!have.has(String(u.c))).map(u=>({id:String(u.c),code:String(u.c),n:String(u.n),t:'kr_etf',p:+u.p||0,d:0,fq:'M',mo:[],r:100,w:'최근 1년 분배금 데이터가 없어요. 운용사 공지를 보고 주당 배당 칸에 직접 넣어주세요.'}));
+ S.h.forEach(h=>{const p=PRE.find(x=>x.id===h.pre);if(p&&!h.man&&!['kr','hd','cus'].includes(p.id)){Object.assign(h,{p:p.p,d:p.d,fq:p.fq,mo:(p.mo||[]).join(',')})}});
+ if(D.fx>0&&!S.fxMan){S.fx=Math.round(D.fx*10)/10;$('fx').value=S.fx}
+ fillDL();drawRows();render();
+ const up=new Date(D.updatedAt),age=(Date.now()-up)/864e5;
+ $('dataInfo').textContent=`시세 기준일 ${D.priceDate||'-'} · 자동 갱신 ${up.toLocaleString('ko-KR',{dateStyle:'medium',timeStyle:'short'})} · 환율 ${Number(D.fx||0).toLocaleString('ko-KR')}원`+(age>4?' · 갱신이 며칠째 멈췄어요. 숫자를 확인해 주세요.':'');
+}catch(e){$('dataInfo').textContent='자동 시세를 불러오지 못해 기본값으로 보여줘요. 주가·배당금은 직접 고쳐 쓸 수 있어요.'}})();
 drawRows();render();
 }
 </script>
