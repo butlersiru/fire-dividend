@@ -109,7 +109,10 @@ def dividend_info(yf, symbol):
     n = len(recent)
     freq = "M" if n >= 10 else "Q" if n >= 3 else "S" if n == 2 else "A"
     months = sorted({int(d.month) for d in recent.index}) if freq != "M" else []
-    return {"dps12m": round(float(recent.sum()), 4), "freq": freq, "payMonths": months}
+    by = [0.0] * 12
+    for d, v in zip(recent.index, recent.values):
+        by[int(d.month) - 1] += float(v)
+    return {"dps12m": round(float(recent.sum()), 4), "freq": freq, "payMonths": months, "byMonth": [round(x, 4) for x in by]}
 
 
 def last_close(yf, symbol):
@@ -193,8 +196,12 @@ def bulk_yahoo(yf, symbols, chunk=200):
                 recent = divs[(divs.index >= cutoff) & (divs > 0)]
                 n = len(recent)
                 freq = "M" if n >= 10 else "Q" if n >= 3 else "S" if n == 2 else "A"
+                by = [0.0] * 12
+                for d, v in zip(recent.index, recent.values):
+                    by[int(d.month) - 1] += float(v)
                 res[sym] = {"price": round(float(close.iloc[-1]), 4), "dps12m": round(float(recent.sum()), 4),
-                            "freq": freq, "payMonths": sorted({int(d.month) for d in recent.index}) if freq != "M" and n else []}
+                            "freq": freq, "payMonths": sorted({int(d.month) for d in recent.index}) if freq != "M" and n else [],
+                            "byMonth": [round(x, 4) for x in by]}
             except Exception:
                 continue
         print(f"일괄 조회 {min(i + chunk, len(symbols))}/{len(symbols)}")
@@ -235,7 +242,7 @@ def main():
         items.append({"id": t["id"], "code": t["symbol"], "name": name or t["symbol"], "type": "us", "currency": "USD",
                       "price": round(price, 4), "dps12m": dps or 0,
                       "freq": (info or old).get("freq", "M"), "payMonths": (info or old).get("payMonths", []),
-                      "taxableRatio": 100})
+                      "byMonth": (info or old).get("byMonth"), "taxableRatio": 100})
 
     # 국내 ETF
     for t in cfg.get("kr", []):
@@ -257,7 +264,7 @@ def main():
         it = {"id": code, "code": code, "name": name, "type": "kr_etf", "currency": "KRW",
               "price": price, "dps12m": dps or 0,
               "freq": (info or old).get("freq", "M"), "payMonths": (info or old).get("payMonths", []),
-              "taxableRatio": t.get("taxableRatio", 100)}
+              "byMonth": (info or old).get("byMonth"), "taxableRatio": t.get("taxableRatio", 100)}
         if t.get("note"):
             it["note"] = t["note"]
         elif not dps:
@@ -294,6 +301,9 @@ def main():
             mo = dv.get("payMonths") if dv else old.get("m")
             if mo:
                 e["m"] = mo
+            hb = dv.get("byMonth") if dv else old.get("h")
+            if hb and any(hb):
+                e["h"] = hb
         kr_list.append(e)
 
     # 미국 전체 (배당 주는 ETF·보통주)
@@ -310,6 +320,8 @@ def main():
                 e = {"s": sym, "n": uni[sym][0], "p": g["price"], "d": g["dps12m"], "f": g["freq"], "e": 1 if uni[sym][1] else 0}
                 if g["payMonths"]:
                     e["m"] = g["payMonths"]
+                if g.get("byMonth") and any(g["byMonth"]):
+                    e["h"] = g["byMonth"]
                 us_all.append(e)
     if len(us_all) < 0.5 * len(prev_us):
         warn(f"미국 전체 종목이 {len(us_all)}개로 급감해 이전 목록({len(prev_us)}개)을 유지합니다.")

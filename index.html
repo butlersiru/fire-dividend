@@ -184,7 +184,7 @@ pre,.scroll{overflow-x:auto}
   <div class="card o3"><h3>포트폴리오 구성</h3>
    <div class="pf"><div class="donuts"><figure><svg id="dInv" viewBox="0 0 120 120" role="img" aria-label="투자금 비중"></svg><figcaption>투자금 비중</figcaption></figure><figure><svg id="dDiv" viewBox="0 0 120 120" role="img" aria-label="배당 비중"></svg><figcaption>배당 비중</figcaption></figure></div>
    <ul class="legend" id="legend"></ul></div></div>
-  <div class="card o4"><h3>월별 예상 입금 <span id="calMax"></span></h3><div class="cal" id="cal"></div></div>
+  <div class="card o4"><h3>월별 예상 입금 <span id="calMax"></span></h3><div class="cal" id="cal"></div><p class="note" id="calNote"></p></div>
  </div>
  <div class="col">
   <div class="card o2">
@@ -351,11 +351,13 @@ function rowsHTML(){
 function drawRows(){$('rows').innerHTML=rowsHTML()}
 
 function monthly(R){
- const m=Array(12).fill(0);
- R.forEach(r=>{const f=r.h.fq;if(f==='M'){for(let k=0;k<12;k++)m[k]+=r.gross/12;return}
-  const n={Q:4,S:2,A:1}[f];let mo=String(r.h.mo).split(/[ ,]+/).map(Number).filter(x=>x>=1&&x<=12);
-  if(!mo.length)mo={Q:[3,6,9,12],S:[6,12],A:[12]}[f];mo.forEach(x=>m[x-1]+=r.gross/n/(mo.length/n))});
- return m;
+ const m=Array(12).fill(0);let real=0,tot=0;
+ R.forEach(r=>{if(!r.gross)return;tot+=r.gross;const P=getP(r.h.pre),hs=!r.h.man&&P&&Array.isArray(P.hist)&&P.hist.length===12?P.hist:null,hsum=hs?hs.reduce((a,b)=>a+b,0):0;
+  if(hsum>0){real+=r.gross;hs.forEach((v,k)=>m[k]+=r.gross*v/hsum);return}
+  const f=r.h.fq;if(f==='M'){for(let k=0;k<12;k++)m[k]+=r.gross/12;return}
+  let mo=String(r.h.mo).split(/[ ,]+/).map(Number).filter(x=>x>=1&&x<=12);
+  if(!mo.length)mo={Q:[3,6,9,12],S:[6,12],A:[12]}[f]||[12];mo.forEach(x=>m[x-1]+=r.gross/mo.length)});
+ m.realShare=tot?real/tot:0;return m;
 }
 const COL=['#1f9d68','#ff7a45','#3b6fe0','#f2b300','#8b5cf6','#0fb5c0'],OTH='#b7c4bd';
 function groups(R){const m=new Map();R.forEach(r=>{const k=(r.h.code||r.h.n||'?').toUpperCase();const g=m.get(k)||{k,n:r.h.n||r.h.code||'이름 없음',inv:0,gross:0};g.inv+=r.inv;g.gross+=r.gross;m.set(k,g)});
@@ -376,7 +378,7 @@ function render(){
  const m=monthly(c.R),mx=Math.max(...m,1),flat=Math.max(...m)-Math.min(...m)<Math.max(...m)*0.02,mi=flat?-1:m.indexOf(Math.max(...m));
  $('miniN').textContent=won(c.net/12);$('miniG').textContent=won(c.gross/12);$('miniA').textContent=num(S.adj)?`배당 ${num(S.adj)>0?'+':''}${num(S.adj)}% 가정`:'';
  $('cal').innerHTML=m.map((v,k)=>`<div title="${k+1}월 ${won(v)}"><i class="${k===mi&&v>0?'t':''}" style="height:${v/mx*82}%"></i><em>${k+1}</em></div>`).join('');
- $('calMax').textContent=flat?(m[0]>0?`매달 약 ${man(m[0])}`:''):`최대 ${mi+1}월 ${man(m[mi])}`;
+ {const mn=m.indexOf(Math.min(...m));$('calMax').textContent=flat?(m[0]>0?`매달 약 ${man(m[0])}`:''):`최대 ${mi+1}월 ${man(m[mi])} · 최소 ${mn+1}월 ${man(m[mn])}`;$('calNote').textContent=c.gross?(m.realShare>0.5?'최근 1년 실제 배당 기록을 달마다 나눠 그렸어요. 배당 기준일이 속한 달 기준이라 실제 입금은 며칠~한 달 늦을 수 있어요.':'일부 종목은 배당 기록이 없어 1년 배당을 지급 주기대로 고르게 나눴어요.'):''}
  const B=[['배당소득세 (일반)',c.divTax],['ISA 만기 과세',c.isaTax],['연금 인출 과세',c.penTax],['건보료 증가',c.hiInc]],bm=Math.max(...B.map(b=>b[1]),1);
  $('bars').innerHTML=B.map(([l,v])=>`<div class="r"><span>${l}</span><span class="t"><i style="width:${v/bm*100}%"></i></span><b>${man(v)}</b></div>`).join('');
  $('taxTot').textContent='합계 '+man(c.tax+c.hiInc);
@@ -451,14 +453,14 @@ fillDL();
 $('fx').addEventListener('input',()=>{S.fxMan=true});
 (async()=>{try{
  const r=await fetch('data/etf.json',{cache:'no-store'});if(!r.ok)throw 0;const D=await r.json();
- const items=(D.items||[]).filter(x=>x&&x.id&&x.price>0).map(x=>({id:String(x.id),code:x.code||'',n:String(x.name),t:x.type==='us'?'us':'kr_etf',p:+x.price,d:+x.dps12m||0,fq:['M','Q','S','A'].includes(x.freq)?x.freq:'M',mo:Array.isArray(x.payMonths)?x.payMonths.map(Number):[],r:+x.taxableRatio||100,w:x.note||''}));
+ const items=(D.items||[]).filter(x=>x&&x.id&&x.price>0).map(x=>({id:String(x.id),code:x.code||'',n:String(x.name),t:x.type==='us'?'us':'kr_etf',p:+x.price,d:+x.dps12m||0,fq:['M','Q','S','A'].includes(x.freq)?x.freq:'M',mo:Array.isArray(x.payMonths)?x.payMonths.map(Number):[],hist:Array.isArray(x.byMonth)?x.byMonth.map(Number):null,r:+x.taxableRatio||100,w:x.note||''}));
  const keep=PRE.filter(p=>['kr','hd','cus'].includes(p.id));
  const byId=new Map(PRE.map(p=>[p.id,p]));items.forEach(i=>byId.set(i.id,i));
  PRE=[...[...byId.values()].filter(p=>!['kr','hd','cus'].includes(p.id)),...keep];
  const have=new Set(PRE.map(p=>p.code||p.id));
- UNI=(D.krEtfs||[]).filter(u=>u&&u.c&&!have.has(String(u.c))).map(u=>{const d=+u.d||0,cc=KRCC(String(u.n));return{id:String(u.c),code:String(u.c),n:String(u.n),t:'kr_etf',p:+u.p||0,d,fq:['M','Q','S','A'].includes(u.f)?u.f:'M',mo:Array.isArray(u.m)?u.m.map(Number):[],r:100,
+ UNI=(D.krEtfs||[]).filter(u=>u&&u.c&&!have.has(String(u.c))).map(u=>{const d=+u.d||0,cc=KRCC(String(u.n));return{id:String(u.c),code:String(u.c),n:String(u.n),t:'kr_etf',p:+u.p||0,d,fq:['M','Q','S','A'].includes(u.f)?u.f:'M',mo:Array.isArray(u.m)?u.m.map(Number):[],hist:Array.isArray(u.h)?u.h.map(Number):null,r:100,
   w:(d?'':'최근 1년 분배금 데이터가 없어요. 운용사 공지를 보고 주당 배당 칸에 직접 넣어주세요. ')+(cc?'국내주식 커버드콜은 옵션 프리미엄이 비과세라 과세대상 비율이 100%보다 훨씬 낮아요. 운용사 공지의 주당 과세표준액을 보고 비율을 고쳐주세요.':'')}});
- try{const r2=await fetch('data/us_all.json',{cache:'no-store'});if(r2.ok){const U=await r2.json();(U.items||[]).forEach(u=>{if(!u||!u.s||have.has(String(u.s))||PRE.some(p=>p.code===u.s))return;UNI.push({id:String(u.s).toLowerCase(),code:String(u.s),n:String(u.n),t:'us',p:+u.p||0,d:+u.d||0,fq:['M','Q','S','A'].includes(u.f)?u.f:'M',mo:Array.isArray(u.m)?u.m.map(Number):[],r:100,w:''})})}}catch(e){}
+ try{const r2=await fetch('data/us_all.json',{cache:'no-store'});if(r2.ok){const U=await r2.json();(U.items||[]).forEach(u=>{if(!u||!u.s||have.has(String(u.s))||PRE.some(p=>p.code===u.s))return;UNI.push({id:String(u.s).toLowerCase(),code:String(u.s),n:String(u.n),t:'us',p:+u.p||0,d:+u.d||0,fq:['M','Q','S','A'].includes(u.f)?u.f:'M',mo:Array.isArray(u.m)?u.m.map(Number):[],hist:Array.isArray(u.h)?u.h.map(Number):null,r:100,w:''})})}}catch(e){}
  UMAP=new Map(UNI.map(u=>[u.id,u]));
  S.h.forEach(h=>{const p=getP(h.pre);if(p&&!['kr','hd','cus'].includes(p.id)){Object.assign(h,{n:p.n,code:p.code||'',t:p.t});if(!h.man)Object.assign(h,{p:p.p,d:p.d,fq:p.fq,mo:(p.mo||[]).join(',')});if(!h.rMan)h.r=p.r??100}});
  if(D.fx>0&&!S.fxMan){S.fx=Math.round(D.fx*10)/10;$('fx').value=S.fx}
