@@ -97,7 +97,30 @@ header p{margin:0;color:#2f4a3e;max-width:70ch}
 .strip{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:16px}
 .strip h2{font-size:21px;margin:0 0 4px;font-weight:600;color:var(--deep)}
 .strip .sub{font-size:14px;color:var(--mute);margin:0 0 12px}
-.h{border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:10px;background:var(--field);border-left:5px solid var(--hc,#2fae73)}
+.h{position:relative;border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:12px;background:#fff;border-left:6px solid var(--hc,#2fae73)}
+.hr{display:grid;grid-template-columns:minmax(0,2.3fr) minmax(0,1.15fr) minmax(0,1.35fr) minmax(0,1.3fr) 40px;gap:14px;align-items:start}
+.nm{font-weight:600;font-size:17px}
+.sub2{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.2fr);gap:6px;margin-top:6px}
+.sub2 input,.sub2 select{height:36px;font-size:14px}
+.seg{display:flex;margin-top:6px;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#fff}
+.seg button{flex:1;min-height:34px;border:0;border-radius:0;background:#fff;color:var(--mute);font-size:13px;font-weight:600;padding:0}
+.seg button.on{background:var(--deep);color:#fff}
+.money{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.hint{font-size:12.5px;color:var(--mute);margin-top:5px;text-align:right;white-space:nowrap}
+.c-res{text-align:right;padding-top:2px}
+.c-res .lbl{display:block;font-size:13px;color:var(--mute)}
+.c-res b{display:block;font:700 22px 'Inter Tight','Noto Sans KR';color:var(--deep);white-space:nowrap;margin:2px 0}
+.c-res small{font-size:12.5px;color:var(--mute);white-space:nowrap}
+.del{width:40px;height:40px;min-height:40px;padding:0;border-radius:50%;background:#fff;color:var(--mute);border:1px solid var(--line);font-size:20px;line-height:1;font-weight:400}
+.del:hover{color:var(--warnc);border-color:var(--warnc)}
+.edit{margin-top:12px}
+.meta{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;margin-top:12px;padding-top:10px;border-top:1px dashed var(--line);font-size:13.5px;color:var(--mute)}
+.meta b{color:var(--ink);font-variant-numeric:tabular-nums}
+.meta .sp{margin-left:auto;display:flex;gap:10px;align-items:center}
+.inl{flex-direction:row;align-items:center;gap:6px;font-size:13.5px;color:var(--mute)}
+.inl input{width:68px;height:34px;padding:0 8px}
+.meta button{min-height:34px;padding:0 12px;font-size:13px}
+.tip{font-size:12.5px;line-height:1.5;color:var(--warnc);margin:6px 0 0}
 .f{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .f.w2>*:first-child{grid-column:span 2}
 label{display:flex;flex-direction:column;font-size:13px;color:var(--mute);gap:3px}
@@ -128,6 +151,7 @@ th{color:var(--mute);font-weight:500}
 pre,.scroll{overflow-x:auto}
 @media(max-width:1000px){.hgrid{grid-template-columns:minmax(0,1fr)}.col{display:contents}.o1{order:1}.o2{order:2}.o3{order:3}.o4{order:4}.o5{order:5}.o6{order:6}}
 @media(max-width:700px){.pf{grid-template-columns:minmax(0,1fr)}.kv{grid-template-columns:repeat(2,minmax(0,1fr))}.goal{grid-template-columns:104px minmax(0,1fr)}.ring{width:104px;height:104px}}
+@media(max-width:760px){.hr{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.c-name{grid-column:1/-1;padding-right:46px}.c-res{grid-column:1/-1;text-align:left;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px}.c-res .lbl,.c-res b{display:inline}.del{position:absolute;top:14px;right:14px}.meta .sp{margin-left:0}}
 @media(max-width:600px){.f{grid-template-columns:repeat(2,minmax(0,1fr))}.rules{grid-template-columns:minmax(0,1fr)}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mute)}.stack td:empty{display:none}}
 @media(prefers-reduced-motion:no-preference){.cal i,.bars .t i,.meter .t i,.ring circle{transition:height .35s ease,width .35s ease,stroke-dasharray .5s ease}}
 </style>
@@ -165,7 +189,7 @@ pre,.scroll{overflow-x:auto}
    <h3>파이어 목표까지</h3>
    <div class="goal">
     <div class="ring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="50" fill="none" stroke="#e8f8ef" stroke-width="14"/><circle id="ringArc" cx="60" cy="60" r="50" fill="none" stroke="#2fae73" stroke-width="14" stroke-linecap="round" stroke-dasharray="0 400"/></svg><div><b id="goalPct">0%</b><span>달성</span></div></div>
-    <div><label>목표 세후 월배당 (원)<input type="number" id="target" step="100000"></label></div>
+    <div><label>목표 세후 월배당 (원)<input class="money" inputmode="numeric" id="target"></label></div>
    </div>
    <div id="tgtOut"></div>
    <p id="tgtNote"></p>
@@ -181,7 +205,7 @@ pre,.scroll{overflow-x:auto}
 <section>
   <div class="strip">
     <h2>보유 종목</h2>
-    <p class="sub">종목명·티커·종목코드로 검색해서 고르면 최신 주가와 최근 1년 주당 배당금이 자동으로 채워져요. 숫자를 직접 고친 칸은 자동 갱신하지 않아요. 처음 보이는 4종목은 예시 포트폴리오예요.</p>
+    <p class="sub">종목명이나 티커로 검색해서 고르면 주가와 최근 1년 배당이 매일 자동으로 채워져요. 처음 보이는 4종목은 예시 포트폴리오예요.</p>
     <datalist id="dlName"></datalist><datalist id="dlCode"></datalist>
     <div id="rows"></div>
     <div style="display:flex;gap:8px;flex-wrap:wrap">
@@ -196,12 +220,12 @@ pre,.scroll{overflow-x:auto}
     <div class="f">
       <label>원·달러 환율<input type="number" id="fx" step="1" inputmode="decimal"></label>
       <label>나이 (연금 세율용)<input type="number" id="age" step="1"></label>
-      <label>예금 이자 등 다른 이자·배당 (연)<input type="number" id="interest" step="100000"></label>
-      <label>금융소득 외 종합소득 과세표준 (연)<input type="number" id="base" step="1000000"></label>
+      <label>예금 이자 등 다른 이자·배당 (연)<input class="money" inputmode="numeric" id="interest"></label>
+      <label>금융소득 외 종합소득 과세표준 (연)<input class="money" inputmode="numeric" id="base"></label>
       <label>ISA 유형<select id="isaT"><option value="200">일반형 (200만원 비과세)</option><option value="400">서민·농어민형 (400만원)</option></select></label>
       <label>ISA 유지 기간 (년)<input type="number" id="isaY" step="1" min="1"></label>
       <label>건강보험 자격<select id="hi"><option value="dep">피부양자</option><option value="reg">지역가입자</option><option value="emp">직장가입자</option></select></label>
-      <label>그 외 건보 반영 연소득<input type="number" id="hiO" step="1000000"></label>
+      <label>그 외 건보 반영 연소득<input class="money" inputmode="numeric" id="hiO"></label>
     </div>
     <label class="chk"><input type="checkbox" id="hdAuto"> 고배당기업 배당은 종합과세·분리과세 중 유리한 쪽 자동 선택</label>
     <label class="chk"><input type="checkbox" id="hiDed"> 건보료 증가분도 실수령액에서 빼기</label>
@@ -257,7 +281,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const won=n=>Math.round(n).toLocaleString('ko-KR')+'원';
 const man=n=>{n=Math.round(n);const a=Math.abs(n);if(a>=1e8)return (n/1e8).toFixed(2).replace(/\.?0+$/,'')+'억원';if(a>=1e4)return Math.round(n/1e4).toLocaleString('ko-KR')+'만원';return n.toLocaleString('ko-KR')+'원'};
 const pct=x=>(isFinite(x)?(x*100).toFixed(2):'0.00')+'%';
-const num=v=>{const x=parseFloat(v);return isFinite(x)?x:0};
+const num=v=>{const x=parseFloat(String(v??'').replace(/,/g,''));return isFinite(x)?x:0};
 const $=id=>document.getElementById(id);
 
 function basic(x){x=Math.max(0,x);for(const[u,r,d]of[[14e6,.06,0],[5e7,.15,126e4],[8.8e7,.24,576e4],[1.5e8,.35,1544e4],[3e8,.38,1994e4],[5e8,.4,2594e4],[1e9,.42,3594e4],[Infinity,.45,6594e4]])if(x<=u)return x*r-d}
@@ -298,27 +322,29 @@ function calc(sc){
  return{R,gross,inv,divTax,withheld,isaTax,penTax,penRate,hiInc,hiD,tax,net:gross-tax-hiD,F:best.F,comp:best.comp,el:best.el,hd,hiF,cnt,lose,usG:us,age};
 }
 
+const fmtN=v=>{const x=num(v);return x?Math.round(x).toLocaleString('ko-KR'):''};
 function rowsHTML(){
- return S.h.map((h,i)=>{const usd=h.t==='us';
-  const P0=getP(h.pre),lock=!!P0&&!['kr','hd','cus'].includes(P0.id)&&num(P0.d)>0&&!h.edit&&!h.man,cur=v=>usd?'$'+num(v).toLocaleString('en-US',{maximumFractionDigits:4}):Math.round(num(v)).toLocaleString('ko-KR')+'원';
+ return S.h.map((h,i)=>{const usd=h.t==='us',qty=h.mode==='qty';
+  const P0=getP(h.pre),auto=!!P0&&!['kr','hd','cus'].includes(P0.id)&&num(P0.d)>0,lock=auto&&!h.edit&&!h.man,cur=v=>usd?'$'+num(v).toLocaleString('en-US',{maximumFractionDigits:4}):Math.round(num(v)).toLocaleString('ko-KR')+'원';
+  const tips=[];if(h.pre==='cus'&&(h.code||h.n)&&!num(h.d))tips.push('자동 데이터에 없는 종목이에요. 아래에 주가와 최근 1년 주당 배당을 넣어주세요.');if(P0?.w)tips.push(P0.w);
   return `<div class="h" data-i="${i}">
-  <div class="f w2"><label>종목명<input data-k="name" list="dlName" value="${esc(h.n)}" placeholder="예: JP모건 프리미엄인컴, 미국배당" autocomplete="off"></label>
-   <label>티커·종목코드<input data-k="code" list="dlCode" value="${esc(h.code||'')}" placeholder="예: JEPI, 458730" autocomplete="off" style="text-transform:uppercase"></label>
-   <label>종류<select data-k="t">${Object.entries(TY).map(([k,v])=>`<option value="${k}"${k===h.t?' selected':''}>${v}</option>`).join('')}</select></label></div>
-  <div class="f" style="margin-top:8px">
-   <label>계좌<select data-k="acc"${usd?' disabled':''}>${Object.entries(AC).map(([k,v])=>`<option value="${k}"${k===(usd?'gen':h.acc)?' selected':''}>${v}</option>`).join('')}</select></label>
-   <label>입력 방식<select data-k="mode"><option value="amt"${h.mode==='amt'?' selected':''}>투입금액(원)</option><option value="qty"${h.mode==='qty'?' selected':''}>주식 수</option></select></label>
-   <label>${h.mode==='qty'?'주식 수':'투입금액 (원)'}<input type="number" data-k="v" value="${esc(h.v)}" step="${h.mode==='qty'?1:1000000}"></label>
-   ${lock?'':`<label>주가 (${usd?'달러':'원'})<input type="number" data-k="p" value="${esc(h.p)}" step="any"></label>
+  <div class="hr">
+   <div class="c-name"><input class="nm" data-k="name" list="dlName" value="${esc(h.n)}" placeholder="종목명 검색 (예: 미국배당, JP모건)" autocomplete="off" aria-label="종목명">
+    <div class="sub2"><input data-k="code" list="dlCode" value="${esc(h.code||'')}" placeholder="티커·코드" autocomplete="off" style="text-transform:uppercase" aria-label="티커·종목코드"><select data-k="t" aria-label="종류">${Object.entries(TY).map(([k,v])=>`<option value="${k}"${k===h.t?' selected':''}>${v}</option>`).join('')}</select></div></div>
+   <div class="c-acc"><label>계좌<select data-k="acc"${usd?' disabled title="미국 직상장 종목은 일반계좌만 가능해요"':''}>${Object.entries(AC).map(([k,v])=>`<option value="${k}"${k===(usd?'gen':h.acc)?' selected':''}>${v}</option>`).join('')}</select></label>
+    <div class="seg" role="group" aria-label="입력 방식"><button type="button" data-mode="amt" class="${qty?'':'on'}">금액</button><button type="button" data-mode="qty" class="${qty?'on':''}">주식 수</button></div></div>
+   <div class="c-amt"><label>${qty?'주식 수 (주)':'투입금액 (원)'}<input class="money" data-k="v" inputmode="numeric" value="${fmtN(h.v)}"></label><div class="hint" id="hv${i}"></div></div>
+   <div class="c-res"><span class="lbl">세후 월</span><b id="n${i}"></b><small>세전 <span id="g${i}"></span> · 배당률 <span id="y${i}"></span></small></div>
+   <button type="button" class="del" data-del="${i}" aria-label="종목 삭제" title="삭제">×</button>
+  </div>
+  ${lock?'':`<div class="f edit"><label>주가 (${usd?'달러':'원'})<input type="number" data-k="p" value="${esc(h.p)}" step="any"></label>
    <label>최근 1년 주당 배당 (${usd?'달러':'원'})<input type="number" data-k="d" value="${esc(h.d)}" step="any"></label>
    <label>지급 주기<select data-k="fq">${Object.entries(FQ).map(([k,v])=>`<option value="${k}"${k===h.fq?' selected':''}>${v}</option>`).join('')}</select></label>
-   <label>지급월 (분기·반기·연)<input data-k="mo" value="${esc(h.mo)}" placeholder="예: 3,6,9,12"${h.fq==='M'?' disabled':''}></label>`}
-   ${h.t==='kr_etf'?`<label>과세대상 비율 %<input type="number" data-k="r" value="${esc(h.r)}" min="0" max="100"></label>`:''}</div>
-  ${lock?`<div class="info"><span>주가 <b>${cur(h.p)}</b></span><span>최근 1년 배당 <b>${cur(h.d)}</b></span><span>${FQ[h.fq]||''}${h.fq!=='M'&&h.mo?` (${esc(h.mo)}월)`:''}</span><span>${DDATE?esc(DDATE)+' 기준 자동':'기본값'}</span><button type="button" class="ghost" data-edit="${i}">직접 수정</button></div>`:(P0&&!['kr','hd','cus'].includes(P0.id)&&num(P0.d)>0?`<div class="info"><span>직접 고친 값으로 계산 중이에요. 자동 갱신이 멈춰요.</span><button type="button" class="ghost" data-reset="${i}">자동값으로 되돌리기</button></div>`:'')}
-  ${usd?'<div class="warn">미국 직상장 종목은 ISA·연금계좌에 담을 수 없어 일반계좌로 계산해요.</div>':''}
-  ${h.pre==='cus'&&(h.code||h.n)&&!num(h.d)?'<div class="warn">자동 데이터에 없는 종목이에요. 주가와 최근 1년 주당 배당을 직접 넣어주세요.</div>':''}
-  ${getP(h.pre)?.w?`<div class="warn">${esc(getP(h.pre).w)}</div>`:''}
-  <div class="res"><span>세전 월 <b id="g${i}"></b></span><span>세후 월 <b id="n${i}"></b></span><span>배당률 <b id="y${i}"></b></span><button type="button" class="ghost x" data-del="${i}" aria-label="종목 삭제">삭제</button></div></div>`}).join('')||'<p class="sub">종목을 추가해 보세요.</p>';
+   <label>지급월 (분기·반기·연)<input data-k="mo" value="${esc(h.mo)}" placeholder="예: 3,6,9,12"${h.fq==='M'?' disabled':''}></label></div>`}
+  <div class="meta">${lock?`<span>주가 <b>${cur(h.p)}</b></span><span>1년 배당 <b>${cur(h.d)}</b></span><span>${FQ[h.fq]||''}${h.fq!=='M'&&h.mo?` (${esc(h.mo)}월)`:''}</span><span>${DDATE?esc(DDATE)+' 기준 자동':'기본값'}</span>`:auto?'<span>직접 고친 값으로 계산 중 · 자동 갱신 멈춤</span>':'<span>직접 입력한 값으로 계산 중</span>'}${usd?'<span>미국 상장 · 일반계좌 전용</span>':''}
+   <span class="sp">${h.t==='kr_etf'?`<label class="inl">과세대상<input type="number" data-k="r" value="${esc(h.r)}" min="0" max="100" aria-label="과세대상 비율">%</label>`:''}${lock?`<button type="button" class="ghost" data-edit="${i}">직접 수정</button>`:auto?`<button type="button" class="ghost" data-reset="${i}">자동값으로</button>`:''}</span></div>
+  ${tips.map(t=>`<p class="tip">${esc(t)}</p>`).join('')}
+ </div>`}).join('')||'<p class="sub">종목을 추가해 보세요.</p>';
 }
 function drawRows(){$('rows').innerHTML=rowsHTML()}
 
@@ -365,7 +391,7 @@ function render(){
  $('legend').innerHTML=G.length?'<li class="hd"><i></i><span>종목</span><em>투자</em><em>배당</em></li>'+G.map(g=>`<li><i style="background:${g.c}"></i><span title="${esc(g.n)}">${esc(g.n)}</span><em>${(g.inv/ti*100).toFixed(0)}%</em><em>${(g.gross/tg*100).toFixed(0)}%</em></li>`).join(''):'<li>종목을 추가해 보세요.</li>';
  document.querySelectorAll('.h').forEach(b=>{const h=S.h[+b.dataset.i];const g=h&&(gi.get((h.code||h.n||'?').toUpperCase()));b.style.setProperty('--hc',g?g.c:OTH)});
  const T0=num(S.target),pr=T0?Math.min(1,c.net/12/T0):0;$('ringArc').setAttribute('stroke-dasharray',`${(pr*2*Math.PI*50).toFixed(1)} 400`);$('ringArc').setAttribute('stroke',pr>=1?'#ff6a3d':'#2fae73');$('goalPct').textContent=T0?Math.round(c.net/12/T0*100)+'%':'-';
- c.R.forEach((r,i)=>{const g=$('g'+i);if(!g)return;g.textContent=won(r.gross/12);$('n'+i).textContent=won((r.gross-r.tax)/12);$('y'+i).textContent=pct(r.inv?r.gross/r.inv:0)});
+ c.R.forEach((r,i)=>{const g=$('g'+i);if(!g)return;const hv=$('hv'+i);if(hv)hv.textContent=r.inv?(r.h.mode==='qty'?`≈ ${man(r.inv)} 투자`:`≈ ${man(r.inv)} · ${Math.floor(r.sh).toLocaleString('ko-KR')}주`):'';g.textContent=won(r.gross/12);$('n'+i).textContent=won((r.gross-r.tax)/12);$('y'+i).textContent=pct(r.inv?r.gross/r.inv:0)});
  $('tbl').innerHTML=c.R.map(r=>`<tr><td>${esc(r.h.n)}</td><td>${AC[r.h.t==='us'?'gen':r.h.acc]}</td><td>${won(r.gross/12)}</td><td>${won(r.tax)}</td><td>${won((r.gross-r.tax)/12)}</td></tr>`).join('');
  const T=num(S.target);
  if(!c.inv||!T){$('tgtOut').textContent='종목과 목표를 넣어주세요.';$('tgtNote').textContent=''}
@@ -377,7 +403,8 @@ function render(){
 }
 if(S.adj===undefined)S.adj=0;
 const ids=['fx','age','interest','base','isaT','isaY','hi','hiO','target','adj'];
-ids.forEach(k=>{const e=$(k);e.value=S[k];e.addEventListener('input',()=>{S[k]=e.tagName==='SELECT'&&k!=='isaT'?e.value:num(e.value);render()})});
+const money=el=>{const raw=el.value,pos=el.selectionStart??raw.length,dig=raw.slice(0,pos).replace(/[^0-9]/g,'').length,v=raw.replace(/[^0-9]/g,''),f=v?Number(v).toLocaleString('ko-KR'):'';el.value=f;let c=0,n=0;while(c<f.length&&n<dig){if(/[0-9]/.test(f[c]))n++;c++}try{el.setSelectionRange(c,c)}catch(_){}};
+ids.forEach(k=>{const e=$(k);e.value=e.classList.contains('money')?fmtN(S[k]):S[k];if(e.classList.contains('money'))e.addEventListener('input',()=>money(e));e.addEventListener('input',()=>{S[k]=e.tagName==='SELECT'&&k!=='isaT'?e.value:num(e.value);render()})});
 ['hdAuto','hiDed'].forEach(k=>{$(k).checked=!!S[k];$(k).addEventListener('change',e=>{S[k]=e.target.checked;render()})});
 const rows=$('rows');
 const applyPre=(h,p)=>{h.edit=false;Object.assign(h,{pre:p.id,n:p.n,code:p.code||'',t:p.t,p:p.p,d:p.d,fq:p.fq,mo:(p.mo||[]).join(','),r:p.r??100,man:false,rMan:false});if(p.t==='us')h.acc='gen'};
@@ -393,7 +420,7 @@ const pickField=(h,k,v,final)=>{const it=k==='name'?byName(v):byCode(v);
  h.code=String(v).trim().toUpperCase();
  if(was){h.n='';h.pre='cus';Object.assign(h,{p:0,d:0,man:false})}
  return (final&&guessType(h,h.code))||was};
-rows.addEventListener('input',e=>{const k=e.target.dataset.k,box=e.target.closest('.h');if(!k||!box)return;const h=S.h[+box.dataset.i];
+rows.addEventListener('input',e=>{if(e.target.classList.contains('money'))money(e.target);const k=e.target.dataset.k,box=e.target.closest('.h');if(!k||!box)return;const h=S.h[+box.dataset.i];
  if(k==='name'||k==='code'){const v=e.target.value,i=+box.dataset.i;
   if(e.inputType==='insertReplacementText'||!e.inputType){if(pickField(h,k,v,true))drawRows()}
   else{const it=k==='name'?byName(v):byCode(v),key=k==='name'?'n':'code',V=k==='name'?v.trim():v.trim().toUpperCase();
@@ -408,11 +435,12 @@ rows.addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.target.dataset.k==='n
 rows.addEventListener('change',e=>{const k=e.target.dataset.k,box=e.target.closest('.h');if(!box||(k!=='name'&&k!=='code'))return;const h=S.h[+box.dataset.i];
  if(pickField(h,k,e.target.value,true))drawRows();render()});
 rows.addEventListener('click',e=>{const ed=e.target.dataset.edit,rs=e.target.dataset.reset;
- if(ed!==undefined){S.h[+ed].edit=true;drawRows();return}
+ if(ed!==undefined){S.h[+ed].edit=true;drawRows();render();return}
+ const md=e.target.dataset.mode;if(md){const box=e.target.closest('.h'),h=S.h[+box.dataset.i];if(h.mode!==md){const fx=h.t==='us'?num(S.fx):1,pr=num(h.p)*fx;if(pr>0)h.v=md==='qty'?Math.round(num(h.v)/pr):Math.round(num(h.v)*pr/10000)*10000;h.mode=md}drawRows();render();return}
  if(rs!==undefined){const h=S.h[+rs],P0=getP(h.pre);if(P0){applyPre(h,P0);h.edit=false}drawRows();render();return}
 const d=e.target.dataset.del;if(d===undefined)return;S.h.splice(+d,1);drawRows();render()});
 $('add').addEventListener('click',()=>{S.h.push(mk('jepi','gen','amt',10000000));drawRows();render()});
-$('reset').addEventListener('click',()=>{const k={};ids.forEach(x=>k[x]=S[x]);S=DEF();ids.forEach(x=>$(x).value=S[x]);['hdAuto','hiDed'].forEach(x=>$(x).checked=S[x]);drawRows();render()});
+$('reset').addEventListener('click',()=>{const k={};ids.forEach(x=>k[x]=S[x]);S=DEF();ids.forEach(x=>$(x).value=$(x).classList.contains('money')?fmtN(S[x]):S[x]);['hdAuto','hiDed'].forEach(x=>$(x).checked=S[x]);drawRows();render()});
 let UNI=[],DDATE='',UMAP=new Map();
 const getP=id=>PRE.find(p=>p.id===id)||UMAP.get(id);
 const KRCC=n=>/커버드콜/.test(n)&&!/미국|나스닥|S&P|글로벌|채|달러|일본|중국|인도|테슬라|엔비디아|빅테크/.test(n);
