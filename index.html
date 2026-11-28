@@ -71,17 +71,18 @@ header p{margin:0;color:#2f4a3e;max-width:70ch}
 .legend span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .cal{position:relative;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:6px;height:170px;margin-top:6px}
 .col{position:relative;height:100%;cursor:pointer;outline:none}
-.col .stk{position:absolute;left:0;right:0;bottom:0;display:flex;flex-direction:column-reverse;border-radius:6px 6px 2px 2px;overflow:hidden;min-height:2px;transition:filter .15s,transform .15s}
+.col .stk{position:absolute;left:0;right:0;bottom:0;display:flex;flex-direction:column-reverse;gap:2px;border-radius:5px 5px 0 0;overflow:hidden;min-height:2px;transition:filter .15s,transform .15s}
 .col .stk i{display:block;min-height:0}
-.col .v{position:absolute;left:-4px;right:-4px;bottom:calc(var(--h) + 3px);text-align:center;font-size:11px;color:var(--mute);white-space:nowrap;font-variant-numeric:tabular-nums}
-.col.max .v{color:var(--coral);font-weight:700}
+.col .v{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(var(--h) + 4px);z-index:2;text-align:center;font-size:11px;color:var(--mute);white-space:nowrap;font-variant-numeric:tabular-nums;background:rgba(255,255,255,.92);padding:0 3px;border-radius:4px;line-height:15px}
+.col.max .v{color:var(--ink);font-weight:700}
 .col.on .stk,.col:focus-visible .stk{filter:brightness(.88);box-shadow:0 0 0 2px var(--ink)}
 .col.on .v{color:var(--ink);font-weight:700}
 .cal:has(.col.on) .col:not(.on) .stk{opacity:.55}
-.avg{position:absolute;left:0;right:0;border-top:1.5px dashed rgba(14,90,60,.55);pointer-events:none;z-index:1}
-.avg span{position:absolute;left:0;top:-19px;font-size:11px;font-weight:600;color:var(--deep);background:rgba(255,255,255,.9);padding:0 4px;border-radius:4px}
+.avg{position:absolute;left:0;right:0;border-top:1.5px dashed rgba(16,35,27,.35);pointer-events:none;z-index:1}
+.avg span{display:none}
 .mlab{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:6px;margin-top:6px;text-align:center;font-size:12px;color:var(--mute)}
-.calsum{margin:-4px 0 6px;font-size:13.5px;color:var(--mute)}
+.calsum{margin:-4px 0 10px;font-size:13.5px;color:var(--mute)}.calsum b{color:var(--ink);font-weight:600}
+.avgk{display:inline-block;width:16px;border-top:1.5px dashed rgba(16,35,27,.5);vertical-align:middle;margin-right:4px}
 .seg.sm{height:30px;margin:0;font:inherit}.seg.sm button{padding:0 12px;font-size:12.5px}
 .tt b em{font-style:normal;font-weight:500;color:#cfe9db;font-size:11.5px}
 .tt .row{display:flex;align-items:center;gap:6px;color:#fff;font-size:12px;margin-top:2px}.tt .row i{width:8px;height:8px;border-radius:2px;display:inline-block}.tt .row b{margin-left:auto;padding-left:10px;font-size:12px;font-variant-numeric:tabular-nums}
@@ -377,7 +378,7 @@ function monthly(R){
   a.forEach((v,k)=>m[k]+=v)});
  m.rows=rows;m.realShare=tot?real/tot:0;return m;
 }
-const COL=['#1f9d68','#ff7a45','#3b6fe0','#f2b300','#8b5cf6','#0fb5c0'],OTH='#b7c4bd';
+const COL=['#0e8f70','#4c5fd5','#d9683f','#2a8fc4','#c8951a','#b4518f'],OTH='#b3bfb8';
 function groups(R){const m=new Map();R.forEach(r=>{const k=(r.h.code||r.h.n||'?').toUpperCase();const g=m.get(k)||{k,n:r.h.n||r.h.code||'이름 없음',inv:0,gross:0};g.inv+=r.inv;g.gross+=r.gross;m.set(k,g)});
  let a=[...m.values()].filter(g=>g.inv>0||g.gross>0).sort((x,y)=>y.inv-x.inv);
  if(a.length>6){const rest=a.slice(5);a=a.slice(0,5);a.push({k:'_etc',n:`기타 ${rest.length}종목`,inv:rest.reduce((s,g)=>s+g.inv,0),gross:rest.reduce((s,g)=>s+g.gross,0)})}
@@ -399,7 +400,7 @@ function drawCal(c,m,G){const net=S.calNet,key=r=>(r.h.code||r.h.n||'?').toUpper
  CALD={per,tot,sum,G,net};const H=v=>v/mx*84;
  $('cal').innerHTML=tot.map((v,k)=>`<div class="col${!flat&&k===mi&&v>0?' max':''}" data-m="${k}" tabindex="0" aria-label="${k+1}월 ${won(v)}" style="--h:${H(v)}%"><span class="v">${v>0?esc(short(v)):''}</span><div class="stk" style="height:${H(v)}%">${per[k].map((x,gi)=>x>0?`<i style="flex:${x};background:${G[gi].c}"></i>`:'').join('')}</div></div>`).join('')
   +(sum>0?`<div class="avg" style="bottom:${H(avg)}%"><span>월평균 ${esc(short(avg))}</span></div>`:'')+'<div class="tt" id="calTip" role="tooltip"></div>';
- $('calMax').textContent=!sum?'':flat?`매달 약 ${man(tot[0])} (${net?'세후':'세전'})`:`최대 ${mi+1}월 ${man(tot[mi])} · 최소 ${mn+1}월 ${man(tot[mn])} (${net?'세후':'세전'})`;
+ $('calMax').innerHTML=!sum?'':(flat?`매달 약 <b>${esc(man(tot[0]))}</b>`:`최대 ${mi+1}월 <b>${esc(man(tot[mi]))}</b> · 최소 ${mn+1}월 <b>${esc(man(tot[mn]))}</b>`)+` · <span class="avgk"></span>월평균 <b>${esc(man(avg))}</b> (${net?'세후':'세전'})`;
  document.querySelectorAll('[data-cm]').forEach(b=>b.classList.toggle('on',(b.dataset.cm==='n')===!!net));
  $('calNote').textContent=c.gross?(m.realShare>0.5?'최근 1년 실제 배당 기록을 달별로 나눠 그렸어요. 색은 포트폴리오 구성과 같아요. 배당 기준일이 속한 달 기준이라 실제 입금은 며칠~한 달 늦을 수 있어요.':'일부 종목은 배당 기록이 없어 1년 배당을 지급 주기대로 고르게 나눴어요. 색은 포트폴리오 구성과 같아요.')+(net?' 세후는 종목별 세금을 뺀 값이고 건보료는 빠져 있어요.':''):''}
 function hlM(k,el){const tt=$('calTip');document.querySelectorAll('#cal .col').forEach((d,j)=>d.classList.toggle('on',j===k));
