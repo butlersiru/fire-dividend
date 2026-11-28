@@ -1,24 +1,82 @@
 {
   "_comment": "자동 갱신할 종목 목록. dps12m_fallback은 배당 데이터를 못 가져왔을 때 쓰는 최근 1년 주당 분배금(2026년 11월 웹 조회값).",
   "us": [
-    {"id": "jepi", "symbol": "JEPI", "name": "JEPI (JP모건 프리미엄인컴)", "dps12m_fallback": 4.56},
-    {"id": "jepq", "symbol": "JEPQ", "name": "JEPQ (JP모건 나스닥 프리미엄인컴)", "dps12m_fallback": 6.95},
-    {"id": "schd", "symbol": "SCHD", "name": "SCHD (슈왑 미국배당)", "dps12m_fallback": 1.05},
-    {"id": "o", "symbol": "O", "name": "O (리얼티인컴)", "dps12m_fallback": 3.288},
-    {"id": "qyld", "symbol": "QYLD", "name": "QYLD (글로벌X 나스닥100 커버드콜)"},
-    {"id": "vym", "symbol": "VYM", "name": "VYM (뱅가드 고배당)"},
-    {"id": "divo", "symbol": "DIVO", "name": "DIVO (앰플리파이 배당인컴)"},
-    {"id": "spyi", "symbol": "SPYI", "name": "SPYI (네오스 S&P500 하이인컴)"}
+    {
+      "id": "jepi",
+      "symbol": "JEPI",
+      "name": "JP모건 프리미엄인컴",
+      "dps12m_fallback": 4.56
+    },
+    {
+      "id": "jepq",
+      "symbol": "JEPQ",
+      "name": "JP모건 나스닥 프리미엄인컴",
+      "dps12m_fallback": 6.95
+    },
+    {
+      "id": "schd",
+      "symbol": "SCHD",
+      "name": "슈왑 미국배당",
+      "dps12m_fallback": 1.05
+    },
+    {
+      "id": "o",
+      "symbol": "O",
+      "name": "리얼티인컴",
+      "dps12m_fallback": 3.288
+    },
+    {
+      "id": "qyld",
+      "symbol": "QYLD",
+      "name": "글로벌X 나스닥100 커버드콜"
+    },
+    {
+      "id": "vym",
+      "symbol": "VYM",
+      "name": "뱅가드 고배당"
+    },
+    {
+      "id": "divo",
+      "symbol": "DIVO",
+      "name": "앰플리파이 배당인컴"
+    },
+    {
+      "id": "spyi",
+      "symbol": "SPYI",
+      "name": "네오스 S&P500 하이인컴"
+    }
   ],
   "kr": [
-    {"code": "458730", "dps12m_fallback": 439},
-    {"code": "441640", "dps12m_fallback": 1181},
-    {"code": "498400", "dps12m_fallback": 3420, "note": "옵션 프리미엄은 비과세라 실제 과세비율은 더 낮아요. 운용사 공지의 과세표준 비율을 넣어주세요."},
-    {"code": "489250"},
-    {"code": "493810"},
-    {"code": "0008S0"},
-    {"code": "458750"},
-    {"code": "0052D0"},
-    {"code": "481060"}
+    {
+      "code": "458730",
+      "dps12m_fallback": 439
+    },
+    {
+      "code": "441640",
+      "dps12m_fallback": 1181
+    },
+    {
+      "code": "498400",
+      "dps12m_fallback": 3420,
+      "note": "옵션 프리미엄은 비과세라 실제 과세비율은 더 낮아요. 운용사 공지의 과세표준 비율을 넣어주세요."
+    },
+    {
+      "code": "489250"
+    },
+    {
+      "code": "493810"
+    },
+    {
+      "code": "0008S0"
+    },
+    {
+      "code": "458750"
+    },
+    {
+      "code": "0052D0"
+    },
+    {
+      "code": "481060"
+    }
   ]
 }
