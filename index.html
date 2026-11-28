@@ -214,6 +214,7 @@ pre,.scroll{overflow-x:auto}
 .ded em{font-style:normal;font-size:12.5px;color:var(--mute)}.ded em i{font-style:normal;font-weight:700;color:var(--warnc)}
 .ded .tot{background:#ffe9e0}
 .fh{display:block;margin-top:5px;font-size:12px;line-height:1.45;color:var(--mute);font-weight:400}.ded .tot b{color:var(--warnc)}
+.hb{font-style:normal;margin-left:auto;font-size:11px;font-weight:600;padding:1px 7px;border-radius:999px;background:#fff;color:var(--mute);white-space:nowrap;border:1px solid var(--line)}.hb.bad{color:var(--warnc);border-color:#ffc9b5}
 .dk{width:9px;height:9px;border-radius:3px;display:inline-block}.dk.tx{background:#ff8257}.dk.hx{background:#e9a426}
 @media(max-width:640px){.flow{grid-template-columns:minmax(0,1fr)}.arr{height:16px}.arr::before{transform:translate(-50%,-70%) rotate(135deg)}.fs{flex-direction:row;flex-wrap:wrap;align-items:baseline;column-gap:10px}.fs span{flex-basis:100%}.fs em.ghost{display:none}.ded{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.ded .tot{grid-column:1/-1}}
 @media(max-width:1000px){.hgrid{grid-template-columns:minmax(0,1fr)}.hcol{display:contents}.o1{order:1}.o2{order:2}.o3{order:3}.o4{order:4}.o5{order:5}.o6{order:6}}
@@ -250,7 +251,7 @@ pre,.scroll{overflow-x:auto}
    <div class="split" aria-hidden="true"><i id="spN"></i><i id="spT"></i><i id="spH"></i></div>
    <div class="ded">
     <div><span><i class="dk tx"></i>배당소득세 <small>연</small></span><b id="taxY">0원</b><em id="taxM">월 0원</em></div>
-    <div><span><i class="dk hx"></i>건보료 <small>연</small></span><b id="hiY">0원</b><em id="hiM">월 0원</em></div>
+    <div><span><i class="dk hx"></i>건보료 <small>연</small><i class="hb" id="hiB"></i></span><b id="hiY">0원</b><em id="hiM">월 0원</em></div>
     <div class="tot"><span>총 세금 <small>연</small></span><b id="allY">0원</b><em>세전 배당의 <i id="effR">0%</i></em></div>
    </div>
   </div>
@@ -471,7 +472,7 @@ function render(){
  const a=num(S.adj);$('adjV').textContent=(a>0?'+':'')+a+'%';{const q=(a+50)/80*100;$('adj').style.background=`linear-gradient(90deg,var(--coral) 0 ${q}%,var(--mint2) ${q}% 100%)`}$('netLab').textContent='세금·건보료 빼고 매달 들어오는 돈 (연평균)'+(a?` · 배당 ${a>0?'+':''}${a}% 가정`:'');
  $('netM').innerHTML=esc(Math.round(c.net/12).toLocaleString('ko-KR'))+'<small>원</small>';
  $('grossM').textContent=man(c.gross/12);$('netY').textContent=man(c.net);$('netM2').textContent=man(c.net/12);
- {const g=c.gross||1,T=c.tax,Hh=c.hiInc;$('taxY').textContent=man(T);$('taxM').textContent='월 '+man(T/12);$('hiY').textContent=man(Hh);$('hiM').textContent='월 '+man(Hh/12)+' · '+(S.hi==='reg'?'지역가입자 기준':S.hi==='emp'?(Hh>0?'직장가입자 추가분':'직장가입자 · 추가 없음'):(c.lose?'피부양자 탈락 → 지역 기준':'피부양자 유지'));$('allY').textContent=man(T+Hh);$('effR').textContent=pct(c.gross?(T+Hh)/c.gross:0);
+ {const g=c.gross||1,T=c.tax,Hh=c.hiInc;$('taxY').textContent=man(T);$('taxM').textContent='월 '+man(T/12);$('hiY').textContent=man(Hh);$('hiM').textContent='월 '+man(Hh/12);$('hiB').textContent=S.hi==='reg'?'지역가입자':S.hi==='emp'?'직장가입자':(c.lose?'피부양자 탈락':'피부양자 유지');$('hiB').classList.toggle('bad',S.hi==='dep'&&c.lose);$('allY').textContent=man(T+Hh);$('effR').textContent=pct(c.gross?(T+Hh)/c.gross:0);
   $('spN').style.flex=`0 0 ${c.gross?Math.max(c.net,0)/g*100:0}%`;$('spT').style.flex=`0 0 ${T/g*100}%`;$('spH').style.flex=`0 0 ${Hh/g*100}%`}
  $('inv').textContent=man(c.inv);
  $('yld').textContent=pct(c.inv?c.gross/c.inv:0);$('nyld').textContent=pct(c.inv?c.net/c.inv:0);
