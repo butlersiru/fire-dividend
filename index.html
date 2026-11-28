@@ -62,8 +62,21 @@ header .hero p{max-width:none}
 .ring b{font:700 26px 'Inter Tight','Noto Sans KR';color:var(--deep)}
 .ring span{font-size:12px;color:var(--mute)}
 .goal label{color:var(--mute);font-weight:500}
-#tgtOut{font:600 20px 'Inter Tight','Noto Sans KR';margin-top:14px;color:var(--ink)}
-#tgtNote{font-size:14px;color:var(--mute);margin:4px 0 0}#tgtNote b{color:var(--ink)}
+#tgtOut{font:700 24px 'Inter Tight','Noto Sans KR';color:var(--ink);letter-spacing:-.01em}
+.gr{display:grid;gap:10px;min-width:0}
+.gnow{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.gnow div{border-radius:10px;padding:7px 10px;background:var(--field);min-width:0}
+.gnow span,.need span,.tg3 span{display:block;font-size:12px;color:var(--mute);font-weight:500}
+.gnow b{font:700 16px 'Inter Tight','Noto Sans KR';color:var(--ink);white-space:nowrap}
+.gnow .gap{background:#fff1ea}.gnow .gap b{color:var(--warnc)}.gnow .gap.ok{background:var(--mint2)}.gnow .gap.ok b{color:var(--deep)}
+.need{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);margin-top:16px;border-radius:14px;overflow:hidden;background:linear-gradient(135deg,#1f9d6f,#0e5a3c);color:#fff}
+.need div{padding:12px 16px;min-width:0}.need span{color:rgba(255,255,255,.8)}.need #tgtOut{color:#fff;white-space:nowrap}
+.need .more{background:rgba(255,255,255,.12)}.need .more b{font:700 18px 'Inter Tight','Noto Sans KR';white-space:nowrap}
+.tg3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}
+.tg3>div{border:1px solid var(--line);border-radius:10px;padding:8px 10px;min-width:0}
+.tg3 b{font:700 15px 'Inter Tight','Noto Sans KR';color:var(--ink);white-space:nowrap}
+.tg3 .w{background:#fff1ea;border-color:transparent}.tg3 .w b{color:var(--warnc)}
+.tgh{grid-column:1/-1;margin:0;font-size:13px;color:var(--mute)}
 .tg{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.tg span{background:var(--field);border-radius:8px;padding:4px 10px;font-size:13px}.tg span.w{background:#ffe9e0;color:var(--warnc);font-weight:600}
 .pts{list-style:none;margin:14px 0 0;padding:12px 0 0;border-top:1px dashed var(--line);display:grid;gap:6px}.pts li{position:relative;padding-left:14px;font-size:13px;line-height:1.5;color:var(--mute)}.pts li::before{content:'';position:absolute;left:2px;top:.62em;width:5px;height:5px;border-radius:50%;background:#9fb5aa}.pts b{color:var(--ink)}
 .pf{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:24px;align-items:center}
@@ -249,10 +262,11 @@ pre,.scroll{overflow-x:auto}
    <h3>파이어 목표까지</h3>
    <div class="goal">
     <div class="ring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="50" fill="none" stroke="#e8f8ef" stroke-width="14"/><circle id="ringArc" cx="60" cy="60" r="50" fill="none" stroke="#2fae73" stroke-width="14" stroke-linecap="round" stroke-dasharray="0 400"/></svg><div><b id="goalPct">0%</b><span>달성</span></div></div>
-    <div><label>목표 세후 월배당 (원)<input class="money" inputmode="numeric" id="target"></label></div>
+    <div class="gr"><label>목표 세후 월배당 (원)<input class="money" inputmode="numeric" id="target"></label>
+     <div class="gnow"><div><span>지금 세후 월</span><b id="gNow">0원</b></div><div class="gap" id="gGapBox"><span id="gGapL">목표까지 월</span><b id="gGap">0원</b></div></div></div>
    </div>
-   <div id="tgtOut"></div>
-   <p id="tgtNote"></p>
+   <div class="need"><div><span id="nL">필요 투자금</span><b id="tgtOut">-</b></div><div class="more"><span id="mL">지금보다</span><b id="tgtMore">-</b></div></div>
+   <div class="tg3" id="tgtNote"></div>
   </div>
   <div class="card o5"><h3>연간 세금·건보료 <span id="taxTot"></span></h3><div class="bars" id="bars"></div></div>
   <div class="card o6"><h3>경계선 체크</h3><div id="meters"></div><ul class="pts" id="msg"></ul></div>
@@ -485,12 +499,15 @@ function render(){
  const T0=num(S.target),pr=T0?Math.min(1,c.net/12/T0):0;$('ringArc').setAttribute('stroke-dasharray',`${(pr*2*Math.PI*50).toFixed(1)} 400`);$('ringArc').setAttribute('stroke',pr>=1?'#ff6a3d':'#2fae73');$('goalPct').textContent=T0?Math.round(c.net/12/T0*100)+'%':'-';
  c.R.forEach((r,i)=>{const g=$('g'+i);if(!g)return;const hv=$('hv'+i);if(hv)hv.textContent=r.inv?(r.h.mode==='qty'?`≈ ${man(r.inv)} 투자`:`≈ ${man(r.inv)} · ${Math.floor(r.sh).toLocaleString('ko-KR')}주`):'';g.textContent=won(r.gross/12);$('n'+i).textContent=won((r.gross-r.tax)/12);$('y'+i).textContent=pct(r.inv?r.gross/r.inv:0)});
  $('tbl').innerHTML=c.R.map(r=>`<tr><td>${esc(r.h.n)}</td><td>${AC[r.h.t==='us'?'gen':r.h.acc]}</td><td>${won(r.gross/12)}</td><td>${won(r.tax)}</td><td>${won((r.gross-r.tax)/12)}</td></tr>`).join('');
- const T=num(S.target);
- if(!c.inv||!T){$('tgtOut').textContent='종목과 목표를 넣어주세요.';$('tgtNote').textContent=''}
+ const T=num(S.target),nowM=c.net/12;$('gNow').textContent=man(nowM);
+ {const left=T-nowM;$('gGapL').textContent=left>0?'목표까지 월':'목표보다 월';$('gGap').textContent=T?(left>0?'':'+')+man(Math.abs(left)):'-';$('gGapBox').classList.toggle('ok',T>0&&left<=0)}
+ const cell=(l,v,cls='')=>`<div class="${cls}"><span>${l}</span><b>${v}</b></div>`;
+ if(!c.inv||!T){$('nL').textContent='필요 투자금';$('tgtOut').textContent='-';$('mL').textContent='지금보다';$('tgtMore').textContent='-';$('tgtNote').innerHTML='<p class="tgh">종목과 목표 월배당을 넣으면 필요한 투자금을 계산해요.</p>'}
  else{let lo=0,hi=1;while(calc(hi).net/12<T&&hi<1e4)hi*=2;for(let k=0;k<50;k++){const md=(lo+hi)/2;calc(md).net/12<T?lo=md:hi=md}
-  const need=calc(hi);$('tgtOut').textContent=hi>=1e4?'이 조합으로는 계산 범위를 넘어요.':`필요 투자금 약 ${man(need.inv)}`;
-  $('tgtNote').innerHTML=hi>=1e4?'':`지금보다 <b>${esc(man(Math.max(0,need.inv-c.inv)))}</b> 더 필요해요.<span class="tg"><span>세전 월 <b>${esc(man(need.gross/12))}</b></span><span>세금·건보료 연 <b>${esc(man(need.tax+need.hiD))}</b></span>${need.F>2e7?'<span class="w">종합과세 구간</span>':''}</span>`;
-  if(c.net/12>=T){$('tgtOut').textContent='목표 달성! 지금 비중이면 충분해요';$('tgtNote').innerHTML=`목표보다 매달 <b>${esc(man(c.net/12-T))}</b> 여유가 있어요.<br>배당이 줄어도 괜찮은지 위 슬라이더로 확인해 보세요.`}}
+  const need=calc(hi),over=hi>=1e4,done=nowM>=T,diff=need.inv-c.inv;
+  $('nL').textContent='필요 투자금';$('tgtOut').textContent=over?'계산 범위 초과':'약 '+man(need.inv);
+  $('mL').textContent=done?'지금 투자금이 이미':'지금보다';$('tgtMore').textContent=over?'-':done?man(-diff)+' 많아요':'+'+man(diff);$('tgtMore').parentNode.classList.toggle('ok',done);
+  $('tgtNote').innerHTML=over?'<p class="tgh">이 종목 조합으로는 목표에 닿기 어려워요. 배당률이 더 높은 종목을 섞어 보세요.</p>':cell('그때 세전 월배당',esc(man(need.gross/12)))+cell('세금·건보료 (연)',esc(man(need.tax+need.hiD)))+cell('과세 방식',need.F>2e7?'종합과세':'원천징수로 끝',need.F>2e7?'w':'')}
  save();
 }
 if(S.adj===undefined)S.adj=0;
