@@ -70,7 +70,7 @@ header .hero p{max-width:none}
 .legend i{width:12px;height:12px;border-radius:3px;display:block}
 .legend em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .legend span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.cal{position:relative;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:6px;height:170px;margin-top:6px;padding-right:62px}
+.cal{position:relative;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:6px;height:170px;margin-top:6px}
 .col{position:relative;height:100%;cursor:pointer;outline:none}
 .col .stk{position:absolute;left:0;right:0;bottom:0;display:flex;flex-direction:column-reverse;gap:2px;border-radius:5px 5px 0 0;overflow:hidden;min-height:2px;transition:filter .15s,transform .15s}
 .col .stk i{display:block;min-height:0}
@@ -81,13 +81,13 @@ header .hero p{max-width:none}
 .cal:has(.col.on) .col:not(.on) .stk{opacity:.55}
 .avg{position:absolute;left:0;right:0;border-top:2px dashed rgba(16,35,27,.7);pointer-events:none;z-index:3}
 .avg span{position:absolute;right:0;top:-11px;height:20px;line-height:20px;padding:0 6px;border-radius:10px;background:var(--ink);color:#fff;font-size:11px;font-weight:600;white-space:nowrap}
-.mlab{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:6px;margin-top:6px;padding-right:62px;text-align:center;font-size:12px;color:var(--mute);white-space:nowrap}
+.mlab{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:6px;margin-top:6px;text-align:center;font-size:12px;color:var(--mute);white-space:nowrap}
 .calsum{margin:-4px 0 10px;font-size:13.5px;color:var(--mute)}.calsum b{color:var(--ink);font-weight:600}
 .avgk{display:inline-block;width:16px;border-top:2px dashed rgba(16,35,27,.7);vertical-align:middle;margin-right:4px}
 .seg.sm{height:30px;margin:0;font:inherit}.seg.sm button{padding:0 12px;font-size:12.5px}
 .tt b em{font-style:normal;font-weight:500;color:#cfe9db;font-size:11.5px}
 .tt .row{display:flex;align-items:center;gap:6px;color:#fff;font-size:12px;margin-top:2px}.tt .row i{width:8px;height:8px;border-radius:2px;display:inline-block}.tt .row b{margin-left:auto;padding-left:10px;font-size:12px;font-variant-numeric:tabular-nums}
-.tt{position:absolute;transform:translate(-50%,-100%);background:var(--ink);color:#fff;padding:7px 11px;border-radius:9px;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .12s;z-index:2;display:grid;gap:1px;text-align:left;box-shadow:0 6px 16px rgba(0,0,0,.18)}
+.tt{position:absolute;transform:translate(-50%,-100%);background:var(--ink);color:#fff;padding:7px 11px;border-radius:9px;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .12s;z-index:10;width:max-content;max-width:280px;display:grid;gap:1px;text-align:left;box-shadow:0 6px 16px rgba(0,0,0,.18)}
 .tt.on{opacity:1}.tt b{font-size:14px}.tt span{font-size:12px;color:#cfe9db}
 .donuts .seg{cursor:pointer;transition:opacity .15s,stroke-width .15s}
 .legend li[data-g]{cursor:pointer;border-radius:6px}.legend li.on{background:var(--mint2)}.legend li.on span{font-weight:600;color:var(--ink)}
@@ -172,7 +172,7 @@ pre,.scroll{overflow-x:auto}
 @media(max-width:700px){.pf{grid-template-columns:minmax(0,1fr)}.kv{grid-template-columns:repeat(2,minmax(0,1fr))}.goal{grid-template-columns:104px minmax(0,1fr)}.ring{width:104px;height:104px}}
 @media(max-width:760px){.hr{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.c-name{grid-column:1/-1;padding-right:46px}.c-res{grid-column:1/-1;text-align:left;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px}.c-res .lbl,.c-res b,.c-res small{display:inline;height:auto;margin:0}.del{position:absolute;top:14px;right:14px;margin-top:0}.meta .sp{margin-left:0}}
 @media(max-width:600px){.f{grid-template-columns:repeat(2,minmax(0,1fr))}.rules{grid-template-columns:minmax(0,1fr)}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mute)}.stack td:empty{display:none}}
-@media(max-width:520px){.col .v{display:none}.cal,.mlab{gap:3px;padding-right:52px}.mlab{font-size:10.5px}}
+@media(max-width:520px){.col .v{display:none}.cal,.mlab{gap:3px}.mlab{font-size:10.5px}}
 @media(prefers-reduced-motion:no-preference){.col .stk,.bars .t i,.meter .t i,.ring circle{transition:height .35s ease,width .35s ease,stroke-dasharray .5s ease}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
@@ -400,7 +400,7 @@ function drawCal(c,m,G){const net=S.calNet,key=r=>(r.h.code||r.h.n||'?').toUpper
  const tot=per.map(a=>a.reduce((x,y)=>x+y,0)),mx=Math.max(...tot,1),sum=tot.reduce((a,b)=>a+b,0),avg=sum/12,flat=mx-Math.min(...tot)<mx*0.02,mi=tot.indexOf(mx),mn=tot.indexOf(Math.min(...tot));
  CALD={per,tot,sum,G,net};const H=v=>v/mx*84;
  $('cal').innerHTML=tot.map((v,k)=>`<div class="col${!flat&&k===mi&&v>0?' max':''}" data-m="${k}" tabindex="0" aria-label="${k+1}월 ${won(v)}" style="--h:${H(v)}%"><span class="v">${v>0?esc(short(v)):''}</span><div class="stk" style="height:${H(v)}%">${per[k].map((x,gi)=>x>0?`<i style="flex:${x};background:${G[gi].c}"></i>`:'').join('')}</div></div>`).join('')
-  +(sum>0?`<div class="avg" style="bottom:${H(avg)}%"><span>평균 ${esc(short(avg))}</span></div>`:'')+'<div class="tt" id="calTip" role="tooltip"></div>';
+  +(sum>0?`<div class="avg" style="bottom:${H(avg)}%"></div>`:'')+'<div class="tt" id="calTip" role="tooltip"></div>';
  $('calMax').innerHTML=!sum?'':(flat?`매달 약 <b>${esc(man(tot[0]))}</b>`:`최대 ${mi+1}월 <b>${esc(man(tot[mi]))}</b> · 최소 ${mn+1}월 <b>${esc(man(tot[mn]))}</b>`)+` · <span class="avgk"></span>월평균 <b>${esc(man(avg))}</b> (${net?'세후':'세전'})`;
  document.querySelectorAll('[data-cm]').forEach(b=>b.classList.toggle('on',(b.dataset.cm==='n')===!!net));
  $('calNote').textContent=c.gross?(m.realShare>0.5?'최근 1년 실제 배당 기록을 달별로 나눠 그렸어요. 색은 포트폴리오 구성과 같아요. 배당 기준일이 속한 달 기준이라 실제 입금은 며칠~한 달 늦을 수 있어요.':'일부 종목은 배당 기록이 없어 1년 배당을 지급 주기대로 고르게 나눴어요. 색은 포트폴리오 구성과 같아요.')+(net?' 세후는 종목별 세금을 뺀 값이고 건보료는 빠져 있어요.':''):''}
@@ -408,7 +408,7 @@ function hlM(k,el){const tt=$('calTip');document.querySelectorAll('#cal .col').f
  if(k==null||!el||!CALD){tt&&tt.classList.remove('on');return}const D=CALD,v=D.tot[k],box=$('cal').getBoundingClientRect(),b=el.querySelector('.stk').getBoundingClientRect();
  const parts=D.G.map((g,i)=>({g,x:D.per[k][i]})).filter(p=>p.x>0).sort((a,b)=>b.x-a.x).slice(0,5);
  tt.innerHTML=`<b>${k+1}월 ${esc(won(v))} <em>${D.net?'세후':'세전'}</em></b><span>1년의 ${(v/(D.sum||1)*100).toFixed(1)}%</span>`+parts.map(p=>`<span class="row"><i style="background:${p.g.c}"></i>${esc(p.g.n.length>14?p.g.n.slice(0,14)+'…':p.g.n)}<b>${esc(won(p.x))}</b></span>`).join('');
- tt.style.left=Math.min(Math.max(b.left-box.left+b.width/2,120),box.width-120)+'px';tt.style.top=Math.max(b.top-box.top-8,0)+'px';tt.classList.add('on')}
+ tt.classList.add('on');const hw=tt.offsetWidth/2;tt.style.left=Math.min(Math.max(b.left-box.left+b.width/2,hw),box.width-hw)+'px';tt.style.top=Math.max(b.top-box.top-8,0)+'px';tt.classList.add('on')}
 const short=n=>{n=Math.round(n);return n>=1e8?(n/1e8).toFixed(1).replace(/\.0$/,'')+'억':n>=1e4?Math.round(n/1e4).toLocaleString('ko-KR')+'만':n.toLocaleString('ko-KR')};
 function render(){
  const c=calc(1);
