@@ -385,7 +385,7 @@ function hlG(i){const on=i!=null&&LASTG[i];['dInv','dDiv'].forEach(id=>{const sv
 function hlM(k,el){const tt=$('calTip');document.querySelectorAll('#cal div').forEach((d,j)=>d.classList.toggle('on',j===k));
  if(k==null||!el){tt.classList.remove('on');return}const v=LASTM[k]||0,tot=LASTM.reduce((a,b)=>a+b,0)||1,box=$('cal').getBoundingClientRect(),b=el.querySelector('i').getBoundingClientRect();
  tt.innerHTML=`<b>${k+1}월 ${esc(won(v))}</b><span>세후 약 ${esc(won(v*LASTR))} · 1년의 ${(v/tot*100).toFixed(1)}%</span>`;
- tt.style.left=Math.min(Math.max(b.left-box.left+b.width/2,90),box.width-90)+'px';tt.style.top=(b.top-box.top-8)+'px';tt.classList.add('on')}
+ tt.style.left=Math.min(Math.max(b.left-box.left+b.width/2,90),box.width-90)+'px';tt.style.top=Math.max(b.top-box.top-8,46)+'px';tt.classList.add('on')}
 const short=n=>{n=Math.round(n);return n>=1e8?(n/1e8).toFixed(1).replace(/\.0$/,'')+'억':n>=1e4?Math.round(n/1e4).toLocaleString('ko-KR')+'만':n.toLocaleString('ko-KR')};
 function render(){
  const c=calc(1);
