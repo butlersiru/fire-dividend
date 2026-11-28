@@ -30,6 +30,7 @@ h1,h2,h3,.big{font-family:'Inter Tight','Noto Sans KR',sans-serif}
 .brand i{width:10px;height:10px;border-radius:50%;background:var(--coral);display:inline-block}
 header h1{font-size:clamp(30px,4.4vw,46px);line-height:1.05;margin:0 0 8px;text-wrap:balance;font-weight:700;color:var(--deep)}
 header p{margin:0;color:#2f4a3e;max-width:70ch}
+header .hero p{max-width:none}
 #dataInfo{margin:10px 0 0!important;font-size:14px;color:#2f4a3e!important}
 .hero{margin-top:24px}
 .hgrid{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:16px;align-items:start}
@@ -69,7 +70,7 @@ header p{margin:0;color:#2f4a3e;max-width:70ch}
 .legend i{width:12px;height:12px;border-radius:3px;display:block}
 .legend em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .legend span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.cal{position:relative;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:6px;height:170px;margin-top:6px}
+.cal{position:relative;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:6px;height:170px;margin-top:6px;padding-right:62px}
 .col{position:relative;height:100%;cursor:pointer;outline:none}
 .col .stk{position:absolute;left:0;right:0;bottom:0;display:flex;flex-direction:column-reverse;gap:2px;border-radius:5px 5px 0 0;overflow:hidden;min-height:2px;transition:filter .15s,transform .15s}
 .col .stk i{display:block;min-height:0}
@@ -78,11 +79,11 @@ header p{margin:0;color:#2f4a3e;max-width:70ch}
 .col.on .stk,.col:focus-visible .stk{filter:brightness(.88);box-shadow:0 0 0 2px var(--ink)}
 .col.on .v{color:var(--ink);font-weight:700}
 .cal:has(.col.on) .col:not(.on) .stk{opacity:.55}
-.avg{position:absolute;left:0;right:0;border-top:1.5px dashed rgba(16,35,27,.35);pointer-events:none;z-index:1}
-.avg span{display:none}
-.mlab{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:6px;margin-top:6px;text-align:center;font-size:12px;color:var(--mute)}
+.avg{position:absolute;left:0;right:0;border-top:2px dashed rgba(16,35,27,.7);pointer-events:none;z-index:3}
+.avg span{position:absolute;right:0;top:-11px;height:20px;line-height:20px;padding:0 6px;border-radius:10px;background:var(--ink);color:#fff;font-size:11px;font-weight:600;white-space:nowrap}
+.mlab{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:6px;margin-top:6px;padding-right:62px;text-align:center;font-size:12px;color:var(--mute);white-space:nowrap}
 .calsum{margin:-4px 0 10px;font-size:13.5px;color:var(--mute)}.calsum b{color:var(--ink);font-weight:600}
-.avgk{display:inline-block;width:16px;border-top:1.5px dashed rgba(16,35,27,.5);vertical-align:middle;margin-right:4px}
+.avgk{display:inline-block;width:16px;border-top:2px dashed rgba(16,35,27,.7);vertical-align:middle;margin-right:4px}
 .seg.sm{height:30px;margin:0;font:inherit}.seg.sm button{padding:0 12px;font-size:12.5px}
 .tt b em{font-style:normal;font-weight:500;color:#cfe9db;font-size:11.5px}
 .tt .row{display:flex;align-items:center;gap:6px;color:#fff;font-size:12px;margin-top:2px}.tt .row i{width:8px;height:8px;border-radius:2px;display:inline-block}.tt .row b{margin-left:auto;padding-left:10px;font-size:12px;font-variant-numeric:tabular-nums}
@@ -171,7 +172,7 @@ pre,.scroll{overflow-x:auto}
 @media(max-width:700px){.pf{grid-template-columns:minmax(0,1fr)}.kv{grid-template-columns:repeat(2,minmax(0,1fr))}.goal{grid-template-columns:104px minmax(0,1fr)}.ring{width:104px;height:104px}}
 @media(max-width:760px){.hr{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.c-name{grid-column:1/-1;padding-right:46px}.c-res{grid-column:1/-1;text-align:left;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px}.c-res .lbl,.c-res b,.c-res small{display:inline;height:auto;margin:0}.del{position:absolute;top:14px;right:14px;margin-top:0}.meta .sp{margin-left:0}}
 @media(max-width:600px){.f{grid-template-columns:repeat(2,minmax(0,1fr))}.rules{grid-template-columns:minmax(0,1fr)}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mute)}.stack td:empty{display:none}}
-@media(max-width:520px){.col .v{display:none}}
+@media(max-width:520px){.col .v{display:none}.cal,.mlab{gap:3px;padding-right:52px}.mlab{font-size:10.5px}}
 @media(prefers-reduced-motion:no-preference){.col .stk,.bars .t i,.meter .t i,.ring circle{transition:height .35s ease,width .35s ease,stroke-dasharray .5s ease}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
@@ -201,7 +202,7 @@ pre,.scroll{overflow-x:auto}
   <div class="card o3"><h3>포트폴리오 구성</h3>
    <div class="pf"><div class="donuts"><figure><svg id="dInv" viewBox="0 0 120 120" role="img" aria-label="투자금 비중"></svg><figcaption>투자금 비중</figcaption></figure><figure><svg id="dDiv" viewBox="0 0 120 120" role="img" aria-label="배당 비중"></svg><figcaption>배당 비중</figcaption></figure></div>
    <ul class="legend" id="legend"></ul></div></div>
-  <div class="card o4"><h3>월별 예상 입금 <span class="seg sm" role="group" aria-label="세전·세후"><button type="button" data-cm="g" class="on">세전</button><button type="button" data-cm="n">세후</button></span></h3><p class="calsum" id="calMax"></p><div class="cal" id="cal"></div><div class="mlab"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span><span>11</span><span>12</span></div><p class="note" id="calNote"></p></div>
+  <div class="card o4"><h3>월별 예상 입금 <span class="seg sm" role="group" aria-label="세전·세후"><button type="button" data-cm="g" class="on">세전</button><button type="button" data-cm="n">세후</button></span></h3><p class="calsum" id="calMax"></p><div class="cal" id="cal"></div><div class="mlab"><span>1월</span><span>2월</span><span>3월</span><span>4월</span><span>5월</span><span>6월</span><span>7월</span><span>8월</span><span>9월</span><span>10월</span><span>11월</span><span>12월</span></div><p class="note" id="calNote"></p></div>
  </div>
  <div class="hcol">
   <div class="card o2">
@@ -399,7 +400,7 @@ function drawCal(c,m,G){const net=S.calNet,key=r=>(r.h.code||r.h.n||'?').toUpper
  const tot=per.map(a=>a.reduce((x,y)=>x+y,0)),mx=Math.max(...tot,1),sum=tot.reduce((a,b)=>a+b,0),avg=sum/12,flat=mx-Math.min(...tot)<mx*0.02,mi=tot.indexOf(mx),mn=tot.indexOf(Math.min(...tot));
  CALD={per,tot,sum,G,net};const H=v=>v/mx*84;
  $('cal').innerHTML=tot.map((v,k)=>`<div class="col${!flat&&k===mi&&v>0?' max':''}" data-m="${k}" tabindex="0" aria-label="${k+1}월 ${won(v)}" style="--h:${H(v)}%"><span class="v">${v>0?esc(short(v)):''}</span><div class="stk" style="height:${H(v)}%">${per[k].map((x,gi)=>x>0?`<i style="flex:${x};background:${G[gi].c}"></i>`:'').join('')}</div></div>`).join('')
-  +(sum>0?`<div class="avg" style="bottom:${H(avg)}%"><span>월평균 ${esc(short(avg))}</span></div>`:'')+'<div class="tt" id="calTip" role="tooltip"></div>';
+  +(sum>0?`<div class="avg" style="bottom:${H(avg)}%"><span>평균 ${esc(short(avg))}</span></div>`:'')+'<div class="tt" id="calTip" role="tooltip"></div>';
  $('calMax').innerHTML=!sum?'':(flat?`매달 약 <b>${esc(man(tot[0]))}</b>`:`최대 ${mi+1}월 <b>${esc(man(tot[mi]))}</b> · 최소 ${mn+1}월 <b>${esc(man(tot[mn]))}</b>`)+` · <span class="avgk"></span>월평균 <b>${esc(man(avg))}</b> (${net?'세후':'세전'})`;
  document.querySelectorAll('[data-cm]').forEach(b=>b.classList.toggle('on',(b.dataset.cm==='n')===!!net));
  $('calNote').textContent=c.gross?(m.realShare>0.5?'최근 1년 실제 배당 기록을 달별로 나눠 그렸어요. 색은 포트폴리오 구성과 같아요. 배당 기준일이 속한 달 기준이라 실제 입금은 며칠~한 달 늦을 수 있어요.':'일부 종목은 배당 기록이 없어 1년 배당을 지급 주기대로 고르게 나눴어요. 색은 포트폴리오 구성과 같아요.')+(net?' 세후는 종목별 세금을 뺀 값이고 건보료는 빠져 있어요.':''):''}
