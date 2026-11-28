@@ -7,6 +7,7 @@ GitHub Actions에서 하루 한 번 실행돼 data/etf.json을 만듭니다.
 """
 import json
 import os
+import re
 import sys
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -158,6 +159,8 @@ def us_universe():
                 if not any(w in name for w in STOCK_WORDS) or any(w in name for w in SKIP_WORDS):
                     continue
             clean = name.split(" - ")[0].strip() if not is_etf else name
+            if not is_etf:
+                clean = re.sub(r"\s+(Class [A-Z]\s+)?(Common Stock|Common Shares|Ordinary Shares?|American Depositary Shares?).*$", "", clean).strip() or clean
             out[sym.replace(".", "-")] = (clean[:80], is_etf)
     print(f"미국 상장 목록 {len(out)}종 (ETF {sum(1 for v in out.values() if v[1])})")
     return out
