@@ -69,7 +69,14 @@ header p{margin:0;color:#2f4a3e;max-width:70ch}
 .legend i{width:12px;height:12px;border-radius:3px;display:block}
 .legend em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .legend span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.cal{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:6px;align-items:end;height:120px}
+.cal{position:relative;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:6px;align-items:end;height:120px}
+.cal div[data-m]{cursor:pointer;outline:none}
+.cal div.on i{background:#2fae73}.cal div.on i.t{background:#e5532b}
+.cal div.on em{color:var(--ink);font-weight:700}
+.tt{position:absolute;transform:translate(-50%,-100%);background:var(--ink);color:#fff;padding:7px 11px;border-radius:9px;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .12s;z-index:2;display:grid;gap:1px;text-align:left;box-shadow:0 6px 16px rgba(0,0,0,.18)}
+.tt.on{opacity:1}.tt b{font-size:14px}.tt span{font-size:12px;color:#cfe9db}
+.donuts .seg{cursor:pointer;transition:opacity .15s,stroke-width .15s}
+.legend li[data-g]{cursor:pointer;border-radius:6px}.legend li.on{background:var(--mint2)}.legend li.on span{font-weight:600;color:var(--ink)}
 .cal div{display:flex;flex-direction:column;justify-content:flex-end;height:100%;text-align:center}
 .cal i{display:block;background:#7fd3a8;border-radius:5px 5px 2px 2px;min-height:3px}
 .cal i.t{background:var(--coral)}
@@ -106,7 +113,7 @@ header p{margin:0;color:#2f4a3e;max-width:70ch}
 .seg{display:flex;height:36px;margin-top:6px;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#fff}
 .seg button{flex:1;min-height:0;height:100%;border:0;border-radius:0;background:#fff;color:var(--mute);font-size:13px;font-weight:600;padding:0}
 .seg button.on{background:var(--deep);color:#fff}
-.money{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.money,.dec{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
 .hint{height:36px;line-height:36px;margin-top:6px;font-size:13px;color:var(--mute);text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .c-res{text-align:right}
 .c-res .lbl{display:block;font-size:13px;line-height:20px;margin-bottom:3px;color:var(--mute)}
@@ -325,6 +332,8 @@ function calc(sc){
 }
 
 const fmtN=v=>{const x=num(v);return x?Math.round(x).toLocaleString('ko-KR'):''};
+const fmtD=v=>{const t=String(v??'').replace(/,/g,'');if(!t)return'';const[a,b]=t.split('.');const ai=a.replace(/[^0-9]/g,'');return (ai?Number(ai).toLocaleString('ko-KR'):'0')+(b!==undefined?'.'+b.replace(/[^0-9]/g,'').slice(0,4):'')};
+const decIn=el=>{const raw=el.value,pos=el.selectionStart??raw.length,keep=raw.slice(0,pos).replace(/[^0-9.]/g,'').length;let v=raw.replace(/[^0-9.]/g,'');const di=v.indexOf('.');if(di>=0)v=v.slice(0,di+1)+v.slice(di+1).replace(/\./g,'');const f=v===''?'':fmtD(v)+(v.endsWith('.')&&!fmtD(v).includes('.')?'.':'');el.value=f;let c=0,n=0;while(c<f.length&&n<keep){if(/[0-9.]/.test(f[c]))n++;c++}try{el.setSelectionRange(c,c)}catch(_){}};
 function rowsHTML(){
  return S.h.map((h,i)=>{const usd=h.t==='us',qty=h.mode==='qty';
   const P0=getP(h.pre),auto=!!P0&&!['kr','hd','cus'].includes(P0.id)&&num(P0.d)>0,lock=auto&&!h.edit&&!h.man,cur=v=>usd?'$'+num(v).toLocaleString('en-US',{maximumFractionDigits:4}):Math.round(num(v)).toLocaleString('ko-KR')+'원';
@@ -339,8 +348,8 @@ function rowsHTML(){
    <div class="c-res"><span class="lbl">세후 월</span><b id="n${i}"></b><small>세전 <span id="g${i}"></span> · 배당률 <span id="y${i}"></span></small></div>
    <button type="button" class="del" data-del="${i}" aria-label="종목 삭제" title="삭제">×</button>
   </div>
-  ${lock?'':`<div class="f edit"><label>주가 (${usd?'달러':'원'})<input type="number" data-k="p" value="${esc(h.p)}" step="any"></label>
-   <label>최근 1년 주당 배당 (${usd?'달러':'원'})<input type="number" data-k="d" value="${esc(h.d)}" step="any"></label>
+  ${lock?'':`<div class="f edit"><label>주가 (${usd?'달러':'원'})<input class="dec" inputmode="decimal" data-k="p" value="${esc(fmtD(h.p))}"></label>
+   <label>최근 1년 주당 배당 (${usd?'달러':'원'})<input class="dec" inputmode="decimal" data-k="d" value="${esc(fmtD(h.d))}"></label>
    <label>지급 주기<select data-k="fq">${Object.entries(FQ).map(([k,v])=>`<option value="${k}"${k===h.fq?' selected':''}>${v}</option>`).join('')}</select></label>
    <label>지급월 (분기·반기·연)<input data-k="mo" value="${esc(h.mo)}" placeholder="예: 3,6,9,12"${h.fq==='M'?' disabled':''}></label></div>`}
   <div class="meta">${lock?`<span>주가 <b>${cur(h.p)}</b></span><span>1년 배당 <b>${cur(h.d)}</b></span><span>${FQ[h.fq]||''}${h.fq!=='M'&&h.mo?` (${esc(h.mo)}월)`:''}</span><span>${DDATE?esc(DDATE)+' 기준 자동':'기본값'}</span>`:auto?'<span>직접 고친 값으로 계산 중 · 자동 갱신 멈춤</span>':'<span>직접 입력한 값으로 계산 중</span>'}${usd?'<span>미국 상장 · 일반계좌 전용</span>':''}
@@ -364,9 +373,19 @@ function groups(R){const m=new Map();R.forEach(r=>{const k=(r.h.code||r.h.n||'?'
  let a=[...m.values()].filter(g=>g.inv>0||g.gross>0).sort((x,y)=>y.inv-x.inv);
  if(a.length>6){const rest=a.slice(5);a=a.slice(0,5);a.push({k:'_etc',n:`기타 ${rest.length}종목`,inv:rest.reduce((s,g)=>s+g.inv,0),gross:rest.reduce((s,g)=>s+g.gross,0)})}
  a.forEach((g,i)=>g.c=g.k==='_etc'?OTH:COL[i%COL.length]);return a}
-function donut(svg,parts,center,sub){const tot=parts.reduce((s,p)=>s+p.v,0),C=2*Math.PI*44;let off=0;
- svg.innerHTML=`<circle cx="60" cy="60" r="44" fill="none" stroke="#e8f8ef" stroke-width="18"/>`+(tot>0?parts.filter(p=>p.v>0).map(p=>{const L=p.v/tot*C,seg=`<circle cx="60" cy="60" r="44" fill="none" stroke="${p.c}" stroke-width="18" stroke-dasharray="${Math.max(0,L-1.5)} ${C}" stroke-dashoffset="${-off}" transform="rotate(-90 60 60)"/>`;off+=L;return seg}).join(''):'')+
- `<text x="60" y="60" text-anchor="middle" font-size="14" font-weight="700" fill="#0e5a3c" font-family="Inter Tight,Noto Sans KR">${esc(center)}</text><text x="60" y="76" text-anchor="middle" font-size="9.5" fill="#4f6359" font-family="Inter,Noto Sans KR">${esc(sub)}</text>`}
+function donut(svg,parts,center,sub){const tot=parts.reduce((s,p)=>s+p.v,0),C=2*Math.PI*44;let off=0;svg.dataset.c=center;svg.dataset.s=sub;
+ svg.innerHTML=`<circle cx="60" cy="60" r="44" fill="none" stroke="#e8f8ef" stroke-width="18"/>`+(tot>0?parts.map((p,i)=>{if(!(p.v>0))return'';const L=p.v/tot*C,seg=`<circle class="seg" data-g="${i}" cx="60" cy="60" r="44" fill="none" stroke="${p.c}" stroke-width="18" stroke-dasharray="${Math.max(0,L-1.5)} ${C}" stroke-dashoffset="${-off}" transform="rotate(-90 60 60)"/>`;off+=L;return seg}).join(''):'')+
+ `<text class="ct" x="60" y="60" text-anchor="middle" font-size="14" font-weight="700" fill="#0e5a3c" font-family="Inter Tight,Noto Sans KR">${esc(center)}</text><text class="cs" x="60" y="76" text-anchor="middle" font-size="9.5" fill="#4f6359" font-family="Inter,Noto Sans KR">${esc(sub)}</text>`}
+let LASTG=[],LASTM=[],LASTR=1;
+function hlG(i){const on=i!=null&&LASTG[i];['dInv','dDiv'].forEach(id=>{const svg=$(id);svg.querySelectorAll('.seg').forEach(c=>{const me=+c.dataset.g===i;c.style.opacity=on&&!me?.3:1;c.setAttribute('stroke-width',on&&me?24:18)});
+  const ct=svg.querySelector('.ct'),cs=svg.querySelector('.cs');if(!ct)return;
+  if(on){const g=LASTG[i],ti=LASTG.reduce((a,x)=>a+x.inv,0)||1,tg=LASTG.reduce((a,x)=>a+x.gross,0)||1;ct.textContent=id==='dInv'?(g.inv/ti*100).toFixed(1)+'%':(g.gross/tg*100).toFixed(1)+'%';cs.textContent=id==='dInv'?short(g.inv)+'원':'월 '+short(g.gross/12)+'원'}
+  else{ct.textContent=svg.dataset.c;cs.textContent=svg.dataset.s}});
+ document.querySelectorAll('#legend li[data-g]').forEach(li=>li.classList.toggle('on',on&&+li.dataset.g===i))}
+function hlM(k,el){const tt=$('calTip');document.querySelectorAll('#cal div').forEach((d,j)=>d.classList.toggle('on',j===k));
+ if(k==null||!el){tt.classList.remove('on');return}const v=LASTM[k]||0,tot=LASTM.reduce((a,b)=>a+b,0)||1,box=$('cal').getBoundingClientRect(),b=el.querySelector('i').getBoundingClientRect();
+ tt.innerHTML=`<b>${k+1}월 ${esc(won(v))}</b><span>세후 약 ${esc(won(v*LASTR))} · 1년의 ${(v/tot*100).toFixed(1)}%</span>`;
+ tt.style.left=Math.min(Math.max(b.left-box.left+b.width/2,90),box.width-90)+'px';tt.style.top=(b.top-box.top-8)+'px';tt.classList.add('on')}
 const short=n=>{n=Math.round(n);return n>=1e8?(n/1e8).toFixed(1).replace(/\.0$/,'')+'억':n>=1e4?Math.round(n/1e4).toLocaleString('ko-KR')+'만':n.toLocaleString('ko-KR')};
 function render(){
  const c=calc(1);
@@ -377,7 +396,7 @@ function render(){
  $('yld').textContent=pct(c.inv?c.gross/c.inv:0);$('nyld').textContent=pct(c.inv?c.net/c.inv:0);
  const m=monthly(c.R),mx=Math.max(...m,1),flat=Math.max(...m)-Math.min(...m)<Math.max(...m)*0.02,mi=flat?-1:m.indexOf(Math.max(...m));
  $('miniN').textContent=won(c.net/12);$('miniG').textContent=won(c.gross/12);$('miniA').textContent=num(S.adj)?`배당 ${num(S.adj)>0?'+':''}${num(S.adj)}% 가정`:'';
- $('cal').innerHTML=m.map((v,k)=>`<div title="${k+1}월 ${won(v)}"><i class="${k===mi&&v>0?'t':''}" style="height:${v/mx*82}%"></i><em>${k+1}</em></div>`).join('');
+ LASTM=[...m];$('cal').innerHTML=m.map((v,k)=>`<div data-m="${k}" tabindex="0" aria-label="${k+1}월 ${won(v)}"><i class="${k===mi&&v>0?'t':''}" style="height:${v/mx*82}%"></i><em>${k+1}</em></div>`).join('')+'<div class="tt" id="calTip" role="tooltip"></div>';
  {const mn=m.indexOf(Math.min(...m));$('calMax').textContent=flat?(m[0]>0?`매달 약 ${man(m[0])}`:''):`최대 ${mi+1}월 ${man(m[mi])} · 최소 ${mn+1}월 ${man(m[mn])}`;$('calNote').textContent=c.gross?(m.realShare>0.5?'최근 1년 실제 배당 기록을 달마다 나눠 그렸어요. 배당 기준일이 속한 달 기준이라 실제 입금은 며칠~한 달 늦을 수 있어요.':'일부 종목은 배당 기록이 없어 1년 배당을 지급 주기대로 고르게 나눴어요.'):''}
  const B=[['배당소득세 (일반)',c.divTax],['ISA 만기 과세',c.isaTax],['연금 인출 과세',c.penTax],['건보료 증가',c.hiInc]],bm=Math.max(...B.map(b=>b[1]),1);
  $('bars').innerHTML=B.map(([l,v])=>`<div class="r"><span>${l}</span><span class="t"><i style="width:${v/bm*100}%"></i></span><b>${man(v)}</b></div>`).join('');
@@ -389,10 +408,10 @@ function render(){
   +(S.hi==='dep'?mt('피부양자 소득 기준',c.cnt+num(S.hiO),2e7,c.lose?'초과 — 피부양자에서 탈락해 지역가입자가 돼요.':'이하 — 소득 요건은 유지돼요. (재산 요건 별도)'):'');
  const w=c.withheld,add=c.divTax-w;
  $('msg').textContent=`일반계좌는 배당 때 약 ${man(w)}이 원천징수되고${Math.abs(add)>1000?`, 다음 해 5월에 약 ${man(add)}${add>0?'을 더 내요':' 환급 가능성이 있어요'}`:', 추가 신고 부담은 없어요'}. 연금계좌는 55세 이후 연금으로 받는다고 보고 ${(c.penRate*100).toFixed(1)}%로 계산했어요(중도인출은 16.5%). 건보료는 재산분 제외, 전년도 소득 기준으로 11월부터 바뀌어요.`;
- const G=groups(c.R),gi=new Map(G.map(g=>[g.k,g]));
+ const G=groups(c.R),gi=new Map(G.map(g=>[g.k,g]));LASTG=G;LASTR=c.gross?c.net/c.gross:1;
  donut($('dInv'),G.map(g=>({v:g.inv,c:g.c})),short(c.inv),'총 투자금');donut($('dDiv'),G.map(g=>({v:g.gross,c:g.c})),short(c.gross/12),'월 배당');
  const ti=G.reduce((s,g)=>s+g.inv,0)||1,tg=G.reduce((s,g)=>s+g.gross,0)||1;
- $('legend').innerHTML=G.length?'<li class="hd"><i></i><span>종목</span><em>투자</em><em>배당</em></li>'+G.map(g=>`<li><i style="background:${g.c}"></i><span title="${esc(g.n)}">${esc(g.n)}</span><em>${(g.inv/ti*100).toFixed(0)}%</em><em>${(g.gross/tg*100).toFixed(0)}%</em></li>`).join(''):'<li>종목을 추가해 보세요.</li>';
+ $('legend').innerHTML=G.length?'<li class="hd"><i></i><span>종목</span><em>투자</em><em>배당</em></li>'+G.map((g,i)=>`<li data-g="${i}"><i style="background:${g.c}"></i><span title="${esc(g.n)}">${esc(g.n)}</span><em>${(g.inv/ti*100).toFixed(0)}%</em><em>${(g.gross/tg*100).toFixed(0)}%</em></li>`).join(''):'<li>종목을 추가해 보세요.</li>';
  document.querySelectorAll('.h').forEach(b=>{const h=S.h[+b.dataset.i];const g=h&&(gi.get((h.code||h.n||'?').toUpperCase()));b.style.setProperty('--hc',g?g.c:OTH)});
  const T0=num(S.target),pr=T0?Math.min(1,c.net/12/T0):0;$('ringArc').setAttribute('stroke-dasharray',`${(pr*2*Math.PI*50).toFixed(1)} 400`);$('ringArc').setAttribute('stroke',pr>=1?'#ff6a3d':'#2fae73');$('goalPct').textContent=T0?Math.round(c.net/12/T0*100)+'%':'-';
  c.R.forEach((r,i)=>{const g=$('g'+i);if(!g)return;const hv=$('hv'+i);if(hv)hv.textContent=r.inv?(r.h.mode==='qty'?`≈ ${man(r.inv)} 투자`:`≈ ${man(r.inv)} · ${Math.floor(r.sh).toLocaleString('ko-KR')}주`):'';g.textContent=won(r.gross/12);$('n'+i).textContent=won((r.gross-r.tax)/12);$('y'+i).textContent=pct(r.inv?r.gross/r.inv:0)});
@@ -424,7 +443,7 @@ const pickField=(h,k,v,final)=>{const it=k==='name'?byName(v):byCode(v);
  h.code=String(v).trim().toUpperCase();
  if(was){h.n='';h.pre='cus';Object.assign(h,{p:0,d:0,man:false})}
  return (final&&guessType(h,h.code))||was};
-rows.addEventListener('input',e=>{if(e.target.classList.contains('money'))money(e.target);const k=e.target.dataset.k,box=e.target.closest('.h');if(!k||!box)return;const h=S.h[+box.dataset.i];
+rows.addEventListener('input',e=>{if(e.target.classList.contains('money'))money(e.target);if(e.target.classList.contains('dec'))decIn(e.target);const k=e.target.dataset.k,box=e.target.closest('.h');if(!k||!box)return;const h=S.h[+box.dataset.i];
  if(k==='name'||k==='code'){const v=e.target.value,i=+box.dataset.i;
   if(e.inputType==='insertReplacementText'||!e.inputType){if(pickField(h,k,v,true))drawRows()}
   else{const it=k==='name'?byName(v):byCode(v),key=k==='name'?'n':'code',V=k==='name'?v.trim():v.trim().toUpperCase();
@@ -469,6 +488,8 @@ $('fx').addEventListener('input',()=>{S.fxMan=true});
  const up=new Date(D.updatedAt),age=(Date.now()-up)/864e5;
  $('dataInfo').textContent=`시세 기준일 ${D.priceDate||'-'} · 자동 갱신 ${up.toLocaleString('ko-KR',{dateStyle:'medium',timeStyle:'short'})} · 환율 ${Number(D.fx||0).toLocaleString('ko-KR')}원 · 검색 가능 ${(pool().length).toLocaleString('ko-KR')}종목`+(age>4?' · 갱신이 며칠째 멈췄어요. 숫자를 확인해 주세요.':'');
 }catch(e){$('dataInfo').textContent='자동 시세를 불러오지 못해 기본값으로 보여줘요. 주가·배당금은 직접 고쳐 쓸 수 있어요.'}})();
+{const pf=document.querySelector('.pf');pf.addEventListener('pointerover',e=>{const t=e.target.closest('[data-g]');hlG(t?+t.dataset.g:null)});pf.addEventListener('pointerleave',()=>hlG(null));
+ const cal=$('cal');cal.addEventListener('pointerover',e=>{const t=e.target.closest('[data-m]');t?hlM(+t.dataset.m,t):hlM(null)});cal.addEventListener('pointerleave',()=>hlM(null));cal.addEventListener('focusin',e=>{const t=e.target.closest('[data-m]');if(t)hlM(+t.dataset.m,t)});cal.addEventListener('focusout',()=>hlM(null))}
 try{const io=new IntersectionObserver(([en])=>$('mini').classList.toggle('on',!en.isIntersecting&&en.boundingClientRect.top<0));io.observe($('read'))}catch(e){}
 drawRows();render();
 }
