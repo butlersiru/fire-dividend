@@ -19,8 +19,8 @@ OUT = ROOT / "data" / "etf.json"
 KST = timezone(timedelta(hours=9))
 
 DATA_GO_KR_URLS = [
-    "https://apis.data.go.kr/1160100/service/GetSecuritiesProductInfoService/getETFPriceInfo",
     "https://apis.data.go.kr/1160100/GetSecuritiesProductInfoService_V2/getETFPriceInfo_V2",
+    "https://apis.data.go.kr/1160100/service/GetSecuritiesProductInfoService/getETFPriceInfo",
 ]
 
 warnings = []
@@ -179,6 +179,8 @@ def main():
               "taxableRatio": t.get("taxableRatio", 100)}
         if t.get("note"):
             it["note"] = t["note"]
+        elif not dps:
+            it["note"] = "최근 1년 분배금 데이터를 아직 못 가져왔어요. 운용사 공지를 보고 주당 배당 칸에 직접 넣어주세요."
         items.append(it)
 
     # 환율
