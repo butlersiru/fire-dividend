@@ -28,8 +28,16 @@ h1,h2,h3,.num{font-family:'Inter Tight','Noto Sans KR',sans-serif}
 .wrap{max-width:1240px;margin:0 auto}
 header h1{font-size:clamp(30px,4.4vw,46px);line-height:1.05;margin:0 0 8px;text-wrap:balance;font-weight:700}
 header p{margin:0;color:var(--mute);max-width:68ch}
-.grid{display:grid;grid-template-columns:minmax(0,40%) minmax(0,1fr);gap:20px;align-items:start}
-.read{background:var(--read);color:var(--readink);border-radius:14px;padding:24px;position:sticky;top:16px}
+.grid{display:block}
+.read{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) minmax(0,.9fr);gap:28px;margin-bottom:20px}
+.c1,.c2,.c3{min-width:0}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.pair .strip{margin-bottom:12px}
+.pair .f{grid-template-columns:repeat(2,minmax(0,1fr))}
+.mini{position:fixed;top:0;left:0;right:0;z-index:5;display:flex;flex-wrap:wrap;gap:4px 20px;align-items:center;padding:10px max(4vw,16px);background:var(--read);color:#a9b3ba;font-size:14px;transform:translateY(-110%);transition:transform .2s ease}
+.mini b{color:var(--readink);font:600 17px 'Inter Tight','Noto Sans KR';white-space:nowrap}
+.mini.on{transform:none}
+.read{background:var(--read);color:var(--readink);border-radius:14px;padding:24px}
 .read .lab{font-size:14px;color:#a9b3ba}
 .big{font-size:clamp(40px,6vw,64px);font-weight:700;line-height:1.02;letter-spacing:-.02em;white-space:nowrap}
 .big small{font-size:.42em;font-weight:600;margin-left:4px}
@@ -92,7 +100,8 @@ th{color:var(--mute);font-weight:500}
 .rules p{margin:0;font-size:15px;color:var(--mute)}
 .src{font-size:14px;color:var(--mute)}.src a{color:var(--ink)}
 pre,.scroll{overflow-x:auto}
-@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}.read{position:static}}
+@media(max-width:1000px){.read{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.c3{grid-column:1/-1}}
+@media(max-width:700px){.read{grid-template-columns:minmax(0,1fr);gap:8px}.pair{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.f{grid-template-columns:repeat(2,minmax(0,1fr))}.rules{grid-template-columns:minmax(0,1fr)}.kv{grid-template-columns:repeat(2,minmax(0,1fr))}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mute)}.stack td:empty{display:none}}
 @media(prefers-reduced-motion:no-preference){.cal i,.bars .t i,.meter .t i{transition:height .35s ease,width .35s ease}}
 </style>
@@ -106,7 +115,8 @@ pre,.scroll{overflow-x:auto}
 </div></header>
 
 <main class="band" style="padding-top:0"><div class="wrap grid">
-<aside class="read" aria-live="polite">
+<aside class="read" id="read" aria-live="polite">
+  <div class="c1">
   <div class="lab" id="netLab">세금·건보료 뺀 실수령 월배당 (연평균)</div>
   <div class="big num" id="netM">0<small>원</small></div>
   <div class="adj"><label for="adj">배당 변화 가정</label><input type="range" id="adj" min="-50" max="30" step="5"><b id="adjV">0%</b></div>
@@ -118,14 +128,20 @@ pre,.scroll{overflow-x:auto}
     <div><b class="num" id="yld">0%</b><span>세전 배당률</span></div>
     <div><b class="num" id="nyld">0%</b><span>세후 배당률</span></div>
   </div>
-  <div class="sec"><span>월별 예상 입금 (세전, 빨강은 최대 달)</span><span id="calMax"></span></div>
+  </div>
+  <div class="c2">
+  <div class="sec" style="margin-top:0"><span>월별 예상 입금 (세전, 빨강은 최대 달)</span><span id="calMax"></span></div>
   <div class="cal" id="cal"></div>
   <div class="sec"><span>연간 세금·건보료 구성</span><span id="taxTot"></span></div>
   <div class="bars" id="bars"></div>
-  <div class="sec"><span>경계선 체크</span></div>
+  </div>
+  <div class="c3">
+  <div class="sec" style="margin-top:0"><span>경계선 체크</span></div>
   <div id="meters"></div>
   <p class="note" id="msg"></p>
+  </div>
 </aside>
+<div class="mini" id="mini" aria-hidden="true"><span>실수령 월 <b id="miniN">0원</b></span><span>세전 월 <b id="miniG">0원</b></span><span id="miniA"></span></div>
 
 <section>
   <div class="strip">
@@ -139,6 +155,7 @@ pre,.scroll{overflow-x:auto}
     </div>
   </div>
 
+  <div class="pair">
   <div class="strip">
     <h2>내 상황</h2>
     <p class="sub">세금은 개인별로 달라져요. 파이어 이후라면 근로소득 칸은 0으로 두면 됩니다.</p>
@@ -166,6 +183,7 @@ pre,.scroll{overflow-x:auto}
     <p class="sub" id="tgtNote" style="margin-top:6px"></p>
   </div>
 
+  </div>
   <div class="strip">
     <h2>종목별 결과</h2>
     <table class="stack"><thead><tr><th>종목</th><th>계좌</th><th>세전 월</th><th>세금(연)</th><th>세후 월</th></tr></thead><tbody id="tbl"></tbody></table>
@@ -295,9 +313,10 @@ function render(){
  $('grossM').textContent=man(c.gross/12);$('netY').textContent=man(c.net);
  $('effR').textContent=pct(c.gross?(c.tax+c.hiD)/c.gross:0);$('inv').textContent=man(c.inv);
  $('yld').textContent=pct(c.inv?c.gross/c.inv:0);$('nyld').textContent=pct(c.inv?c.net/c.inv:0);
- const m=monthly(c.R),mx=Math.max(...m,1),mi=m.indexOf(Math.max(...m));
+ const m=monthly(c.R),mx=Math.max(...m,1),flat=Math.max(...m)-Math.min(...m)<Math.max(...m)*0.02,mi=flat?-1:m.indexOf(Math.max(...m));
+ $('miniN').textContent=won(c.net/12);$('miniG').textContent=won(c.gross/12);$('miniA').textContent=num(S.adj)?`배당 ${num(S.adj)>0?'+':''}${num(S.adj)}% 가정`:'';
  $('cal').innerHTML=m.map((v,k)=>`<div title="${k+1}월 ${won(v)}"><i class="${k===mi&&v>0?'t':''}" style="height:${v/mx*82}%"></i><em>${k+1}</em></div>`).join('');
- $('calMax').textContent=m[mi]>0?`최대 ${mi+1}월 ${man(m[mi])}`:'';
+ $('calMax').textContent=flat?(m[0]>0?`매달 약 ${man(m[0])}`:''):`최대 ${mi+1}월 ${man(m[mi])}`;
  const B=[['배당소득세 (일반)',c.divTax],['ISA 만기 과세',c.isaTax],['연금 인출 과세',c.penTax],['건보료 증가',c.hiInc]],bm=Math.max(...B.map(b=>b[1]),1);
  $('bars').innerHTML=B.map(([l,v])=>`<div class="r"><span>${l}</span><span class="t"><i style="width:${v/bm*100}%"></i></span><b>${man(v)}</b></div>`).join('');
  $('taxTot').textContent='합계 '+man(c.tax+c.hiInc);
@@ -374,6 +393,7 @@ $('fx').addEventListener('input',()=>{S.fxMan=true});
  const up=new Date(D.updatedAt),age=(Date.now()-up)/864e5;
  $('dataInfo').textContent=`시세 기준일 ${D.priceDate||'-'} · 자동 갱신 ${up.toLocaleString('ko-KR',{dateStyle:'medium',timeStyle:'short'})} · 환율 ${Number(D.fx||0).toLocaleString('ko-KR')}원`+(age>4?' · 갱신이 며칠째 멈췄어요. 숫자를 확인해 주세요.':'');
 }catch(e){$('dataInfo').textContent='자동 시세를 불러오지 못해 기본값으로 보여줘요. 주가·배당금은 직접 고쳐 쓸 수 있어요.'}})();
+try{const io=new IntersectionObserver(([en])=>$('mini').classList.toggle('on',!en.isIntersecting&&en.boundingClientRect.top<0));io.observe($('read'))}catch(e){}
 drawRows();render();
 }
 </script>
