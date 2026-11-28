@@ -378,7 +378,7 @@ function monthly(R){
   a.forEach((v,k)=>m[k]+=v)});
  m.rows=rows;m.realShare=tot?real/tot:0;return m;
 }
-const COL=['#0e8f70','#4c5fd5','#d9683f','#2a8fc4','#c8951a','#b4518f'],OTH='#b3bfb8';
+const COL=['#3182f6','#16c09a','#ff8257','#8b6cff','#e9a426','#f05d93'],OTH='#c3ccd5';
 function groups(R){const m=new Map();R.forEach(r=>{const k=(r.h.code||r.h.n||'?').toUpperCase();const g=m.get(k)||{k,n:r.h.n||r.h.code||'이름 없음',inv:0,gross:0};g.inv+=r.inv;g.gross+=r.gross;m.set(k,g)});
  let a=[...m.values()].filter(g=>g.inv>0||g.gross>0).sort((x,y)=>y.inv-x.inv);
  if(a.length>6){const rest=a.slice(5);a=a.slice(0,5);a.push({k:'_etc',n:`기타 ${rest.length}종목`,inv:rest.reduce((s,g)=>s+g.inv,0),gross:rest.reduce((s,g)=>s+g.gross,0)})}
