@@ -102,16 +102,17 @@ header p{margin:0;color:#2f4a3e;max-width:70ch}
 .nm{font-weight:600;font-size:17px}
 .sub2{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.2fr);gap:6px;margin-top:6px}
 .sub2 input,.sub2 select{height:36px;font-size:14px}
-.seg{display:flex;margin-top:6px;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#fff}
-.seg button{flex:1;min-height:34px;border:0;border-radius:0;background:#fff;color:var(--mute);font-size:13px;font-weight:600;padding:0}
+.hr>*{min-width:0}
+.seg{display:flex;height:36px;margin-top:6px;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#fff}
+.seg button{flex:1;min-height:0;height:100%;border:0;border-radius:0;background:#fff;color:var(--mute);font-size:13px;font-weight:600;padding:0}
 .seg button.on{background:var(--deep);color:#fff}
 .money{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
-.hint{font-size:12.5px;color:var(--mute);margin-top:5px;text-align:right;white-space:nowrap}
-.c-res{text-align:right;padding-top:2px}
-.c-res .lbl{display:block;font-size:13px;color:var(--mute)}
-.c-res b{display:block;font:700 22px 'Inter Tight','Noto Sans KR';color:var(--deep);white-space:nowrap;margin:2px 0}
-.c-res small{font-size:12.5px;color:var(--mute);white-space:nowrap}
-.del{width:40px;height:40px;min-height:40px;padding:0;border-radius:50%;background:#fff;color:var(--mute);border:1px solid var(--line);font-size:20px;line-height:1;font-weight:400}
+.hint{height:36px;line-height:36px;margin-top:6px;font-size:13px;color:var(--mute);text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.c-res{text-align:right}
+.c-res .lbl{display:block;font-size:13px;line-height:20px;margin-bottom:3px;color:var(--mute)}
+.c-res b{display:block;height:44px;line-height:44px;font:700 24px/44px 'Inter Tight','Noto Sans KR';color:var(--deep);white-space:nowrap;margin:0}
+.c-res small{display:block;height:36px;line-height:36px;margin-top:6px;font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.del{margin-top:25px;width:40px;height:40px;min-height:40px;padding:0;border-radius:50%;background:#fff;color:var(--mute);border:1px solid var(--line);font-size:20px;line-height:1;font-weight:400}
 .del:hover{color:var(--warnc);border-color:var(--warnc)}
 .edit{margin-top:12px}
 .meta{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;margin-top:12px;padding-top:10px;border-top:1px dashed var(--line);font-size:13.5px;color:var(--mute)}
@@ -123,7 +124,7 @@ header p{margin:0;color:#2f4a3e;max-width:70ch}
 .tip{font-size:12.5px;line-height:1.5;color:var(--warnc);margin:6px 0 0}
 .f{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .f.w2>*:first-child{grid-column:span 2}
-label{display:flex;flex-direction:column;font-size:13px;color:var(--mute);gap:3px}
+label{display:flex;flex-direction:column;font-size:13px;line-height:20px;color:var(--mute);gap:3px}
 input,select,button{font:inherit;font-size:16px;color:var(--ink)}
 input,select{height:44px;border:1px solid var(--line);border-radius:8px;background:#fff;padding:0 10px;width:100%}
 input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--coral);outline-offset:1px}
@@ -151,7 +152,7 @@ th{color:var(--mute);font-weight:500}
 pre,.scroll{overflow-x:auto}
 @media(max-width:1000px){.hgrid{grid-template-columns:minmax(0,1fr)}.col{display:contents}.o1{order:1}.o2{order:2}.o3{order:3}.o4{order:4}.o5{order:5}.o6{order:6}}
 @media(max-width:700px){.pf{grid-template-columns:minmax(0,1fr)}.kv{grid-template-columns:repeat(2,minmax(0,1fr))}.goal{grid-template-columns:104px minmax(0,1fr)}.ring{width:104px;height:104px}}
-@media(max-width:760px){.hr{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.c-name{grid-column:1/-1;padding-right:46px}.c-res{grid-column:1/-1;text-align:left;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px}.c-res .lbl,.c-res b{display:inline}.del{position:absolute;top:14px;right:14px}.meta .sp{margin-left:0}}
+@media(max-width:760px){.hr{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.c-name{grid-column:1/-1;padding-right:46px}.c-res{grid-column:1/-1;text-align:left;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px}.c-res .lbl,.c-res b,.c-res small{display:inline;height:auto;margin:0}.del{position:absolute;top:14px;right:14px;margin-top:0}.meta .sp{margin-left:0}}
 @media(max-width:600px){.f{grid-template-columns:repeat(2,minmax(0,1fr))}.rules{grid-template-columns:minmax(0,1fr)}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mute)}.stack td:empty{display:none}}
 @media(prefers-reduced-motion:no-preference){.cal i,.bars .t i,.meter .t i,.ring circle{transition:height .35s ease,width .35s ease,stroke-dasharray .5s ease}}
 </style>
@@ -329,7 +330,7 @@ function rowsHTML(){
   const tips=[];if(h.pre==='cus'&&(h.code||h.n)&&!num(h.d))tips.push('자동 데이터에 없는 종목이에요. 아래에 주가와 최근 1년 주당 배당을 넣어주세요.');if(P0?.w)tips.push(P0.w);
   return `<div class="h" data-i="${i}">
   <div class="hr">
-   <div class="c-name"><input class="nm" data-k="name" list="dlName" value="${esc(h.n)}" placeholder="종목명 검색 (예: 미국배당, JP모건)" autocomplete="off" aria-label="종목명">
+   <div class="c-name"><label>종목<input class="nm" data-k="name" list="dlName" value="${esc(h.n)}" placeholder="종목명 검색 (예: 미국배당, JP모건)" autocomplete="off"></label>
     <div class="sub2"><input data-k="code" list="dlCode" value="${esc(h.code||'')}" placeholder="티커·코드" autocomplete="off" style="text-transform:uppercase" aria-label="티커·종목코드"><select data-k="t" aria-label="종류">${Object.entries(TY).map(([k,v])=>`<option value="${k}"${k===h.t?' selected':''}>${v}</option>`).join('')}</select></div></div>
    <div class="c-acc"><label>계좌<select data-k="acc"${usd?' disabled title="미국 직상장 종목은 일반계좌만 가능해요"':''}>${Object.entries(AC).map(([k,v])=>`<option value="${k}"${k===(usd?'gen':h.acc)?' selected':''}>${v}</option>`).join('')}</select></label>
     <div class="seg" role="group" aria-label="입력 방식"><button type="button" data-mode="amt" class="${qty?'':'on'}">금액</button><button type="button" data-mode="qty" class="${qty?'on':''}">주식 수</button></div></div>
