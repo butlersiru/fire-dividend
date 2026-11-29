@@ -36,7 +36,8 @@ header .lead{font-size:clamp(17px,1.9vw,20px);color:var(--ink);max-width:none}he
 .feats li{display:inline-flex;align-items:center;gap:6px;padding:6px 12px 6px 10px;border-radius:999px;background:rgba(255,255,255,.7);font-size:14px;font-weight:500;color:#2f4a3e}
 .feats li::before{content:'';width:14px;height:14px;border-radius:50%;background:var(--deep) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M4 7.2l2 2 4-4.4' fill='none' stroke='%23fff' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/14px no-repeat}
 header .hero p{max-width:none}
-#dataInfo{margin:10px 0 0!important;font-size:14px;color:#2f4a3e!important}
+#dataInfo{margin:10px 0 0!important;font-size:13.5px;color:#2f4a3e!important;display:flex;flex-wrap:wrap;gap:4px 16px}
+.di{display:inline-flex;gap:6px;align-items:baseline}.di em{font-style:normal;color:#5b7468}.di b{font-weight:600;color:#1f3a2e;font-variant-numeric:tabular-nums}.di.warn{color:var(--warnc);font-weight:600}
 .hero{margin-top:24px}
 .hgrid{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:16px;align-items:start}
 .hcol{display:grid;gap:16px;align-content:start}
@@ -376,7 +377,8 @@ pre,.scroll{overflow-x:auto}
  .feats{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:12px}
  .feats li{font-size:12px;padding:6px 8px;gap:5px;border-radius:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
  .feats li::before{width:12px;height:12px;background-size:12px;flex:none}
- #dataInfo{font-size:12px!important;line-height:1.5}
+ #dataInfo{font-size:12.5px!important;line-height:1.5;display:grid!important;grid-template-columns:auto 1fr;gap:3px 12px;background:rgba(255,255,255,.55);border-radius:12px;padding:10px 12px}
+ #dataInfo .di{display:contents}#dataInfo .di.warn{display:block;grid-column:1/-1}
  .card{padding:18px 16px;border-radius:16px}
  .card h3{font-size:15.5px;margin-bottom:10px}
  .hero{margin-top:16px}.trow,.hgrid{gap:12px}.trow{margin-bottom:12px}.hgrid{margin-bottom:12px}
@@ -886,7 +888,7 @@ document.addEventListener('click',e=>{if(e.target.id==='fxBack'){e.preventDefaul
  DDATE=D.priceDate?String(D.priceDate).slice(5).replace('-','/'):'';
  fillDL();drawRows();render();
  const up=new Date(D.updatedAt),age=(Date.now()-up)/864e5;
- $('dataInfo').textContent=`시세 기준일 ${D.priceDate||'-'} · 자동 갱신 ${up.toLocaleString('ko-KR',{dateStyle:'medium',timeStyle:'short'})} · 환율 ${Number(D.fx||0).toLocaleString('ko-KR')}원 · 검색 가능 ${(pool().length).toLocaleString('ko-KR')}종목`+(age>4?' · 갱신이 며칠째 멈췄어요. 숫자를 확인해 주세요.':'');
+ {const it=(k,v)=>`<span class="di"><em>${k}</em><b>${esc(v)}</b></span>`;$('dataInfo').innerHTML=it('시세 기준일',D.priceDate||'-')+it('자동 갱신',up.toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}))+it('환율',Number(D.fx||0).toLocaleString('ko-KR')+'원')+it('검색 가능',(pool().length).toLocaleString('ko-KR')+'종목')+(age>4?'<span class="di warn">갱신이 며칠째 멈췄어요. 숫자를 확인해 주세요.</span>':'')}
 }catch(e){$('dataInfo').textContent='자동 시세를 불러오지 못해 기본값으로 보여줘요. 주가·배당금은 직접 고쳐 쓸 수 있어요.'}})();
 {const pf=document.querySelector('.pf');pf.addEventListener('pointerover',e=>{const t=e.target.closest('[data-g]');hlG(t?+t.dataset.g:null)});pf.addEventListener('pointerleave',()=>hlG(null));
  document.querySelectorAll('[data-cm]').forEach(b=>b.addEventListener('click',()=>{S.calNet=b.dataset.cm==='n';render()}));
