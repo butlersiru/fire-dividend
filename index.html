@@ -228,7 +228,7 @@ pre,.scroll{overflow-x:auto}
 .trow>.card{display:flex;flex-direction:column;justify-content:space-between}
 .bigrow{display:flex;flex-wrap:wrap;align-items:flex-end;gap:6px 16px}.bigrow .yr{margin:0 0 10px}
 @media(max-width:1000px){.trow{grid-template-columns:minmax(0,1fr)}}
-.card.full{margin-bottom:16px}.hgrid{align-items:stretch!important;margin-bottom:16px}.hcol>.card{display:flex;flex-direction:column;justify-content:space-between;flex:1}.hcol{display:flex!important;flex-direction:column}
+.card.full{margin-bottom:0}.hgrid{align-items:stretch!important;margin-bottom:16px}.hcol>.card{display:flex;flex-direction:column;justify-content:space-between;flex:1}.hcol{display:flex!important;flex-direction:column}
 .o5.wide .bars{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 24px}.o5.wide .bars .r{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"l b" "t t";margin:4px 0;row-gap:6px}.o5.wide .bars .r>span:first-child{grid-area:l}.o5.wide .bars .r b{grid-area:b}.o5.wide .bars .t{grid-area:t}
 @media(max-width:760px){.o5.wide .bars{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:1000px){.hcol{display:contents!important}}
@@ -290,9 +290,6 @@ pre,.scroll{overflow-x:auto}
    <div class="tg3" id="tgtNote"></div></div>
   </div>
 </div>
-  <div class="card o3 full"><h3>포트폴리오 구성 <span class="seg sm" role="group" aria-label="비중 기준"><button type="button" data-pv="i" class="on">투자금</button><button type="button" data-pv="d">배당</button></span></h3>
-   <div class="pf"><div><div class="tm" id="tm" role="img" aria-label="종목별 비중 트리맵"></div><p class="tmcap" id="tmCap"></p></div>
-   <ul class="legend" id="legend"></ul></div></div>
 <div class="hgrid">
  <div class="hcol">
   <div class="card o4"><h3>월별 예상 입금 <span class="seg sm" role="group" aria-label="세전·세후"><button type="button" data-cm="g" class="on">세전</button><button type="button" data-cm="n">세후</button></span></h3><p class="calsum" id="calMax"></p><div class="cal" id="cal"></div><div class="mlab"><span>1월</span><span>2월</span><span>3월</span><span>4월</span><span>5월</span><span>6월</span><span>7월</span><span>8월</span><span>9월</span><span>10월</span><span>11월</span><span>12월</span></div><p class="note" id="calNote"></p></div>
@@ -302,7 +299,9 @@ pre,.scroll{overflow-x:auto}
   <div class="card o5"><h3>연간 세금·건보료 <span id="taxTot"></span></h3><div class="bars" id="bars"></div></div>
  </div>
 </div>
-  
+  <div class="card o3 full"><h3>포트폴리오 구성 <span class="seg sm" role="group" aria-label="비중 기준"><button type="button" data-pv="i" class="on">투자금</button><button type="button" data-pv="d">배당</button></span></h3>
+   <div class="pf"><div><div class="tm" id="tm" role="img" aria-label="종목별 비중 트리맵"></div><p class="tmcap" id="tmCap"></p></div>
+   <ul class="legend" id="legend"></ul></div></div>
 </section>
 </div></header>
 <div class="mini" id="mini" aria-hidden="true"><span>실수령 월 <b id="miniN">0원</b></span><span>세전 월 <b id="miniG">0원</b></span><span id="miniA"></span></div>
