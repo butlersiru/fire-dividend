@@ -233,14 +233,14 @@ pre,.scroll{overflow-x:auto}
 @media(max-width:760px){.o5.wide .bars{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:1000px){.hcol{display:contents!important}}
 .o3 .pf{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:24px;align-items:stretch}
-.tm{position:relative;height:280px;border-radius:12px;overflow:hidden;background:var(--mint2)}
+.tmw{display:flex;flex-direction:column;min-width:0}.tm{position:relative;flex:1 1 auto;min-height:280px;border-radius:12px;overflow:hidden;background:var(--mint2)}
 .tm .tile{position:absolute;box-sizing:border-box;border:2px solid #fff;border-radius:10px;padding:10px 12px;overflow:hidden;cursor:pointer;transition:left .35s ease,top .35s ease,width .35s ease,height .35s ease,opacity .15s,filter .15s;display:flex;flex-direction:column;justify-content:flex-end;gap:1px}
 .tm .tile .n{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tm .tile .p{font:700 22px 'Inter Tight','Noto Sans KR';line-height:1.1}
 .tm .tile .a{font-size:12px;opacity:.85;white-space:nowrap}
 .tm .tile.s .n,.tm .tile.s .a{display:none}.tm .tile.s .p{font-size:14px}.tm .tile.xs>*{display:none}
 .tm.hl .tile:not(.on){opacity:.35}.tm .tile.on{filter:brightness(1.05)}
-.legend{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;justify-content:space-between;gap:6px;height:100%}
+.legend{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;justify-content:space-between;gap:6px}
 .legend li{padding:8px 10px;border-radius:10px;cursor:pointer;transition:background .15s}
 .legend li.on{background:var(--mint2)}
 .legend .lh{display:flex;align-items:center;gap:8px;margin-bottom:5px;min-width:0}
@@ -254,7 +254,7 @@ pre,.scroll{overflow-x:auto}
 .legend .lr.act{color:var(--ink)}.legend .lr.act .lb i{opacity:1}.legend .lr.act em{font-weight:700}
 .legend .emp{color:var(--mute);cursor:default}
 .tmcap{margin:8px 0 0;font-size:12.5px;color:var(--mute)}
-@media(max-width:1000px){.o3 .pf{grid-template-columns:minmax(0,1fr)}.tm{height:230px}}
+@media(max-width:1000px){.o3 .pf{grid-template-columns:minmax(0,1fr)}.tm{flex:none;height:240px;min-height:0}}
 @media(max-width:1000px){.hgrid{grid-template-columns:minmax(0,1fr)}.hcol{display:contents}.o1{order:1}.o2{order:2}.o3{order:3}.o4{order:4}.o5{order:5}.o6{order:6}}
 @media(max-width:700px){.pf{grid-template-columns:minmax(0,1fr)}.kv{grid-template-columns:repeat(2,minmax(0,1fr))}.goal{grid-template-columns:104px minmax(0,1fr)}.ring{width:104px;height:104px}}
 @media(max-width:760px){.hr{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.c-name{grid-column:1/-1;padding-right:46px}.c-res{grid-column:1/-1;text-align:left;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px}.c-res .lbl,.c-res b,.c-res small{display:inline;height:auto;margin:0}.del{position:absolute;top:14px;right:14px;margin-top:0}.meta .sp{margin-left:0}}
@@ -313,7 +313,7 @@ pre,.scroll{overflow-x:auto}
  </div>
 </div>
   <div class="card o3 full"><h3>포트폴리오 구성 <span class="seg sm" role="group" aria-label="비중 기준"><button type="button" data-pv="i" class="on">투자금</button><button type="button" data-pv="d">배당</button></span></h3>
-   <div class="pf"><div><div class="tm" id="tm" role="img" aria-label="종목별 비중 트리맵"></div><p class="tmcap" id="tmCap"></p></div>
+   <div class="pf"><div class="tmw"><div class="tm" id="tm" role="img" aria-label="종목별 비중 트리맵"></div><p class="tmcap" id="tmCap"></p></div>
    <ul class="legend" id="legend"></ul></div></div>
 </section>
 </div></header>
@@ -641,7 +641,7 @@ $('fx').addEventListener('input',()=>{S.fxMan=true});
 {const pf=document.querySelector('.pf');pf.addEventListener('pointerover',e=>{const t=e.target.closest('[data-g]');hlG(t?+t.dataset.g:null)});pf.addEventListener('pointerleave',()=>hlG(null));
  document.querySelectorAll('[data-cm]').forEach(b=>b.addEventListener('click',()=>{S.calNet=b.dataset.cm==='n';render()}));
 document.querySelectorAll('[data-pv]').forEach(b=>b.addEventListener('click',()=>{S.pvDiv=b.dataset.pv==='d';render()}));
-{let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{if(LASTG.length)treemap($('tm'),LASTG,!!S.pvDiv)},120)})}
+if(window.ResizeObserver){let rq=0;const ro=new ResizeObserver(()=>{cancelAnimationFrame(rq);rq=requestAnimationFrame(()=>{if(LASTG.length)treemap($('tm'),LASTG,!!S.pvDiv)})});ro.observe($('tm'))}
  const cal=$('cal');cal.addEventListener('pointerover',e=>{const t=e.target.closest('[data-m]');t?hlM(+t.dataset.m,t):hlM(null)});cal.addEventListener('pointerleave',()=>hlM(null));cal.addEventListener('focusin',e=>{const t=e.target.closest('[data-m]');if(t)hlM(+t.dataset.m,t)});cal.addEventListener('focusout',()=>hlM(null))}
 try{const io=new IntersectionObserver(([en])=>$('mini').classList.toggle('on',!en.isIntersecting&&en.boundingClientRect.top<0));io.observe($('read'))}catch(e){}
 drawRows();render();
