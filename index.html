@@ -283,7 +283,10 @@ pre,.scroll{overflow-x:auto}
 .sgf{display:grid;gap:12px}.sgf.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 .sgf label{font-size:13px;font-weight:600;color:var(--ink);gap:5px}
 .sgf small{font-size:11.5px;line-height:1.45;color:var(--mute);font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.sgf .sh,.sub .sh,.tgl .sh,.rhead .sh{display:none}
+.sgf .sh,.sub .sh,.tgl .sh,.rhead .sh,.blog .sh{display:none}
+.toprow{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px}.toprow .brand{margin:0}
+.blog{display:inline-flex;align-items:center;gap:8px;padding:6px 14px 6px 6px;background:var(--panel);border:1px solid var(--line);border-radius:999px;font-size:14px;font-weight:600;color:var(--deep);text-decoration:none;white-space:nowrap;box-shadow:0 1px 2px rgba(74,58,48,.06);transition:border-color .15s,transform .15s}
+.blog:hover{border-color:var(--deep);transform:translateY(-1px)}.blog b{width:22px;height:22px;border-radius:7px;background:#03c75a;color:#fff;font:800 12px/22px Inter,sans-serif;text-align:center}.blog em{font-style:normal;color:var(--mute);font-size:13px}
 .sgf .lt{font-weight:400;color:var(--mute);font-size:11.5px;margin-left:4px}
 .u input::-webkit-outer-spin-button,.u input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}.u input[type=number]{-moz-appearance:textfield}
 .sgf input,.sgf .fsel{background:#fff}
@@ -377,7 +380,7 @@ pre,.scroll{overflow-x:auto}
 @media(max-width:1100px){.rules2{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:600px){.rules2{grid-template-columns:minmax(0,1fr)}}
 .ft{background:#0f2a1f;color:#e0d3c4;padding:40px max(4vw,16px) 24px}
 .ft-top{display:grid;grid-template-columns:1.2fr 1.3fr 1fr;gap:32px}
-.ft .brand{color:#fff}.ft-brand p{margin:12px 0 0;font-size:13px;line-height:1.65;color:#c9b8a6}
+.ft .brand{color:#fff}.ft-blog{margin-top:14px}.ft-brand p{margin:12px 0 0;font-size:13px;line-height:1.65;color:#c9b8a6}
 .ft-col h4{margin:0 0 12px;font-size:13px;color:#fff;letter-spacing:.02em}
 .ft-col ul{list-style:none;margin:0;padding:0;display:grid;gap:9px}.ft-col li{display:grid;grid-template-columns:7.5em 1fr;gap:10px;font-size:13px;line-height:1.5}.ft-col li b{color:#f2e9dd;font-weight:600}.ft-col li span{color:#c9b8a6}
 .ft-links{display:flex;flex-wrap:wrap;gap:6px}.ft-links a{font-size:12.5px;color:#e9ddcf;text-decoration:none;padding:5px 10px;border-radius:999px;border:1px solid rgba(255,255,255,.14);transition:background .15s}.ft-links a:hover{background:rgba(255,255,255,.08)}
@@ -457,7 +460,7 @@ pre,.scroll{overflow-x:auto}
  .sgf label{font-size:12.5px}.sgf .lt{display:none}
  .sgf input,.sgf .fsel{height:40px;min-height:40px;font-size:14.5px}
  .sgf small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11px;line-height:1.4}
- .sgf .lg,.sub .lg,.tgl .lg,.rhead .lg{display:none}.sgf .sh,.sub .sh,.tgl .sh,.rhead .sh{display:inline}
+ .sgf .lg,.sub .lg,.tgl .lg,.rhead .lg,.blog .lg{display:none}.sgf .sh,.sub .sh,.tgl .sh,.rhead .sh,.blog .sh{display:inline}.blog{font-size:13px;padding:4px 11px 4px 4px;gap:6px}.blog b{width:20px;height:20px;line-height:20px;font-size:11px}
  .strip>.sub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
  .sgf label{white-space:nowrap}
  .u em{right:10px;font-size:12px}.u input{padding-right:28px}
@@ -483,7 +486,7 @@ pre,.scroll{overflow-x:auto}
 </head>
 <body>
 <header class="topband"><div class="wrap">
-<div class="brand"><i></i>집사 시루의 파이어 계산기</div>
+<div class="toprow"><div class="brand"><i></i>집사 시루의 파이어 계산기</div><a class="blog" href="https://blog.naver.com/butler_siru" target="_blank" rel="noopener"><b>N</b><span class="lg">집사 시루 블로그</span><span class="sh">블로그</span><em>↗</em></a></div>
 <h1>파이어 월배당 포트폴리오 계산기</h1>
 <p class="lead">총 투자금과 종목만 넣으면, <b>세금·건보료 뺀 진짜 월배당</b>을 바로 알려드려요.</p>
 <ul class="feats"><li>종합과세까지 자동 계산</li><li>ISA·연금 절세 반영</li><li>건보료·피부양자 체크</li><li>ETF 시세 매일 갱신</li></ul>
@@ -586,7 +589,7 @@ pre,.scroll{overflow-x:auto}
 </div></section>
 <footer class="ft"><div class="wrap">
  <div class="ft-top">
-  <div class="ft-brand"><div class="brand"><i></i>집사 시루의 파이어 계산기</div><p>예비 파이어족을 위한 월배당 포트폴리오 계산기예요. 이 계산기는 이해를 돕는 추정치이고 세무 자문이 아니에요. 실제 신고 전엔 홈택스 모의계산, 국민건강보험공단(1577-1000), 세무사 확인을 권해요.</p></div>
+  <div class="ft-brand"><div class="brand"><i></i>집사 시루의 파이어 계산기</div><a class="blog ft-blog" href="https://blog.naver.com/butler_siru" target="_blank" rel="noopener"><b>N</b><span>집사 시루 블로그 놀러가기</span><em>↗</em></a><p>예비 파이어족을 위한 월배당 포트폴리오 계산기예요. 이 계산기는 이해를 돕는 추정치이고 세무 자문이 아니에요. 실제 신고 전엔 홈택스 모의계산, 국민건강보험공단(1577-1000), 세무사 확인을 권해요.</p></div>
   <div class="ft-col"><h4>데이터 출처 · 매일 자동 갱신</h4><ul>
    <li><b>국내 ETF 시세</b><span>금융위원회 증권상품시세정보 (공공데이터포털)</span></li>
    <li><b>국내 ETF 분배금</b><span>한국거래소 KIND 분배금 공시</span></li>
