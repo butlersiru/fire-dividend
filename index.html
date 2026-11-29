@@ -338,6 +338,20 @@ pre,.scroll{overflow-x:auto}
  .mchips::-webkit-scrollbar{display:none}.mchips>span{flex:none}
  .meta .sp{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
 }
+.hsum{display:none}
+@media(max-width:760px){
+ .hsum{display:grid;grid-template-columns:minmax(0,1fr) auto 14px;gap:10px;align-items:center;width:100%;min-height:0;padding:0;margin:0;background:none;border:0;color:var(--ink);text-align:left;cursor:pointer;font:inherit}
+ .hs-l{display:flex;flex-direction:column;min-width:0}.hs-l b{font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hs-l small{font-size:12px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .hs-r{display:flex;flex-direction:column;align-items:flex-end}.hs-r b{font:700 16px 'Inter Tight','Noto Sans KR';color:var(--deep);white-space:nowrap}.hs-r small{font-size:11.5px;color:var(--mute);white-space:nowrap}
+ .hs-c{width:8px;height:8px;border-right:2px solid #9fb5aa;border-bottom:2px solid #9fb5aa;transform:rotate(45deg) translate(-2px,-2px);transition:transform .2s}
+ .h.open .hs-c{transform:rotate(-135deg) translate(-2px,-2px)}
+ .h:not(.open){padding:12px 14px!important}
+ .h:not(.open)>:not(.hsum){display:none!important}
+ .h.open .hsum{padding-bottom:12px;margin-bottom:12px;border-bottom:1px dashed var(--line)}
+ .h.open .c-name>label{font-size:0}.h.open .c-name>label input{font-size:16px}
+ .h.open .c-name{padding-right:0!important}
+ .h.open .del{position:static!important;grid-column:1/-1;order:9;width:100%;height:36px;min-height:36px;border-radius:10px;font-size:0;color:var(--warnc);border-color:#ffd6c7;background:#fff8f4}.h.open .del::after{content:'이 종목 삭제';font-size:13px;font-weight:600}
+}
 .rhead{margin-bottom:20px}.rhead h2{font-size:clamp(24px,3vw,32px);margin:4px 0 6px;line-height:1.15;color:var(--deep)}.rhead p{margin:0;color:var(--mute);font-size:15px}
 .eyebrow{font:700 11.5px 'Inter Tight',sans-serif;letter-spacing:.12em;color:#2fae73}
 .rules2{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
@@ -638,11 +652,13 @@ function calc(sc){
 const fmtN=v=>{const x=num(v);return x?Math.round(x).toLocaleString('ko-KR'):''};
 const fmtD=v=>{const t=String(v??'').replace(/,/g,'');if(!t)return'';const[a,b]=t.split('.');const ai=a.replace(/[^0-9]/g,'');return (ai?Number(ai).toLocaleString('ko-KR'):'0')+(b!==undefined?'.'+b.replace(/[^0-9]/g,'').slice(0,4):'')};
 const decIn=el=>{const raw=el.value,pos=el.selectionStart??raw.length,keep=raw.slice(0,pos).replace(/[^0-9.]/g,'').length;let v=raw.replace(/[^0-9.]/g,'');const di=v.indexOf('.');if(di>=0)v=v.slice(0,di+1)+v.slice(di+1).replace(/\./g,'');const f=v===''?'':fmtD(v)+(v.endsWith('.')&&!fmtD(v).includes('.')?'.':'');el.value=f;let c=0,n=0;while(c<f.length&&n<keep){if(/[0-9.]/.test(f[c]))n++;c++}try{el.setSelectionRange(c,c)}catch(_){}};
+const OPEN=new Set();
 function rowsHTML(){
  return S.h.map((h,i)=>{const usd=h.t==='us',qty=h.mode==='qty';
   const P0=getP(h.pre),auto=!!P0&&!['kr','hd','cus'].includes(P0.id)&&num(P0.d)>0,lock=auto&&!h.edit&&!h.man,cur=v=>usd?'$'+num(v).toLocaleString('en-US',{maximumFractionDigits:4}):Math.round(num(v)).toLocaleString('ko-KR')+'원';
   const tips=[];if(h.pre==='cus'&&(h.code||h.n)&&!num(h.d))tips.push('자동 데이터에 없는 종목이에요. 아래에 주가와 최근 1년 주당 배당을 넣어주세요.');if(P0?.w)tips.push(P0.w);
-  return `<div class="h" data-i="${i}">
+  return `<div class="h${OPEN.has(i)||!(h.n||h.code)?' open':''}" data-i="${i}">
+  <button type="button" class="hsum" data-tog="${i}" aria-expanded="${OPEN.has(i)?'true':'false'}"><span class="hs-l"><b id="sn${i}">${esc(h.n||'종목을 골라주세요')}</b><small id="ss${i}"></small></span><span class="hs-r"><b id="sv${i}"></b><small id="sy${i}"></small></span><i class="hs-c" aria-hidden="true"></i></button>
   <div class="hr">
    <div class="c-name"><label>종목<input class="nm" data-k="name" value="${esc(h.n)}" placeholder="종목명 검색 (예: 미국배당, JP모건)" autocomplete="off"></label>
     <div class="sub2"><input data-k="code" value="${esc(h.code||'')}" placeholder="티커·코드" autocomplete="off" style="text-transform:uppercase" aria-label="티커·종목코드"><select data-k="t" aria-label="종류">${Object.entries(TY).map(([k,v])=>`<option value="${k}"${k===h.t?' selected':''}>${v}</option>`).join('')}</select></div></div>
@@ -758,7 +774,8 @@ function render(){fsSyncAll();
    return `<li data-g="${i}" style="--c:${g.c}"><div class="lh"><i></i><span title="${esc(g.n)}">${esc(g.n)}</span>${badge}</div>${row('투자금',pi,esc(short(g.inv))+'원',!dv)}${row('배당금',pg,g.gross>0?'월 '+esc(short(g.gross/12))+'원':'-',dv)}</li>`}).join(''):'<li class="emp">종목을 추가해 보세요.</li>'}
  document.querySelectorAll('.h').forEach(b=>{const h=S.h[+b.dataset.i];const g=h&&(gi.get((h.code||h.n||'?').toUpperCase()));b.style.setProperty('--hc',g?g.c:OTH)});
  const T0=num(S.target),pr=T0?Math.min(1,c.net/12/T0):0;$('ringArc').setAttribute('stroke-dasharray',`${(pr*2*Math.PI*50).toFixed(1)} 400`);$('ringArc').setAttribute('stroke',pr>=1?'#2fae73':'#ff8257');$('goalPct').style.color=pr>=1?'var(--deep)':'var(--warnc)';$('goalPct').textContent=T0?Math.round(c.net/12/T0*100)+'%':'-';
- c.R.forEach((r,i)=>{const g=$('g'+i);if(!g)return;const hv=$('hv'+i);if(hv)hv.textContent=r.inv?(r.h.mode==='qty'?`≈ ${man(r.inv)} 투자`:`≈ ${man(r.inv)} · ${Math.floor(r.sh).toLocaleString('ko-KR')}주`):'';g.textContent=won(r.gross/12);$('n'+i).textContent=won((r.gross-r.tax)/12);$('y'+i).textContent=pct(r.inv?r.gross/r.inv:0)});
+ c.R.forEach((r,i)=>{{const sv=$('sv'+i);if(sv){const h=r.h,ac=h.t==='us'?'gen':h.acc;$('sn'+i).textContent=h.n||'종목을 골라주세요';$('ss'+i).textContent=[h.code,AC[ac],h.mode==='qty'?Math.floor(r.sh).toLocaleString('ko-KR')+'주':short(r.inv)+'원'].filter(Boolean).join(' · ');sv.textContent=won((r.gross-r.tax)/12);$('sy'+i).textContent='배당률 '+pct(r.inv?r.gross/r.inv:0)}}
+  const g=$('g'+i);if(!g)return;const hv=$('hv'+i);if(hv)hv.textContent=r.inv?(r.h.mode==='qty'?`≈ ${man(r.inv)} 투자`:`≈ ${man(r.inv)} · ${Math.floor(r.sh).toLocaleString('ko-KR')}주`):'';g.textContent=won(r.gross/12);$('n'+i).textContent=won((r.gross-r.tax)/12);$('y'+i).textContent=pct(r.inv?r.gross/r.inv:0)});
  {const f=n=>Math.round(n).toLocaleString('ko-KR'),T={g:0,t:0};
   $('tbl').innerHTML=c.R.map(r=>{const key=(r.h.code||r.h.n||'?').toUpperCase(),g=gi.get(key),col=g?g.c:OTH,ac=r.h.t==='us'?'gen':r.h.acc,rt=r.gross?r.tax/r.gross:0;T.g+=r.gross;T.t+=r.tax;
    return `<tr><td class="l" data-l="종목"><span class="tn"><i style="background:${col}"></i><span><b>${esc(r.h.n||'직접 입력')}</b><small>${esc(r.h.code||'-')}</small></span></span></td><td class="c" data-l="계좌"><span class="ac-chip ${ac}">${AC[ac]}</span></td><td data-l="월 세전" class="m s1">${f(r.gross/12)}</td><td data-l="월 세후" class="b m">${f((r.gross-r.tax)/12)}</td><td data-l="연 세전" class="y s1">${f(r.gross)}</td><td data-l="연 세금" class="tx y">${f(r.tax)}<small>${(rt*100).toFixed(1)}%</small></td><td data-l="연 세후" class="b nt y">${f(r.gross-r.tax)}</td></tr>`}).join('')||'<tr><td colspan="7" class="l emp">종목을 추가해 보세요.</td></tr>';
@@ -810,12 +827,13 @@ rows.addEventListener('keydown',e=>{const k=e.target.dataset.k;if(k!=='name'&&k!
  else if(e.key==='Enter'){e.preventDefault();if(open&&SUG.list.length&&e.target.value.trim())sugPick(SUG.act);else e.target.blur()}});
 rows.addEventListener('change',e=>{const k=e.target.dataset.k,box=e.target.closest('.h');if(!box||(k!=='name'&&k!=='code'))return;const h=S.h[+box.dataset.i];
  if(pickField(h,k,e.target.value,true))drawRows();render()});
-rows.addEventListener('click',e=>{const ed=e.target.dataset.edit,rs=e.target.dataset.reset;
+rows.addEventListener('click',e=>{const tg=e.target.closest('[data-tog]');if(tg){const i=+tg.dataset.tog,box=tg.closest('.h'),on=!box.classList.contains('open');box.classList.toggle('open',on);tg.setAttribute('aria-expanded',on);on?OPEN.add(i):OPEN.delete(i);return}
+ const ed=e.target.dataset.edit,rs=e.target.dataset.reset;
  if(ed!==undefined){S.h[+ed].edit=true;drawRows();render();return}
  const md=e.target.dataset.mode;if(md){const box=e.target.closest('.h'),h=S.h[+box.dataset.i];if(h.mode!==md){const fx=h.t==='us'?num(S.fx):1,pr=num(h.p)*fx;if(pr>0)h.v=md==='qty'?Math.round(num(h.v)/pr):Math.round(num(h.v)*pr/10000)*10000;h.mode=md}drawRows();render();return}
  if(rs!==undefined){const h=S.h[+rs],P0=getP(h.pre);if(P0){applyPre(h,P0);h.edit=false}drawRows();render();return}
-const d=e.target.dataset.del;if(d===undefined)return;S.h.splice(+d,1);drawRows();render()});
-$('add').addEventListener('click',()=>{S.h.push(mk('jepi','gen','amt',10000000));drawRows();render()});
+const d=e.target.dataset.del;if(d===undefined)return;S.h.splice(+d,1);OPEN.clear();drawRows();render()});
+$('add').addEventListener('click',()=>{S.h.push(mk('jepi','gen','amt',10000000));OPEN.add(S.h.length-1);drawRows();render()});
 $('reset').addEventListener('click',()=>{const k={};ids.forEach(x=>k[x]=S[x]);S=DEF();ids.forEach(x=>$(x).value=$(x).classList.contains('money')?fmtN(S[x]):S[x]);['hdAuto'].forEach(x=>$(x).checked=S[x]);drawRows();render()});
 let UNI=[],DDATE='',UMAP=new Map(),FXA=0;
 const getP=id=>PRE.find(p=>p.id===id)||UMAP.get(id);
