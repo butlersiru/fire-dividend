@@ -109,7 +109,7 @@ header .hero p{max-width:none}
 .mlab{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:6px;margin-top:6px;text-align:center;font-size:12px;color:var(--mute);white-space:nowrap}
 .calsum{margin:-4px 0 10px;font-size:13.5px;color:var(--mute)}.calsum b{color:var(--ink);font-weight:600}
 .avgk{display:inline-block;width:16px;border-top:2px dashed rgba(16,35,27,.7);vertical-align:middle;margin-right:4px}
-.seg.sm{height:30px;margin:0;font:inherit}.seg.sm button{padding:0 12px;font-size:12.5px;white-space:nowrap;flex:none}
+.seg.sm{height:30px;margin:0;font:inherit;flex:none}.seg.sm button{padding:0 12px;font-size:12.5px;white-space:nowrap;flex:none}
 .tt b em{font-style:normal;font-weight:500;color:#cfe9db;font-size:11.5px}
 .tt .row{display:flex;align-items:center;gap:6px;color:#fff;font-size:12px;margin-top:2px}.tt .row i{width:8px;height:8px;border-radius:2px;display:inline-block}.tt .row b{margin-left:auto;padding-left:10px;font-size:12px;font-variant-numeric:tabular-nums}
 .tt{position:absolute;transform:translate(-50%,-100%);background:var(--ink);color:#fff;padding:7px 11px;border-radius:9px;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .12s;z-index:10;width:max-content;max-width:280px;display:grid;gap:1px;text-align:left;box-shadow:0 6px 16px rgba(0,0,0,.18)}
@@ -226,6 +226,20 @@ pre,.scroll{overflow-x:auto}
 .trow>.card{display:flex;flex-direction:column;justify-content:space-between}
 .bigrow{display:flex;flex-wrap:wrap;align-items:flex-end;gap:6px 16px}.bigrow .yr{margin:0 0 10px}
 @media(max-width:1000px){.trow{grid-template-columns:minmax(0,1fr)}}
+.card.full{margin-bottom:16px}.hgrid{align-items:stretch!important;margin-bottom:16px}.hcol>.card{display:flex;flex-direction:column;justify-content:space-between;flex:1}.hcol{display:flex!important;flex-direction:column}
+.o5.wide .bars{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 24px}.o5.wide .bars .r{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"l b" "t t";margin:4px 0;row-gap:6px}.o5.wide .bars .r>span:first-child{grid-area:l}.o5.wide .bars .r b{grid-area:b}.o5.wide .bars .t{grid-area:t}
+@media(max-width:760px){.o5.wide .bars{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:1000px){.hcol{display:contents!important}}
+.o3 .pf{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:28px;align-items:start}
+.tm{position:relative;height:280px;border-radius:12px;overflow:hidden;background:var(--mint2)}
+.tm .tile{position:absolute;box-sizing:border-box;border:2px solid #fff;border-radius:10px;padding:10px 12px;overflow:hidden;cursor:pointer;transition:left .35s ease,top .35s ease,width .35s ease,height .35s ease,opacity .15s,filter .15s;display:flex;flex-direction:column;justify-content:flex-end;gap:1px}
+.tm .tile .n{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tm .tile .p{font:700 22px 'Inter Tight','Noto Sans KR';line-height:1.1}
+.tm .tile .a{font-size:12px;opacity:.85;white-space:nowrap}
+.tm .tile.s .n,.tm .tile.s .a{display:none}.tm .tile.s .p{font-size:14px}.tm .tile.xs>*{display:none}
+.tm.hl .tile:not(.on){opacity:.35}.tm .tile.on{filter:brightness(1.05)}
+.tmcap{margin:8px 0 0;font-size:12.5px;color:var(--mute)}
+@media(max-width:1000px){.o3 .pf{grid-template-columns:minmax(0,1fr)}.tm{height:230px}}
 @media(max-width:1000px){.hgrid{grid-template-columns:minmax(0,1fr)}.hcol{display:contents}.o1{order:1}.o2{order:2}.o3{order:3}.o4{order:4}.o5{order:5}.o6{order:6}}
 @media(max-width:700px){.pf{grid-template-columns:minmax(0,1fr)}.kv{grid-template-columns:repeat(2,minmax(0,1fr))}.goal{grid-template-columns:104px minmax(0,1fr)}.ring{width:104px;height:104px}}
 @media(max-width:760px){.hr{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.c-name{grid-column:1/-1;padding-right:46px}.c-res{grid-column:1/-1;text-align:left;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px}.c-res .lbl,.c-res b,.c-res small{display:inline;height:auto;margin:0}.del{position:absolute;top:14px;right:14px;margin-top:0}.meta .sp{margin-left:0}}
@@ -273,18 +287,20 @@ pre,.scroll{overflow-x:auto}
    <div class="tgw"><p class="tgcap">목표를 달성하면 이렇게 돼요</p>
    <div class="tg3" id="tgtNote"></div></div>
   </div>
-</div><div class="hgrid">
- <div class="hcol">
-  <div class="card o3"><h3>포트폴리오 구성 <span class="seg sm" role="group" aria-label="비중 기준"><button type="button" data-pv="i" class="on">투자금</button><button type="button" data-pv="d">배당</button></span></h3>
-   <div class="pf"><div class="donuts" id="donuts"><figure><svg id="dInv" viewBox="0 0 120 120" role="img" aria-label="투자금 비중"></svg><figcaption>투자금 비중</figcaption></figure><figure><svg id="dDiv" viewBox="0 0 120 120" role="img" aria-label="배당 비중"></svg><figcaption>배당 비중</figcaption></figure></div>
+</div>
+  <div class="card o3 full"><h3>포트폴리오 구성 <span class="seg sm" role="group" aria-label="비중 기준"><button type="button" data-pv="i" class="on">투자금</button><button type="button" data-pv="d">배당</button></span></h3>
+   <div class="pf"><div><div class="tm" id="tm" role="img" aria-label="종목별 비중 트리맵"></div><p class="tmcap" id="tmCap"></p></div>
    <ul class="legend" id="legend"></ul></div></div>
+<div class="hgrid">
+ <div class="hcol">
   <div class="card o4"><h3>월별 예상 입금 <span class="seg sm" role="group" aria-label="세전·세후"><button type="button" data-cm="g" class="on">세전</button><button type="button" data-cm="n">세후</button></span></h3><p class="calsum" id="calMax"></p><div class="cal" id="cal"></div><div class="mlab"><span>1월</span><span>2월</span><span>3월</span><span>4월</span><span>5월</span><span>6월</span><span>7월</span><span>8월</span><span>9월</span><span>10월</span><span>11월</span><span>12월</span></div><p class="note" id="calNote"></p></div>
  </div>
  <div class="hcol">
-  <div class="card o5"><h3>연간 세금·건보료 <span id="taxTot"></span></h3><div class="bars" id="bars"></div></div>
   <div class="card o6"><h3>경계선 체크</h3><div id="meters"></div><ul class="pts" id="msg"></ul></div>
  </div>
-</div></section>
+</div>
+  <div class="card o5 full wide"><h3>연간 세금·건보료 <span id="taxTot"></span></h3><div class="bars" id="bars"></div></div>
+</section>
 </div></header>
 <div class="mini" id="mini" aria-hidden="true"><span>실수령 월 <b id="miniN">0원</b></span><span>세전 월 <b id="miniG">0원</b></span><span id="miniA"></span></div>
 
@@ -454,7 +470,21 @@ function donut(svg,parts,center,sub){const tot=parts.reduce((s,p)=>s+p.v,0),C=2*
  svg.innerHTML=`<circle cx="60" cy="60" r="44" fill="none" stroke="#e8f8ef" stroke-width="18"/>`+(tot>0?parts.map((p,i)=>{if(!(p.v>0))return'';const L=p.v/tot*C,seg=`<circle class="seg" data-g="${i}" cx="60" cy="60" r="44" fill="none" stroke="${p.c}" stroke-width="18" stroke-dasharray="${Math.max(0,L-1.5)} ${C}" stroke-dashoffset="${-off}" transform="rotate(-90 60 60)"/>`;off+=L;return seg}).join(''):'')+
  `<text class="ct" x="60" y="60" text-anchor="middle" font-size="14" font-weight="700" fill="#0e5a3c" font-family="Inter Tight,Noto Sans KR">${esc(center)}</text><text class="cs" x="60" y="76" text-anchor="middle" font-size="9.5" fill="#4f6359" font-family="Inter,Noto Sans KR">${esc(sub)}</text>`}
 let LASTG=[],LASTM=[],LASTR=1;
-function hlG(i){const on=i!=null&&LASTG[i];['dInv','dDiv'].forEach(id=>{const svg=$(id);svg.querySelectorAll('.seg').forEach(c=>{const me=+c.dataset.g===i;c.style.opacity=on&&!me?.3:1;c.setAttribute('stroke-width',on&&me?24:18)});
+function tmLay(it,x,y,w,h,out){if(!it.length)return;if(it.length===1){out.push({...it[0],x,y,w,h});return}
+ const tot=it.reduce((a,b)=>a+b.v,0);let acc=0,k=0;while(k<it.length-1&&acc+it[k].v<=tot/2){acc+=it[k].v;k++}if(k===0){acc=it[0].v;k=1}
+ const f=tot?acc/tot:.5,A=it.slice(0,k),B=it.slice(k);if(w>=h){tmLay(A,x,y,w*f,h,out);tmLay(B,x+w*f,y,w*(1-f),h,out)}else{tmLay(A,x,y,w,h*f,out);tmLay(B,x,y+h*f,w,h*(1-f),out)}}
+function treemap(el,G,div){const W=el.clientWidth||600,H=el.clientHeight||280,tot=G.reduce((a,g)=>a+(div?g.gross:g.inv),0);
+ const it=G.map((g,i)=>({i,g,v:div?g.gross:g.inv})).filter(o=>o.v>0).sort((a,b)=>b.v-a.v),out=[];tmLay(it,0,0,W,H,out);
+ const lum=h=>{const n=parseInt(h.slice(1),16),r=n>>16&255,gg=n>>8&255,b=n&255;return(.299*r+.587*gg+.114*b)/255};
+ const have=new Map([...el.children].map(t=>[t.dataset.g,t]));
+ out.forEach(o=>{let t=have.get(String(o.i));if(!t){t=document.createElement('div');t.className='tile';t.dataset.g=o.i;t.innerHTML='<span class="n"></span><span class="p"></span><span class="a"></span>';el.appendChild(t)}have.delete(String(o.i));
+  const p=o.v/(tot||1)*100;t.style.cssText=`left:${o.x/W*100}%;top:${o.y/H*100}%;width:${o.w/W*100}%;height:${o.h/H*100}%;background:${o.g.c};color:${lum(o.g.c)>.62?'#10231b':'#fff'}`;
+  t.querySelector('.n').textContent=o.g.n;t.querySelector('.p').textContent=p.toFixed(p<10?1:0)+'%';t.querySelector('.a').textContent=div?'월 '+short(o.g.gross/12)+'원':short(o.g.inv)+'원';
+  t.title=`${o.g.n} · ${p.toFixed(1)}% · ${div?'월 '+short(o.g.gross/12)+'원':short(o.g.inv)+'원'}`;
+  t.classList.toggle('s',o.w<130||o.h<72);t.classList.toggle('xs',o.w<44||o.h<30)});
+ have.forEach(t=>t.remove())}
+function hlG(i){const on=i!=null&&LASTG[i];{const tm=$('tm');tm.classList.toggle('hl',!!on);tm.querySelectorAll('.tile').forEach(t=>t.classList.toggle('on',on&&+t.dataset.g===i))}
+ [].forEach(id=>{const svg=$(id);svg.querySelectorAll('.seg').forEach(c=>{const me=+c.dataset.g===i;c.style.opacity=on&&!me?.3:1;c.setAttribute('stroke-width',on&&me?24:18)});
   const ct=svg.querySelector('.ct'),cs=svg.querySelector('.cs');if(!ct)return;
   if(on){const g=LASTG[i],ti=LASTG.reduce((a,x)=>a+x.inv,0)||1,tg=LASTG.reduce((a,x)=>a+x.gross,0)||1;ct.textContent=id==='dInv'?(g.inv/ti*100).toFixed(1)+'%':(g.gross/tg*100).toFixed(1)+'%';cs.textContent=id==='dInv'?short(g.inv)+'원':'월 '+short(g.gross/12)+'원'}
   else{ct.textContent=svg.dataset.c;cs.textContent=svg.dataset.s}});
@@ -505,8 +535,8 @@ function render(){
   $('msg').innerHTML=L.map(x=>`<li>${x}</li>`).join('')}
  const G=groups(c.R),gi=new Map(G.map(g=>[g.k,g]));LASTG=G;LASTR=c.gross?c.net/c.gross:1;
  drawCal(c,m,G);
- $('donuts').classList.toggle('dv',!!S.pvDiv);document.querySelectorAll('[data-pv]').forEach(b=>b.classList.toggle('on',(b.dataset.pv==='d')===!!S.pvDiv));
- donut($('dInv'),G.map(g=>({v:g.inv,c:g.c})),short(c.inv),'총 투자금');donut($('dDiv'),G.map(g=>({v:g.gross,c:g.c})),short(c.gross/12),'월 배당');
+ document.querySelectorAll('[data-pv]').forEach(b=>b.classList.toggle('on',(b.dataset.pv==='d')===!!S.pvDiv));
+ treemap($('tm'),G,!!S.pvDiv);$('tmCap').innerHTML=S.pvDiv?`칸 크기 = 배당 비중 · 월 배당 합계 <b>${esc(man(c.gross/12))}</b>`:`칸 크기 = 투자금 비중 · 총 투자금 <b>${esc(man(c.inv))}</b>`;
  const ti=G.reduce((s,g)=>s+g.inv,0)||1,tg=G.reduce((s,g)=>s+g.gross,0)||1;
  $('legend').innerHTML=G.length?`<li class="hd"><i></i><span>종목</span><em${S.pvDiv?'':' class="act"'}>투자</em><em${S.pvDiv?' class="act"':''}>배당</em></li>`+G.map((g,i)=>`<li data-g="${i}"><i style="background:${g.c}"></i><span title="${esc(g.n)}">${esc(g.n)}</span><em${S.pvDiv?'':' class="act"'}>${(g.inv/ti*100).toFixed(0)}%</em><em${S.pvDiv?' class="act"':''}>${(g.gross/tg*100).toFixed(0)}%</em></li>`).join(''):'<li>종목을 추가해 보세요.</li>';
  document.querySelectorAll('.h').forEach(b=>{const h=S.h[+b.dataset.i];const g=h&&(gi.get((h.code||h.n||'?').toUpperCase()));b.style.setProperty('--hc',g?g.c:OTH)});
@@ -591,6 +621,7 @@ $('fx').addEventListener('input',()=>{S.fxMan=true});
 {const pf=document.querySelector('.pf');pf.addEventListener('pointerover',e=>{const t=e.target.closest('[data-g]');hlG(t?+t.dataset.g:null)});pf.addEventListener('pointerleave',()=>hlG(null));
  document.querySelectorAll('[data-cm]').forEach(b=>b.addEventListener('click',()=>{S.calNet=b.dataset.cm==='n';render()}));
 document.querySelectorAll('[data-pv]').forEach(b=>b.addEventListener('click',()=>{S.pvDiv=b.dataset.pv==='d';render()}));
+{let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{if(LASTG.length)treemap($('tm'),LASTG,!!S.pvDiv)},120)})}
  const cal=$('cal');cal.addEventListener('pointerover',e=>{const t=e.target.closest('[data-m]');t?hlM(+t.dataset.m,t):hlM(null)});cal.addEventListener('pointerleave',()=>hlM(null));cal.addEventListener('focusin',e=>{const t=e.target.closest('[data-m]');if(t)hlM(+t.dataset.m,t)});cal.addEventListener('focusout',()=>hlM(null))}
 try{const io=new IntersectionObserver(([en])=>$('mini').classList.toggle('on',!en.isIntersecting&&en.boundingClientRect.top<0));io.observe($('read'))}catch(e){}
 drawRows();render();
