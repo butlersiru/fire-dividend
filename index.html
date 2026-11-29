@@ -82,10 +82,12 @@ header .hero p{max-width:none}
 .tgh{grid-column:1/-1;margin:0;font-size:13px;color:var(--mute)}
 .tg{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.tg span{background:var(--field);border-radius:8px;padding:4px 10px;font-size:13px}.tg span.w{background:#ffe9e0;color:var(--warnc);font-weight:600}
 .pts{list-style:none;margin:14px 0 0;padding:12px 0 0;border-top:1px dashed var(--line);display:grid;gap:6px}.pts li{position:relative;padding-left:14px;font-size:13px;line-height:1.5;color:var(--mute)}.pts li::before{content:'';position:absolute;left:2px;top:.62em;width:5px;height:5px;border-radius:50%;background:#9fb5aa}.pts b{color:var(--ink)}
-.pf{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:24px;align-items:center}
-.donuts{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pf{display:grid;grid-template-columns:minmax(0,250px) minmax(0,1fr);gap:28px;align-items:center}
+.legend li:not(.hd) em{color:var(--mute)}.legend .hd em.act{color:var(--ink);font-weight:700}.legend li em.act{font-weight:700;color:var(--ink)}
+.donuts{display:grid;grid-template-columns:minmax(0,1fr)}
+.donuts figure{display:none}.donuts:not(.dv) figure:first-child,.donuts.dv figure:last-child{display:block;animation:dfade .25s ease}@keyframes dfade{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
 .donuts figure{margin:0;text-align:center}
-.donuts svg{width:100%;max-width:140px;aspect-ratio:1;display:block;margin:0 auto}
+.donuts svg{width:100%;max-width:230px;aspect-ratio:1;display:block;margin:0 auto}
 .donuts figcaption{font-size:13px;color:var(--mute);margin-top:4px}
 .legend{list-style:none;margin:0;padding:0;font-size:14px}
 .legend li{display:grid;grid-template-columns:12px minmax(0,1fr) 4.2em 4.2em;gap:8px;align-items:center;padding:6px 0;border-top:1px solid var(--line)}
@@ -273,8 +275,8 @@ pre,.scroll{overflow-x:auto}
   </div>
 </div><div class="hgrid">
  <div class="hcol">
-  <div class="card o3"><h3>포트폴리오 구성</h3>
-   <div class="pf"><div class="donuts"><figure><svg id="dInv" viewBox="0 0 120 120" role="img" aria-label="투자금 비중"></svg><figcaption>투자금 비중</figcaption></figure><figure><svg id="dDiv" viewBox="0 0 120 120" role="img" aria-label="배당 비중"></svg><figcaption>배당 비중</figcaption></figure></div>
+  <div class="card o3"><h3>포트폴리오 구성 <span class="seg sm" role="group" aria-label="비중 기준"><button type="button" data-pv="i" class="on">투자금</button><button type="button" data-pv="d">배당</button></span></h3>
+   <div class="pf"><div class="donuts" id="donuts"><figure><svg id="dInv" viewBox="0 0 120 120" role="img" aria-label="투자금 비중"></svg><figcaption>투자금 비중</figcaption></figure><figure><svg id="dDiv" viewBox="0 0 120 120" role="img" aria-label="배당 비중"></svg><figcaption>배당 비중</figcaption></figure></div>
    <ul class="legend" id="legend"></ul></div></div>
   <div class="card o4"><h3>월별 예상 입금 <span class="seg sm" role="group" aria-label="세전·세후"><button type="button" data-cm="g" class="on">세전</button><button type="button" data-cm="n">세후</button></span></h3><p class="calsum" id="calMax"></p><div class="cal" id="cal"></div><div class="mlab"><span>1월</span><span>2월</span><span>3월</span><span>4월</span><span>5월</span><span>6월</span><span>7월</span><span>8월</span><span>9월</span><span>10월</span><span>11월</span><span>12월</span></div><p class="note" id="calNote"></p></div>
  </div>
@@ -503,9 +505,10 @@ function render(){
   $('msg').innerHTML=L.map(x=>`<li>${x}</li>`).join('')}
  const G=groups(c.R),gi=new Map(G.map(g=>[g.k,g]));LASTG=G;LASTR=c.gross?c.net/c.gross:1;
  drawCal(c,m,G);
+ $('donuts').classList.toggle('dv',!!S.pvDiv);document.querySelectorAll('[data-pv]').forEach(b=>b.classList.toggle('on',(b.dataset.pv==='d')===!!S.pvDiv));
  donut($('dInv'),G.map(g=>({v:g.inv,c:g.c})),short(c.inv),'총 투자금');donut($('dDiv'),G.map(g=>({v:g.gross,c:g.c})),short(c.gross/12),'월 배당');
  const ti=G.reduce((s,g)=>s+g.inv,0)||1,tg=G.reduce((s,g)=>s+g.gross,0)||1;
- $('legend').innerHTML=G.length?'<li class="hd"><i></i><span>종목</span><em>투자</em><em>배당</em></li>'+G.map((g,i)=>`<li data-g="${i}"><i style="background:${g.c}"></i><span title="${esc(g.n)}">${esc(g.n)}</span><em>${(g.inv/ti*100).toFixed(0)}%</em><em>${(g.gross/tg*100).toFixed(0)}%</em></li>`).join(''):'<li>종목을 추가해 보세요.</li>';
+ $('legend').innerHTML=G.length?`<li class="hd"><i></i><span>종목</span><em${S.pvDiv?'':' class="act"'}>투자</em><em${S.pvDiv?' class="act"':''}>배당</em></li>`+G.map((g,i)=>`<li data-g="${i}"><i style="background:${g.c}"></i><span title="${esc(g.n)}">${esc(g.n)}</span><em${S.pvDiv?'':' class="act"'}>${(g.inv/ti*100).toFixed(0)}%</em><em${S.pvDiv?' class="act"':''}>${(g.gross/tg*100).toFixed(0)}%</em></li>`).join(''):'<li>종목을 추가해 보세요.</li>';
  document.querySelectorAll('.h').forEach(b=>{const h=S.h[+b.dataset.i];const g=h&&(gi.get((h.code||h.n||'?').toUpperCase()));b.style.setProperty('--hc',g?g.c:OTH)});
  const T0=num(S.target),pr=T0?Math.min(1,c.net/12/T0):0;$('ringArc').setAttribute('stroke-dasharray',`${(pr*2*Math.PI*50).toFixed(1)} 400`);$('ringArc').setAttribute('stroke',pr>=1?'#2fae73':'#ff8257');$('goalPct').style.color=pr>=1?'var(--deep)':'var(--warnc)';$('goalPct').textContent=T0?Math.round(c.net/12/T0*100)+'%':'-';
  c.R.forEach((r,i)=>{const g=$('g'+i);if(!g)return;const hv=$('hv'+i);if(hv)hv.textContent=r.inv?(r.h.mode==='qty'?`≈ ${man(r.inv)} 투자`:`≈ ${man(r.inv)} · ${Math.floor(r.sh).toLocaleString('ko-KR')}주`):'';g.textContent=won(r.gross/12);$('n'+i).textContent=won((r.gross-r.tax)/12);$('y'+i).textContent=pct(r.inv?r.gross/r.inv:0)});
@@ -587,6 +590,7 @@ $('fx').addEventListener('input',()=>{S.fxMan=true});
 }catch(e){$('dataInfo').textContent='자동 시세를 불러오지 못해 기본값으로 보여줘요. 주가·배당금은 직접 고쳐 쓸 수 있어요.'}})();
 {const pf=document.querySelector('.pf');pf.addEventListener('pointerover',e=>{const t=e.target.closest('[data-g]');hlG(t?+t.dataset.g:null)});pf.addEventListener('pointerleave',()=>hlG(null));
  document.querySelectorAll('[data-cm]').forEach(b=>b.addEventListener('click',()=>{S.calNet=b.dataset.cm==='n';render()}));
+document.querySelectorAll('[data-pv]').forEach(b=>b.addEventListener('click',()=>{S.pvDiv=b.dataset.pv==='d';render()}));
  const cal=$('cal');cal.addEventListener('pointerover',e=>{const t=e.target.closest('[data-m]');t?hlM(+t.dataset.m,t):hlM(null)});cal.addEventListener('pointerleave',()=>hlM(null));cal.addEventListener('focusin',e=>{const t=e.target.closest('[data-m]');if(t)hlM(+t.dataset.m,t)});cal.addEventListener('focusout',()=>hlM(null))}
 try{const io=new IntersectionObserver(([en])=>$('mini').classList.toggle('on',!en.isIntersecting&&en.boundingClientRect.top<0));io.observe($('read'))}catch(e){}
 drawRows();render();
