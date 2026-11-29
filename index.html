@@ -248,7 +248,7 @@ pre,.scroll{overflow-x:auto}
 .legend .lh span{font-size:14px;font-weight:600;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;flex:1}
 .legend .ef{flex:none;font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--field);color:var(--mute);white-space:nowrap}
 .legend .ef.up{background:var(--mint2);color:var(--deep)}.legend .ef.dn{background:#fff1ea;color:var(--warnc)}.legend .ef.none{background:#f1f3f2;color:#8a9a92}
-.legend .lr{display:grid;grid-template-columns:2.2em minmax(0,1fr) 3.4em 5.6em;gap:8px;align-items:center;font-size:12px;color:var(--mute);line-height:1.5}
+.legend .lr{display:grid;grid-template-columns:3.2em minmax(0,1fr) 3.4em 5.6em;gap:8px;align-items:center;font-size:12px;color:var(--mute);line-height:1.5}
 .legend .lb{height:6px;border-radius:3px;background:#eef2f0;overflow:hidden}.legend .lb i{display:block;height:100%;background:var(--c);opacity:.45;border-radius:3px;transition:width .35s}
 .legend .lr em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums}.legend .lr small{text-align:right;white-space:nowrap;font-size:12px}
 .legend .lr.act{color:var(--ink)}.legend .lr.act .lb i{opacity:1}.legend .lr.act em{font-weight:700}
@@ -401,7 +401,7 @@ pre,.scroll{overflow-x:auto}
   <div class="card o5"><h3>연간 세금·건보료 <span id="taxTot"></span></h3><div class="bars" id="bars"></div></div>
  </div>
 </div>
-  <div class="card o3 full"><h3>포트폴리오 구성 <span class="seg sm" role="group" aria-label="비중 기준"><button type="button" data-pv="i" class="on">투자금</button><button type="button" data-pv="d">배당</button></span></h3>
+  <div class="card o3 full"><h3>포트폴리오 구성 <span class="seg sm" role="group" aria-label="비중 기준"><button type="button" data-pv="i" class="on">투자금</button><button type="button" data-pv="d">배당금</button></span></h3>
    <div class="pf"><div class="tmw"><div class="tm" id="tm" role="img" aria-label="종목별 비중 트리맵"></div><p class="tmcap" id="tmCap"></p></div>
    <ul class="legend" id="legend"></ul></div></div>
 </section>
@@ -651,12 +651,12 @@ function render(){fsSyncAll();
  const G=groups(c.R),gi=new Map(G.map(g=>[g.k,g]));LASTG=G;LASTR=c.gross?c.net/c.gross:1;
  drawCal(c,m,G);
  document.querySelectorAll('[data-pv]').forEach(b=>b.classList.toggle('on',(b.dataset.pv==='d')===!!S.pvDiv));
- treemap($('tm'),G,!!S.pvDiv);$('tmCap').innerHTML=S.pvDiv?`칸 크기 = 배당 비중 · 월 배당 합계 <b>${esc(man(c.gross/12))}</b>`:`칸 크기 = 투자금 비중 · 총 투자금 <b>${esc(man(c.inv))}</b>`;
+ treemap($('tm'),G,!!S.pvDiv);$('tmCap').innerHTML=S.pvDiv?`칸 크기 = 배당금 비중 · 월 배당금 합계 <b>${esc(man(c.gross/12))}</b>`:`칸 크기 = 투자금 비중 · 총 투자금 <b>${esc(man(c.inv))}</b>`;
  const ti=G.reduce((s,g)=>s+g.inv,0)||1,tg=G.reduce((s,g)=>s+g.gross,0)||1;
  {const dv=!!S.pvDiv,row=(lab,p,amt,on)=>`<div class="lr${on?' act':''}"><span>${lab}</span><span class="lb"><i style="width:${Math.min(100,p).toFixed(1)}%"></i></span><em>${p.toFixed(p<10&&p>0?1:0)}%</em><small>${amt}</small></div>`;
   $('legend').innerHTML=G.length?G.map((g,i)=>{const pi=g.inv/ti*100,pg=g.gross/tg*100,ef=pi?pg/pi:0;
    const badge=!(g.gross>0)?'<b class="ef none">배당 기록 없음</b>':ef>=1.1?`<b class="ef up">배당 효율 ${ef.toFixed(1)}배</b>`:ef<=0.9?`<b class="ef dn">배당 효율 ${ef.toFixed(1)}배</b>`:`<b class="ef">배당 효율 ${ef.toFixed(1)}배</b>`;
-   return `<li data-g="${i}" style="--c:${g.c}"><div class="lh"><i></i><span title="${esc(g.n)}">${esc(g.n)}</span>${badge}</div>${row('투자',pi,esc(short(g.inv))+'원',!dv)}${row('배당',pg,g.gross>0?'월 '+esc(short(g.gross/12))+'원':'-',dv)}</li>`}).join(''):'<li class="emp">종목을 추가해 보세요.</li>'}
+   return `<li data-g="${i}" style="--c:${g.c}"><div class="lh"><i></i><span title="${esc(g.n)}">${esc(g.n)}</span>${badge}</div>${row('투자금',pi,esc(short(g.inv))+'원',!dv)}${row('배당금',pg,g.gross>0?'월 '+esc(short(g.gross/12))+'원':'-',dv)}</li>`}).join(''):'<li class="emp">종목을 추가해 보세요.</li>'}
  document.querySelectorAll('.h').forEach(b=>{const h=S.h[+b.dataset.i];const g=h&&(gi.get((h.code||h.n||'?').toUpperCase()));b.style.setProperty('--hc',g?g.c:OTH)});
  const T0=num(S.target),pr=T0?Math.min(1,c.net/12/T0):0;$('ringArc').setAttribute('stroke-dasharray',`${(pr*2*Math.PI*50).toFixed(1)} 400`);$('ringArc').setAttribute('stroke',pr>=1?'#2fae73':'#ff8257');$('goalPct').style.color=pr>=1?'var(--deep)':'var(--warnc)';$('goalPct').textContent=T0?Math.round(c.net/12/T0*100)+'%':'-';
  c.R.forEach((r,i)=>{const g=$('g'+i);if(!g)return;const hv=$('hv'+i);if(hv)hv.textContent=r.inv?(r.h.mode==='qty'?`≈ ${man(r.inv)} 투자`:`≈ ${man(r.inv)} · ${Math.floor(r.sh).toLocaleString('ko-KR')}주`):'';g.textContent=won(r.gross/12);$('n'+i).textContent=won((r.gross-r.tax)/12);$('y'+i).textContent=pct(r.inv?r.gross/r.inv:0)});
