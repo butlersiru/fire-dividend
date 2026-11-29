@@ -354,6 +354,16 @@ pre,.scroll{overflow-x:auto}
  .h.open .c-name{padding-right:0!important}
  .h.open .del{position:static!important;grid-column:1/-1;order:9;width:100%;height:36px;min-height:36px;border-radius:10px;font-size:0;color:var(--warnc);border-color:#ffd6c7;background:#fff8f4}.h.open .del::after{content:'이 종목 삭제';font-size:13px;font-weight:600}
 }
+.rtm,.rtm-t{display:none!important}.rth{display:flex;justify-content:space-between;align-items:center;gap:8px}
+@media(max-width:640px){
+ .rt-wrap{display:none}.rtm{display:block!important}.rtm-t{display:inline-flex!important}
+ .rm{display:grid;grid-template-columns:minmax(0,1fr) 64px 60px 66px;gap:6px;align-items:center;padding:10px 0;border-bottom:1px solid #eef2f0;font-variant-numeric:tabular-nums}
+ .rm-h{padding:4px 0 8px;border-bottom:1px solid var(--line);font-size:11.5px;color:var(--mute);font-weight:600}.rm-h span{text-align:right}.rm-h span:first-child{text-align:left}.rm-h small{display:block;font-size:9.5px;font-weight:400}
+ .rm-n{display:flex;gap:8px;align-items:center;min-width:0}.rm-n>i{flex:none;width:3px;height:28px;border-radius:2px}
+ .rm-n span{min-width:0;display:flex;flex-direction:column}.rm-n b{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rm-n small{font-size:11px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .rm-v{text-align:right;font-size:12.5px;color:var(--ink);white-space:nowrap}.rm-v.tx{color:var(--warnc)}.rm-v.tx small{display:block;font-size:10px;color:var(--mute)}.rm-v.nt{font-weight:700;color:var(--deep)}
+ .rm-t{border-bottom:0;background:var(--field);border-radius:10px;padding:10px 8px;margin-top:6px}.rm-t .rm-n>i{display:none}.rm-t b{font-weight:700}
+}
 .rhead{margin-bottom:20px}.rhead h2{font-size:clamp(24px,3vw,32px);margin:4px 0 6px;line-height:1.15;color:var(--deep)}.rhead p{margin:0;color:var(--mute);font-size:15px}
 .eyebrow{font:700 11.5px 'Inter Tight',sans-serif;letter-spacing:.12em;color:#2fae73}
 .rules2{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
@@ -562,7 +572,8 @@ pre,.scroll{overflow-x:auto}
   </div>
 
   <div class="strip">
-    <h2>종목별 결과</h2>
+    <h2 class="rth">종목별 결과 <span class="seg sm rtm-t" role="group" aria-label="월·연"><button type="button" data-rty="m" class="on">월</button><button type="button" data-rty="y">연</button></span></h2>
+    <div class="rtm" id="rtm"></div>
     <div class="rt-wrap"><table class="rt"><thead><tr class="g"><th rowspan="2" class="l vb">종목</th><th rowspan="2" class="c vb">계좌</th><th colspan="2" class="grp m"><span>매달 받는 돈</span></th><th colspan="3" class="grp y"><span>1년 동안</span></th></tr><tr><th class="m s1">세전</th><th class="m">세후</th><th class="y s1">세전</th><th class="y">세금</th><th class="y">세후</th></tr></thead><tbody id="tbl"></tbody><tfoot id="tblF"></tfoot></table></div>
     <p class="sub" style="margin-top:10px"><span class="lg">단위: 원 · 세금은 연 단위로 계산해요. 종합과세로 늘어난 세금은 일반계좌 종목들에 배당 비율대로 나눴고, 건보료는 종목별로 나누지 않았어요.</span><span class="sh">단위: 원 · 건보료는 종목별로 나누지 않았어요</span></p>
   </div>
@@ -785,6 +796,9 @@ function render(){fsSyncAll();
   $('tbl').innerHTML=c.R.map(r=>{const key=(r.h.code||r.h.n||'?').toUpperCase(),g=gi.get(key),col=g?g.c:OTH,ac=r.h.t==='us'?'gen':r.h.acc,rt=r.gross?r.tax/r.gross:0;T.g+=r.gross;T.t+=r.tax;
    return `<tr><td class="l" data-l="종목"><span class="tn"><i style="background:${col}"></i><span><b>${esc(r.h.n||'직접 입력')}</b><small>${esc(r.h.code||'-')}</small></span></span></td><td class="c" data-l="계좌"><span class="ac-chip ${ac}">${AC[ac]}</span></td><td data-l="월 세전" class="m s1">${f(r.gross/12)}</td><td data-l="월 세후" class="b m">${f((r.gross-r.tax)/12)}</td><td data-l="연 세전" class="y s1">${f(r.gross)}</td><td data-l="연 세금" class="tx y">${f(r.tax)}<small>${(rt*100).toFixed(1)}%</small></td><td data-l="연 세후" class="b nt y">${f(r.gross-r.tax)}</td></tr>`}).join('')||'<tr><td colspan="7" class="l emp">종목을 추가해 보세요.</td></tr>';
   $('tblF').innerHTML=c.R.length>1?`<tr><td class="l" colspan="2" data-l="">합계 <small>${c.R.length}종목</small></td><td data-l="월 세전" class="m s1">${f(T.g/12)}</td><td data-l="월 세후" class="b m">${f((T.g-T.t)/12)}</td><td data-l="연 세전" class="y s1">${f(T.g)}</td><td data-l="연 세금" class="tx y">${f(T.t)}<small>${(T.g?T.t/T.g*100:0).toFixed(1)}%</small></td><td data-l="연 세후" class="b nt y">${f(T.g-T.t)}</td></tr>`:''}
+  {const Y=!!S.rtY,k=Y?1:1/12,f=n=>Math.round(n).toLocaleString('ko-KR');document.querySelectorAll('[data-rty]').forEach(b=>b.classList.toggle('on',(b.dataset.rty==='y')===Y));
+   const row=(col,nm,sub,g,t,cls='')=>`<div class="rm${cls}"><div class="rm-n"><i style="background:${col}"></i><span><b>${nm}</b><small>${sub}</small></span></div><span class="rm-v">${f(g*k)}</span><span class="rm-v tx">${f(t*k)}<small>${(g?t/g*100:0).toFixed(1)}%</small></span><span class="rm-v nt">${f((g-t)*k)}</span></div>`;
+   $('rtm').innerHTML=`<div class="rm rm-h"><span>종목</span><span>세전</span><span>세금${Y?'':'<small>월 환산</small>'}</span><span>세후</span></div>`+(c.R.map(r=>{const key=(r.h.code||r.h.n||'?').toUpperCase(),g=gi.get(key),ac=r.h.t==='us'?'gen':r.h.acc;return row(g?g.c:OTH,esc(r.h.n||'직접 입력'),esc([r.h.code,AC[ac]].filter(Boolean).join(' · ')),r.gross,r.tax)}).join('')||'<p class="sub">종목을 추가해 보세요.</p>')+(c.R.length>1?row('transparent','합계',c.R.length+'종목',c.R.reduce((a,r)=>a+r.gross,0),c.R.reduce((a,r)=>a+r.tax,0),' rm-t'):'')}
  $('fxHint').innerHTML=S.fxMan?`<span class="lg">직접 입력한 환율이에요${FXA?' · ':''}</span>${FXA?`<a href="#" id="fxBack"><span class="lg">오늘 환율(${FXA.toLocaleString('ko-KR')}원)로 되돌리기</span><span class="sh">오늘 환율로 되돌리기</span></a>`:''}`:`<span class="lg">전 거래일 환율 자동 적용${DDATE?` (${DDATE})`:''} · 직접 바꿀 수 있어요</span><span class="sh">전 거래일 자동${DDATE?` (${DDATE})`:''}</span>`;
  const T=num(S.target),nowM=c.net/12;$('gNow').textContent=man(nowM);
  {const left=T-nowM;$('gGapL').textContent=left>0?'목표까지 부족':'목표보다 여유';$('gGapS').textContent=left>0?'매달 더 필요한 금액':'매달 남는 금액';$('gGap').textContent=T?(left>0?'':'+')+man(Math.abs(left)):'-';$('gGapBox').classList.toggle('ok',T>0&&left<=0)}
@@ -921,6 +935,7 @@ document.addEventListener('click',e=>{if(e.target.id==='fxBack'){e.preventDefaul
 {const pf=document.querySelector('.pf');pf.addEventListener('pointerover',e=>{const t=e.target.closest('[data-g]');hlG(t?+t.dataset.g:null)});pf.addEventListener('pointerleave',()=>hlG(null));
  document.querySelectorAll('[data-cm]').forEach(b=>b.addEventListener('click',()=>{S.calNet=b.dataset.cm==='n';render()}));
 document.querySelectorAll('[data-pv]').forEach(b=>b.addEventListener('click',()=>{S.pvDiv=b.dataset.pv==='d';render()}));
+document.querySelectorAll('[data-rty]').forEach(b=>b.addEventListener('click',()=>{S.rtY=b.dataset.rty==='y';render()}));
 if(window.ResizeObserver){let rq=0;const ro=new ResizeObserver(()=>{cancelAnimationFrame(rq);rq=requestAnimationFrame(()=>{if(LASTG.length)treemap($('tm'),LASTG,!!S.pvDiv)})});ro.observe($('tm'))}
  const cal=$('cal');cal.addEventListener('pointerover',e=>{const t=e.target.closest('[data-m]');t?hlM(+t.dataset.m,t):hlM(null)});cal.addEventListener('pointerleave',()=>hlM(null));cal.addEventListener('focusin',e=>{const t=e.target.closest('[data-m]');if(t)hlM(+t.dataset.m,t)});cal.addEventListener('focusout',()=>hlM(null))}
 try{const io=new IntersectionObserver(([en])=>$('mini').classList.toggle('on',!en.isIntersecting&&en.boundingClientRect.top<0));io.observe($('read'))}catch(e){}
