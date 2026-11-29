@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>미리보기 · PC + 모바일</title>
+<style>
+  body{margin:0;background:#1d2b25;font:14px/1.5 system-ui,'Noto Sans KR',sans-serif;color:#d9eae1}
+  .bar{display:flex;gap:10px;align-items:center;padding:10px 16px;background:#0f2a1f;position:sticky;top:0;z-index:2}
+  .bar b{color:#fff}.bar button{background:#2fae73;color:#fff;border:0;border-radius:8px;padding:6px 12px;cursor:pointer;font:inherit}
+  .bar select{border-radius:8px;padding:5px 8px;font:inherit}
+  .stage{display:flex;gap:24px;align-items:flex-start;padding:20px;overflow-x:auto}
+  .dev{flex:none;display:flex;flex-direction:column;gap:8px;align-items:center}
+  .dev span{font-size:12px;color:#9fbcae}
+  .phone{border:10px solid #000;border-radius:36px;overflow:hidden;background:#fff;box-shadow:0 20px 50px rgba(0,0,0,.4)}
+  .phone iframe{display:block;border:0}
+  .pc{border:1px solid #3b4f45;border-radius:10px;overflow:hidden;background:#fff}
+  .pc .sc{transform-origin:0 0}
+  .pc iframe{display:block;border:0}
+</style>
+</head>
+<body>
+<div class="bar"><b>미리보기</b><span>PC와 모바일을 나란히 봐요</span>
+  <select id="ph"><option value="375x812">iPhone (375)</option><option value="390x844">iPhone 14 (390)</option><option value="360x780">Galaxy (360)</option><option value="412x915">Galaxy Ultra (412)</option></select>
+  <button id="rl">새로고침</button></div>
+<div class="stage">
+  <div class="dev"><div class="phone" id="phw"><iframe id="m" src="./" width="375" height="812" title="모바일"></iframe></div><span id="phl">모바일 375 × 812</span></div>
+  <div class="dev"><div class="pc" id="pcw"><div class="sc" id="sc"><iframe id="d" src="./" width="1280" height="1600" title="PC"></iframe></div></div><span id="pcl">PC 1280 (축소 표시)</span></div>
+</div>
+<script>
+const m=document.getElementById('m'),d=document.getElementById('d'),sc=document.getElementById('sc'),pcw=document.getElementById('pcw');
+function fit(){const avail=Math.max(320,innerWidth-(m.offsetWidth+20)-90),k=Math.min(1,avail/1280),h=Math.max(600,innerHeight-120);
+  d.height=Math.round(h/k);sc.style.transform=`scale(${k})`;pcw.style.width=Math.round(1280*k)+'px';pcw.style.height=Math.round(h)+'px';
+  document.getElementById('pcl').textContent=`PC 1280 (${Math.round(k*100)}% 축소 표시)`;
+  m.height=Math.min(+document.getElementById('ph').value.split('x')[1],innerHeight-120)}
+document.getElementById('ph').onchange=e=>{const[w,h]=e.target.value.split('x');m.width=w;document.getElementById('phl').textContent=`모바일 ${w} × ${h}`;fit()};
+document.getElementById('rl').onclick=()=>{const t='?t='+Date.now();m.src='./'+t;d.src='./'+t};
+addEventListener('resize',fit);fit();
+</script>
+</body>
+</html>
