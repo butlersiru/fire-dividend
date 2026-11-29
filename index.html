@@ -253,6 +253,18 @@ pre,.scroll{overflow-x:auto}
 .legend .lr em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums}.legend .lr small{text-align:right;white-space:nowrap;font-size:12px}
 .legend .lr.act{color:var(--ink)}.legend .lr.act .lb i{opacity:1}.legend .lr.act em{font-weight:700}
 .legend .emp{color:var(--mute);cursor:default}
+.sug{position:fixed;z-index:60;max-height:min(420px,60vh);overflow:auto;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 18px 40px -12px rgba(14,60,40,.28),0 2px 6px rgba(0,0,0,.05);padding:6px;font-size:14px}
+.sg-hd{padding:6px 10px 4px;font-size:11.5px;font-weight:600;color:var(--mute);letter-spacing:.02em}
+.sg-it{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 10px;border-radius:10px;cursor:pointer}
+.sg-it.on{background:var(--mint2)}
+.sg-bd{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font:700 10.5px 'Inter Tight','Noto Sans KR';letter-spacing:.03em}
+.sg-bd.us{background:#e8f0ff;color:#2a5bd7}.sg-bd.kr{background:#e6f7ef;color:var(--deep)}
+.sg-tx{min-width:0;display:flex;flex-direction:column;gap:1px}
+.sg-tx b{font-weight:600;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sg-tx small{font-size:12px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sg-it mark{background:none;color:#0e8f5e;font-weight:700}
+.sg-y{text-align:right;display:flex;flex-direction:column;align-items:flex-end}.sg-y b{font:700 14px 'Inter Tight','Noto Sans KR';color:var(--deep)}.sg-y small{font-size:11px;color:var(--mute)}
+.sg-empty{padding:16px 12px;color:var(--mute);text-align:center;font-size:13.5px}.sg-empty small{font-size:12px}
 .tmcap{margin:8px 0 0;font-size:12.5px;color:var(--mute)}
 @media(max-width:1000px){.o3 .pf{grid-template-columns:minmax(0,1fr)}.tm{flex:none;height:240px;min-height:0}}
 @media(max-width:1000px){.hgrid{grid-template-columns:minmax(0,1fr)}.hcol{display:contents}.o1{order:1}.o2{order:2}.o3{order:3}.o4{order:4}.o5{order:5}.o6{order:6}}
@@ -324,7 +336,7 @@ pre,.scroll{overflow-x:auto}
   <div class="strip">
     <h2>보유 종목</h2>
     <p class="sub">종목명이나 티커로 검색하면 주가와 배당이 자동으로 채워져요. 처음 보이는 4종목은 예시예요.</p>
-    <datalist id="dlName"></datalist><datalist id="dlCode"></datalist>
+    <div class="sug" id="sug" role="listbox" hidden></div>
     <div id="rows"></div>
     <div style="display:flex;gap:8px;flex-wrap:wrap">
       <button id="add" type="button">+ 종목 추가</button>
@@ -448,8 +460,8 @@ function rowsHTML(){
   const tips=[];if(h.pre==='cus'&&(h.code||h.n)&&!num(h.d))tips.push('자동 데이터에 없는 종목이에요. 아래에 주가와 최근 1년 주당 배당을 넣어주세요.');if(P0?.w)tips.push(P0.w);
   return `<div class="h" data-i="${i}">
   <div class="hr">
-   <div class="c-name"><label>종목<input class="nm" data-k="name" list="dlName" value="${esc(h.n)}" placeholder="종목명 검색 (예: 미국배당, JP모건)" autocomplete="off"></label>
-    <div class="sub2"><input data-k="code" list="dlCode" value="${esc(h.code||'')}" placeholder="티커·코드" autocomplete="off" style="text-transform:uppercase" aria-label="티커·종목코드"><select data-k="t" aria-label="종류">${Object.entries(TY).map(([k,v])=>`<option value="${k}"${k===h.t?' selected':''}>${v}</option>`).join('')}</select></div></div>
+   <div class="c-name"><label>종목<input class="nm" data-k="name" value="${esc(h.n)}" placeholder="종목명 검색 (예: 미국배당, JP모건)" autocomplete="off"></label>
+    <div class="sub2"><input data-k="code" value="${esc(h.code||'')}" placeholder="티커·코드" autocomplete="off" style="text-transform:uppercase" aria-label="티커·종목코드"><select data-k="t" aria-label="종류">${Object.entries(TY).map(([k,v])=>`<option value="${k}"${k===h.t?' selected':''}>${v}</option>`).join('')}</select></div></div>
    <div class="c-acc"><label>계좌<select data-k="acc"${usd?' disabled title="미국 직상장 종목은 일반계좌만 가능해요"':''}>${Object.entries(AC).map(([k,v])=>`<option value="${k}"${k===(usd?'gen':h.acc)?' selected':''}>${v}</option>`).join('')}</select></label>
     <div class="seg" role="group" aria-label="입력 방식"><button type="button" data-mode="amt" class="${qty?'':'on'}">금액</button><button type="button" data-mode="qty" class="${qty?'on':''}">주식 수</button></div></div>
    <div class="c-amt"><label>${qty?'주식 수 (주)':'투입금액 (원)'}<input class="money" data-k="v" inputmode="numeric" value="${fmtN(h.v)}"></label><div class="hint" id="hv${i}"></div></div>
@@ -604,7 +616,9 @@ rows.addEventListener('input',e=>{if(e.target.classList.contains('money'))money(
  else if(k==='mode'||k==='fq'||k==='acc'){h[k]=e.target.value;drawRows()}
  else{h[k]=e.target.value;if(k==='p'||k==='d')h.man=true;if(k==='r')h.rMan=true}
  render()});
-rows.addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.target.dataset.k==='name'||e.target.dataset.k==='code')){e.preventDefault();e.target.blur()}});
+rows.addEventListener('keydown',e=>{const k=e.target.dataset.k;if(k!=='name'&&k!=='code')return;const open=!$('sug').hidden&&SUG.el===e.target;
+ if(e.key==='ArrowDown'&&open){e.preventDefault();sugMove(1)}else if(e.key==='ArrowUp'&&open){e.preventDefault();sugMove(-1)}else if(e.key==='Escape'&&open){e.preventDefault();sugHide()}
+ else if(e.key==='Enter'){e.preventDefault();if(open&&SUG.list.length&&e.target.value.trim())sugPick(SUG.act);else e.target.blur()}});
 rows.addEventListener('change',e=>{const k=e.target.dataset.k,box=e.target.closest('.h');if(!box||(k!=='name'&&k!=='code'))return;const h=S.h[+box.dataset.i];
  if(pickField(h,k,e.target.value,true))drawRows();render()});
 rows.addEventListener('click',e=>{const ed=e.target.dataset.edit,rs=e.target.dataset.reset;
@@ -617,7 +631,30 @@ $('reset').addEventListener('click',()=>{const k={};ids.forEach(x=>k[x]=S[x]);S=
 let UNI=[],DDATE='',UMAP=new Map();
 const getP=id=>PRE.find(p=>p.id===id)||UMAP.get(id);
 const KRCC=n=>/커버드콜/.test(n)&&!/미국|나스닥|S&P|글로벌|채|달러|일본|중국|인도|테슬라|엔비디아|빅테크/.test(n);
-const fillDL=()=>{const P=pool();$('dlName').innerHTML=P.map(p=>`<option value="${esc(p.n)}">${esc(p.code||'')}</option>`).join('');$('dlCode').innerHTML=P.map(p=>`<option value="${esc(p.code||p.id)}">${esc(p.n)}</option>`).join('')};
+const fillDL=()=>{SUGP=null};
+let SUGP=null,SUG={el:null,list:[],act:0};
+const nrm=x=>String(x||'').toLowerCase().replace(/[\s\-·.]/g,'');
+function sugFind(q,k){if(!SUGP)SUGP=pool().map(p=>({p,n:nrm(p.n),c:nrm(p.code||p.id)}));q=nrm(q);
+ if(!q)return PRE.filter(p=>!['kr','hd','cus'].includes(p.id)).slice(0,8);
+ const a=[],b=[],c=[];for(const o of SUGP){const f=k==='code'?o.c:o.n,g=k==='code'?o.n:o.c;
+  if(f.startsWith(q)||g===q)a.push(o);else if(f.includes(q))b.push(o);else if(g.startsWith(q)||g.includes(q))c.push(o);if(a.length>=8)break}
+ const byLen=(x,y)=>x.n.length-y.n.length;return [...a.sort(byLen),...b.sort(byLen),...c].slice(0,8).map(o=>o.p)}
+function sugHi(t,q){t=String(t);const n=nrm(q);if(!n)return esc(t);let s=0,map=[];for(let i=0;i<t.length;i++)if(!/[\s\-·.]/.test(t[i]))map.push(i);
+ const j=nrm(t).indexOf(n);if(j<0)return esc(t);const a=map[j],b=map[j+n.length-1]+1;return esc(t.slice(0,a))+'<mark>'+esc(t.slice(a,b))+'</mark>'+esc(t.slice(b))}
+function sugShow(inp){const k=inp.dataset.k,q=inp.value,L=sugFind(q,k),box=$('sug');SUG={el:inp,list:L,act:0};
+ if(!L.length){box.innerHTML=`<div class="sg-empty">'${esc(q)}' 검색 결과가 없어요<br><small>코드를 정확히 넣으면 직접 입력으로 계산할 수 있어요</small></div>`}
+ else box.innerHTML=(q.trim()?'':'<div class="sg-hd">자주 찾는 종목</div>')+L.map((p,i)=>{const y=p.p>0&&p.d>0?(p.d/p.p*100):0,us=p.t==='us';
+  return `<div class="sg-it${i?'':' on'}" role="option" data-si="${i}"><span class="sg-bd ${us?'us':'kr'}">${us?'US':'KR'}</span><span class="sg-tx"><b>${sugHi(p.n,k==='name'?q:'')}</b><small>${sugHi(p.code||p.id,k==='code'?q:'')} · ${us?'미국 상장':'국내 상장 ETF'}${p.fq?' · '+(FQ[p.fq]||''):''}</small></span><span class="sg-y">${y?`<b>${y.toFixed(1)}%</b><small>배당률</small>`:'<small>배당 없음</small>'}</span></div>`}).join('');
+ const r=inp.closest('.c-name').getBoundingClientRect();box.style.left=Math.max(8,r.left)+'px';box.style.top=(inp.getBoundingClientRect().bottom+6)+'px';box.style.width=Math.min(Math.max(r.width,360),innerWidth-16)+'px';box.hidden=false}
+function sugHide(){$('sug').hidden=true;SUG.el=null}
+function sugPick(i){const p=SUG.list[i],inp=SUG.el;if(!p||!inp)return;const box=inp.closest('.h'),h=S.h[+box.dataset.i];sugHide();applyPre(h,p);drawRows();render()}
+function sugMove(d){const n=SUG.list.length;if(!n)return;SUG.act=(SUG.act+d+n)%n;$('sug').querySelectorAll('.sg-it').forEach((e,i)=>{e.classList.toggle('on',i===SUG.act);if(i===SUG.act)e.scrollIntoView({block:'nearest'})})}
+rows.addEventListener('focusin',e=>{const k=e.target.dataset&&e.target.dataset.k;if(k==='name'||k==='code'){e.target.select&&e.target.select();sugShow(e.target)}});
+rows.addEventListener('input',e=>{const k=e.target.dataset.k;if((k==='name'||k==='code')&&document.activeElement===e.target&&document.body.contains(e.target))sugShow(e.target);else if(SUG.el&&!document.body.contains(SUG.el))sugHide()},true);
+rows.addEventListener('focusout',e=>{const k=e.target.dataset&&e.target.dataset.k;if(k==='name'||k==='code')setTimeout(()=>{if(SUG.el===e.target&&document.activeElement!==e.target)sugHide()},120)});
+$('sug').addEventListener('mousedown',e=>{e.preventDefault();const it=e.target.closest('.sg-it');if(it)sugPick(+it.dataset.si)});
+$('sug').addEventListener('mousemove',e=>{const it=e.target.closest('.sg-it');if(it&&+it.dataset.si!==SUG.act){SUG.act=+it.dataset.si;$('sug').querySelectorAll('.sg-it').forEach((x,i)=>x.classList.toggle('on',i===SUG.act))}});
+addEventListener('scroll',()=>{if(SUG.el)sugShow(SUG.el)},{passive:true});addEventListener('resize',()=>{if(SUG.el)sugShow(SUG.el)});
 fillDL();
 $('fx').addEventListener('input',()=>{S.fxMan=true});
 (async()=>{try{
