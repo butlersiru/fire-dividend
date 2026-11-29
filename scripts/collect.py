@@ -14,6 +14,9 @@ from pathlib import Path
 
 import requests
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import kind  # noqa: E402
+
 ROOT = Path(__file__).resolve().parent.parent
 TICKERS = ROOT / "data" / "tickers.json"
 OUT = ROOT / "data" / "etf.json"
@@ -218,6 +221,18 @@ def main():
     kr_prices, price_date = fetch_kr_etf_prices(key)
     items = []
 
+    # 국내 ETF 분배금: 한국거래소 KIND 분배금 공시 (Yahoo에 없는 새 코드 ETF까지)
+    kind_sum = {}
+    try:
+        series, _ok = kind.update(ROOT / "data" / "kr_dist_cache.json")
+        for c, ser in series.items():
+            sm = kind.summarize(ser)
+            if sm:
+                kind_sum[c] = sm
+        print(f"KIND 분배금 {len(kind_sum)}종")
+    except Exception as e:
+        warn(f"KIND 분배금 수집 실패: {e}")
+
     # 미국 종목
     for t in cfg.get("us", []):
         old = prev_items.get(t["id"], {})
@@ -251,8 +266,8 @@ def main():
         row = kr_prices.get(code, {})
         price = sane(row.get("p"), old.get("price"), code + " 주가")
         name = row.get("n") or old.get("name") or t.get("name") or code
-        info = None
-        if yf and code.isdigit():
+        info = kind_sum.get(code)
+        if not info and yf and code.isdigit():
             try:
                 info = dividend_info(yf, code + ".KS")
             except Exception as e:
@@ -292,7 +307,7 @@ def main():
     kr_list = []
     for c, v in sorted(kr_all.items()):
         e = {"c": c, "n": v["n"], "p": v["p"]}
-        dv = kr_div.get(c) or {}
+        dv = kind_sum.get(c) or kr_div.get(c) or {}
         old = prev_kr.get(c, {})
         d = dv.get("dps12m") if dv else old.get("d")
         if d:
@@ -304,6 +319,8 @@ def main():
             hb = dv.get("byMonth") if dv else old.get("h")
             if hb and any(hb):
                 e["h"] = hb
+            if dv.get("est"):
+                e["x"] = 1  # 상장 1년 미만이라 연환산한 값
         kr_list.append(e)
 
     # 미국 전체 (배당 주는 ETF·보통주)
