@@ -1,11 +1,19 @@
 import re, requests
-S=requests.Session();S.headers.update({"User-Agent":"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120 Safari/537.36"})
-for u in ["https://www.funetf.co.kr/product/etf/view/KR70219E0005","https://www.funetf.co.kr/product/etf/distribution"]:
-    r=S.get(u,timeout=30);t=r.text;print("==",u,r.status_code,len(t))
-    for m in sorted(set(re.findall(r"""['"](/[A-Za-z0-9_/\-\.]*(?:api|ajax|Distr|distr|Divi|divi|list|List)[A-Za-z0-9_/\-\.]*)['"]""",t)))[:60]:print("  EP",m)
-    js=sorted(set(re.findall(r'<script[^>]+src="([^"]+)"',t)));print("  JS",js[:30])
-    for j in js:
-        if j.startswith("/") and ("product" in j or "etf" in j.lower() or "distr" in j.lower()):
-            jt=S.get("https://www.funetf.co.kr"+j,timeout=30).text
-            for m in sorted(set(re.findall(r"""['"`](/[A-Za-z0-9_/\-\.]*(?:api|ajax|Distr|distr|Divi|divi)[A-Za-z0-9_/\-\.]*)['"`]""",jt)))[:40]:print("   JSEP",j,m)
-    i=t.find("과세");print("  CTX",re.sub(r"\s+"," ",t[max(0,i-1500):i+500]) if i>0 else None)
+S=requests.Session();S.headers.update({"User-Agent":"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120 Safari/537.36","Accept-Language":"ko-KR,ko;q=0.9"})
+U=["https://investments.miraeasset.com/tigeretf/ko/distribution/overall/list.do",
+"https://www.samsungfund.com/etf/lounge/notice.do",
+"https://www.samsungfund.com/etf/product/list.do",
+"https://www.riseetf.co.kr/",
+"https://www.aceetf.co.kr/",
+"https://www.plusetf.co.kr/",
+"https://www.soletf.com/",
+"https://seibro.or.kr/websquare/control.jsp?w2xPath=/IPORTAL/user/etf/BIP_CNTS06030V.xml&menuNo=179",
+"https://www.funetf.co.kr/",
+"https://data.krx.co.kr/contents/MDC/MAIN/main/index.cmd"]
+for u in U:
+    try:
+        r=S.get(u,timeout=30);t=r.text;print("==",r.status_code,len(t),u)
+        if "tiger" in u:
+            i=t.find("과세표준");print("   ",re.sub(r"\s+"," ",re.sub(r"<[^>]+>"," ",t[i-200:i+3000]))[:1500] if i>0 else "no 과세표준")
+            for m in sorted(set(re.findall(r"""['"](/tigeretf/[A-Za-z0-9_/\-\.]*(?:distribution|Distribution)[A-Za-z0-9_/\-\.]*)['"]""",t)))[:30]:print("   EP",m)
+    except Exception as e:print("== ERR",u,e)
