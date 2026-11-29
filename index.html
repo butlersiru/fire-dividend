@@ -304,7 +304,7 @@ pre,.scroll{overflow-x:auto}
 .rt .s1{border-left:4px solid #fff}
 .rt tbody tr:hover td.m{background:#e7f6ee}.rt tbody tr:hover td.y{background:#eaf0ff}
 .rt tfoot td.m{background:#e3f4eb}.rt tfoot td.y{background:#e8eefc}
-.rt th.l,.rt td.l{text-align:left}
+.rt th.l,.rt td.l{text-align:left}.rt th.c,.rt td.c{text-align:center}.rt th.vb{vertical-align:bottom}.rt tr:not(.g) th{text-align:center}
 .rt td{padding:12px 10px;border-bottom:1px solid #eef2f0;text-align:right;white-space:nowrap;color:var(--ink)}
 .rt tbody tr:hover td{background:#f7fbf9}
 .rt td.b{font-weight:600}.rt td.nt{color:var(--deep)}
@@ -422,7 +422,7 @@ pre,.scroll{overflow-x:auto}
 
   <div class="strip">
     <h2>종목별 결과</h2>
-    <div class="rt-wrap"><table class="rt"><thead><tr class="g"><th rowspan="2" class="l">종목</th><th rowspan="2" class="l">계좌</th><th colspan="2" class="grp m"><span>매달 받는 돈</span></th><th colspan="3" class="grp y"><span>1년 동안</span></th></tr><tr><th class="m s1">세전</th><th class="m">세후</th><th class="y s1">세전</th><th class="y">세금</th><th class="y">세후</th></tr></thead><tbody id="tbl"></tbody><tfoot id="tblF"></tfoot></table></div>
+    <div class="rt-wrap"><table class="rt"><thead><tr class="g"><th rowspan="2" class="l vb">종목</th><th rowspan="2" class="c vb">계좌</th><th colspan="2" class="grp m"><span>매달 받는 돈</span></th><th colspan="3" class="grp y"><span>1년 동안</span></th></tr><tr><th class="m s1">세전</th><th class="m">세후</th><th class="y s1">세전</th><th class="y">세금</th><th class="y">세후</th></tr></thead><tbody id="tbl"></tbody><tfoot id="tblF"></tfoot></table></div>
     <p class="sub" style="margin-top:10px">단위: 원 · 세금은 연 단위로 계산해요. 종합과세로 늘어난 세금은 일반계좌 종목들에 배당 비율대로 나눴고, 건보료는 종목별로 나누지 않았어요.</p>
   </div>
 </section>
@@ -637,7 +637,7 @@ function render(){fsSyncAll();
  c.R.forEach((r,i)=>{const g=$('g'+i);if(!g)return;const hv=$('hv'+i);if(hv)hv.textContent=r.inv?(r.h.mode==='qty'?`≈ ${man(r.inv)} 투자`:`≈ ${man(r.inv)} · ${Math.floor(r.sh).toLocaleString('ko-KR')}주`):'';g.textContent=won(r.gross/12);$('n'+i).textContent=won((r.gross-r.tax)/12);$('y'+i).textContent=pct(r.inv?r.gross/r.inv:0)});
  {const f=n=>Math.round(n).toLocaleString('ko-KR'),T={g:0,t:0};
   $('tbl').innerHTML=c.R.map(r=>{const key=(r.h.code||r.h.n||'?').toUpperCase(),g=gi.get(key),col=g?g.c:OTH,ac=r.h.t==='us'?'gen':r.h.acc,rt=r.gross?r.tax/r.gross:0;T.g+=r.gross;T.t+=r.tax;
-   return `<tr><td class="l" data-l="종목"><span class="tn"><i style="background:${col}"></i><span><b>${esc(r.h.n||'직접 입력')}</b><small>${esc(r.h.code||'-')}</small></span></span></td><td class="l" data-l="계좌"><span class="ac-chip ${ac}">${AC[ac]}</span></td><td data-l="월 세전" class="m s1">${f(r.gross/12)}</td><td data-l="월 세후" class="b m">${f((r.gross-r.tax)/12)}</td><td data-l="연 세전" class="y s1">${f(r.gross)}</td><td data-l="연 세금" class="tx y">${f(r.tax)}<small>${(rt*100).toFixed(1)}%</small></td><td data-l="연 세후" class="b nt y">${f(r.gross-r.tax)}</td></tr>`}).join('')||'<tr><td colspan="7" class="l emp">종목을 추가해 보세요.</td></tr>';
+   return `<tr><td class="l" data-l="종목"><span class="tn"><i style="background:${col}"></i><span><b>${esc(r.h.n||'직접 입력')}</b><small>${esc(r.h.code||'-')}</small></span></span></td><td class="c" data-l="계좌"><span class="ac-chip ${ac}">${AC[ac]}</span></td><td data-l="월 세전" class="m s1">${f(r.gross/12)}</td><td data-l="월 세후" class="b m">${f((r.gross-r.tax)/12)}</td><td data-l="연 세전" class="y s1">${f(r.gross)}</td><td data-l="연 세금" class="tx y">${f(r.tax)}<small>${(rt*100).toFixed(1)}%</small></td><td data-l="연 세후" class="b nt y">${f(r.gross-r.tax)}</td></tr>`}).join('')||'<tr><td colspan="7" class="l emp">종목을 추가해 보세요.</td></tr>';
   $('tblF').innerHTML=c.R.length>1?`<tr><td class="l" colspan="2" data-l="">합계 <small>${c.R.length}종목</small></td><td data-l="월 세전" class="m s1">${f(T.g/12)}</td><td data-l="월 세후" class="b m">${f((T.g-T.t)/12)}</td><td data-l="연 세전" class="y s1">${f(T.g)}</td><td data-l="연 세금" class="tx y">${f(T.t)}<small>${(T.g?T.t/T.g*100:0).toFixed(1)}%</small></td><td data-l="연 세후" class="b nt y">${f(T.g-T.t)}</td></tr>`:''}
  $('fxHint').textContent=S.fxMan?'직접 입력한 환율로 계산 중이에요':'매일 자동 갱신돼요 · 직접 바꿀 수 있어요';
  const T=num(S.target),nowM=c.net/12;$('gNow').textContent=man(nowM);
