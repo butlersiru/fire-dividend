@@ -283,7 +283,7 @@ pre,.scroll{overflow-x:auto}
 .sgf{display:grid;gap:12px}.sgf.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 .sgf label{font-size:13px;font-weight:600;color:var(--ink);gap:5px}
 .sgf small{font-size:11.5px;line-height:1.45;color:var(--mute);font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.sgf .sh,.sub .sh,.tgl .sh{display:none}
+.sgf .sh,.sub .sh,.tgl .sh,.rhead .sh{display:none}
 .sgf .lt{font-weight:400;color:var(--mute);font-size:11.5px;margin-left:4px}
 .u input::-webkit-outer-spin-button,.u input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}.u input[type=number]{-moz-appearance:textfield}
 .sgf input,.sgf .fsel{background:#fff}
@@ -457,7 +457,7 @@ pre,.scroll{overflow-x:auto}
  .sgf label{font-size:12.5px}.sgf .lt{display:none}
  .sgf input,.sgf .fsel{height:40px;min-height:40px;font-size:14.5px}
  .sgf small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11px;line-height:1.4}
- .sgf .lg,.sub .lg,.tgl .lg{display:none}.sgf .sh,.sub .sh,.tgl .sh{display:inline}
+ .sgf .lg,.sub .lg,.tgl .lg,.rhead .lg{display:none}.sgf .sh,.sub .sh,.tgl .sh,.rhead .sh{display:inline}
  .strip>.sub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
  .sgf label{white-space:nowrap}
  .u em{right:10px;font-size:12px}.u input{padding-right:28px}
@@ -581,7 +581,7 @@ pre,.scroll{overflow-x:auto}
 </div></main>
 
 <section class="band rulesband"><div class="wrap">
-<div class="rhead"><span class="eyebrow">TAX RULES 2026</span><h2>계산에 쓴 2026년 세금 규칙</h2><p>2026년 11월 기준 제도로 계산해요. 카드의 큰 숫자가 핵심이에요.</p></div>
+<div class="rhead"><span class="eyebrow">TAX RULES 2026</span><h2>계산에 쓴 2026년 세금 규칙</h2><p><span class="lg">2026년 11월 기준 제도로 계산해요. 카드의 큰 숫자가 핵심이에요.</span><span class="sh">2026년 11월 기준이에요</span></p></div>
 <div class="rules2"><article class="rc"><span class="rtag t1">기본</span><h3>기본 배당소득세</h3><div class="rk"><b>15.4%</b><small>소득세 14% + 지방소득세 1.4%</small></div><ul><li>국내 주식 배당에 적용</li><li>국내 ETF는 과세분에만</li><li>연 2천만원 이하면 여기서 끝</li></ul></article><article class="rc"><span class="rtag t2">해외</span><h3>미국 직상장 종목</h3><div class="rk"><b>15%</b><small>미국에서 먼저 원천징수</small></div><ul><li>JEPI·SCHD 등 미국 상장 종목</li><li>한국 세율 14%보다 높아요</li><li>2천만원 이하면 추가 납부 없음</li><li>초과 시 외국납부세액공제</li></ul></article><article class="rc"><span class="rtag t3">종합과세</span><h3>금융소득종합과세</h3><div class="rk"><b>2,000만원</b><small>연 이자 + 배당(세전) 합계</small></div><ul><li>넘는 부분은 6.6~49.5% 누진</li><li>원천징수보다 적으면 비교과세</li><li>국내 배당은 Gross-up 10%</li></ul></article><article class="rc"><span class="rtag t3">2026 신설</span><h3>고배당기업 분리과세</h3><div class="rk"><b>14~30%</b><small>신고 때 분리과세 선택 가능</small></div><div class="rch"><span><small>2천만원까지</small><b>14%</b></span><span><small>3억까지</small><b>20%</b></span><span><small>50억까지</small><b>25%</b></span><span><small>50억 초과</small><b>30%</b></span></div><ul><li>2026년 이후 지급분부터</li><li>ETF·해외 주식 배당은 제외</li></ul></article><article class="rc"><span class="rtag t1">ETF</span><h3>국내상장 ETF 분배금</h3><div class="rk"><b>과세분만</b><small>주당 과세표준액 비율만큼 15.4%</small></div><ul><li>과세 비율은 ETF마다 달라요</li><li>국내 커버드콜은 비율이 낮아요</li><li>과세분 칸에 운용사 비율 입력</li><li>해외형은 해외 세금 뗀 뒤 분배</li></ul></article><article class="rc"><span class="rtag t4">계좌</span><h3>ISA</h3><div class="rk"><b>200 / 400만원</b><small>순이익 비과세 (일반 / 서민형)</small></div><ul><li>넘는 이익은 9.9% 분리과세</li><li>종합과세·건보료에서 제외</li><li>한도는 유지 기간 연평균</li><li>생산적금융 ISA는 미반영</li></ul></article><article class="rc"><span class="rtag t4">계좌</span><h3>연금저축 · IRP</h3><div class="rk"><b>3.3~5.5%</b><small>55세 이후 연금으로 받을 때</small></div><div class="rch"><span><small>55세~</small><b>5.5%</b></span><span><small>70세~</small><b>4.4%</b></span><span><small>80세~</small><b>3.3%</b></span></div><ul><li>연 1,500만원 넘으면 16.5%</li><li>중도인출도 16.5%</li></ul></article><article class="rc"><span class="rtag t5">건보</span><h3>건강보험료</h3><div class="rk"><b>7.19%</b><small>+ 장기요양 0.9448% · 2026년</small></div><ul><li>금융소득 1천만원 넘으면 반영</li><li>피부양자: 2천만원 넘으면 탈락</li><li>직장: 월급 외 2천만원 초과분</li><li>재산분은 계산에서 제외</li></ul></article></div>
 </div></section>
 <footer class="ft"><div class="wrap">
