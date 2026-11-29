@@ -283,7 +283,7 @@ pre,.scroll{overflow-x:auto}
 .sgf{display:grid;gap:12px}.sgf.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 .sgf label{font-size:13px;font-weight:600;color:var(--ink);gap:5px}
 .sgf small{font-size:11.5px;line-height:1.45;color:var(--mute);font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.sgf .sh{display:none}
+.sgf .sh,.sub .sh,.tgl .sh{display:none}
 .sgf .lt{font-weight:400;color:var(--mute);font-size:11.5px;margin-left:4px}
 .u input::-webkit-outer-spin-button,.u input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}.u input[type=number]{-moz-appearance:textfield}
 .sgf input,.sgf .fsel{background:#fff}
@@ -447,7 +447,8 @@ pre,.scroll{overflow-x:auto}
  .sgf label{font-size:12.5px}.sgf .lt{display:none}
  .sgf input,.sgf .fsel{height:40px;min-height:40px;font-size:14.5px}
  .sgf small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11px;line-height:1.4}
- .sgf .lg{display:none}.sgf .sh{display:inline}
+ .sgf .lg,.sub .lg,.tgl .lg{display:none}.sgf .sh,.sub .sh,.tgl .sh{display:inline}
+ .strip>.sub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
  .sgf label{white-space:nowrap}
  .u em{right:10px;font-size:12px}.u input{padding-right:28px}
  .tgl{padding:10px 12px;gap:10px}.tgl .tx b{font-size:13.5px}.tgl .tx small{font-size:11.5px}
@@ -529,7 +530,7 @@ pre,.scroll{overflow-x:auto}
 <section>
   <div class="strip">
     <h2>보유 종목</h2>
-    <p class="sub">종목명이나 티커로 검색하면 주가와 배당이 자동으로 채워져요. 처음 보이는 4종목은 예시예요.</p>
+    <p class="sub"><span class="lg">종목명이나 티커로 검색하면 주가와 배당이 자동으로 채워져요. 처음 보이는 4종목은 예시예요.</span><span class="sh">검색하면 주가·배당이 자동으로 채워져요</span></p>
     <div class="sug" id="sug" role="listbox" hidden></div><div class="sug fsp" id="fsp" role="listbox" hidden></div>
     <div id="rows"></div>
     <div style="display:flex;gap:8px;flex-wrap:wrap">
@@ -540,7 +541,7 @@ pre,.scroll{overflow-x:auto}
 
   <div class="strip">
     <h2>내 상황</h2>
-    <p class="sub">세금과 건보료는 사람마다 달라요. 은퇴 후라면 '금융소득 외 종합소득'은 0으로 두면 돼요.</p>
+    <p class="sub"><span class="lg">세금과 건보료는 사람마다 달라요. 은퇴 후라면 '금융소득 외 종합소득'은 0으로 두면 돼요.</span><span class="sh">세금·건보료 계산에 쓰는 내 정보예요</span></p>
     <div class="setg">
      <section class="sgp"><h4><i>1</i>기본 정보</h4><div class="sgf">
       <label><span>나이<span class="lt">연금 세율용</span></span><span class="u"><input type="number" id="age" step="1" inputmode="numeric"><em>세</em></span><small><span class="lg">55세~ 5.5% · 70세~ 4.4% · 80세~ 3.3%</span><span class="sh">연금 수령 세율 계산용</span></small></label>
@@ -557,7 +558,7 @@ pre,.scroll{overflow-x:auto}
       <label>그 외 건보 반영 소득<span class="u"><input class="money" inputmode="numeric" id="hiO" placeholder="0"><em>원</em></span><small><span class="lg">연금·근로·사업 등 다른 소득</span><span class="sh">연금·근로·사업 소득</span></small></label>
      </div></section>
     </div>
-    <label class="tgl"><input type="checkbox" id="hdAuto"><span class="sw" aria-hidden="true"></span><span class="tx"><b>고배당기업 분리과세 자동 선택</b><small>고배당기업 배당은 종합과세와 분리과세 중 세금이 적은 쪽으로 계산해요</small></span></label>
+    <label class="tgl"><input type="checkbox" id="hdAuto"><span class="sw" aria-hidden="true"></span><span class="tx"><b>고배당기업 분리과세 자동 선택</b><small><span class="lg">고배당기업 배당은 종합과세와 분리과세 중 세금이 적은 쪽으로 계산해요</span><span class="sh">세금이 적은 쪽으로 자동 계산해요</span></small></span></label>
   </div>
 
   <div class="strip">
