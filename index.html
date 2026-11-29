@@ -948,9 +948,11 @@ drawRows();render();
 <script data-goatcounter="https://butlersiru.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 <script>
 let VIS=null;function visHTML(){return VIS?`<span class="di" id="visDi"><em>조회수</em><b>오늘 ${VIS.t} · 누적 ${VIS.a}</b></span>`:''}
-(async()=>{try{const G='https://butlersiru.goatcounter.com/counter/TOTAL.json',d=new Date(Date.now()+9*36e5).toISOString().slice(0,10);
+(async()=>{try{const G='https://butlersiru.goatcounter.com/counter/TOTAL.json',K=new Date(Date.now()+9*36e5),d=K.toISOString().slice(0,10),
+  /* 집계 응답이 주소별로 최대 4시간 캐시돼서, 10분마다 바뀌는 (결과는 같은) 미래 end 날짜로 새로 받아와요 */
+  e=new Date(K.getTime()+(Math.floor(Date.now()/6e5)%144+1)*864e5).toISOString().slice(0,10);
  await new Promise(r=>setTimeout(r,1200));
- const [a,t]=await Promise.all([fetch(G).then(r=>r.json()),fetch(G+'?start='+d).then(r=>r.json())]);
+ const [a,t]=await Promise.all([fetch(G+'?start=2026-11-01&end='+e).then(r=>r.json()),fetch(G+'?start='+d+'&end='+e).then(r=>r.json())]);
  VIS={a:a.count,t:t.count};const di=document.getElementById('dataInfo');
  if(di&&di.querySelector('.di')&&!document.getElementById('visDi')){const w=di.querySelector('.warn');w?w.insertAdjacentHTML('beforebegin',visHTML()):di.insertAdjacentHTML('beforeend',visHTML())}
  const f=document.getElementById('visFt');if(f)f.textContent=` · 오늘 ${VIS.t} · 누적 ${VIS.a} 조회`;
