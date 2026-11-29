@@ -614,7 +614,8 @@ function render(){fsSyncAll();
  const mt=(l,v,lim,txt)=>`<div class="meter${v>lim?' over':''}"><div class="top"><span>${l}</span><b>${man(v)} / ${man(lim)}</b></div><div class="t"><i style="width:${Math.min(100,v/lim*100)}%"></i></div><div class="note" style="margin-top:3px">${txt}</div></div>`;
  const fOver=c.F>2e7;
  $('meters').innerHTML=mt('금융소득종합과세 기준',c.F,2e7,fOver?`초과 — 5월 종합소득세 신고 대상이에요.${c.el?' 고배당 분리과세를 고르는 게 유리하게 계산됐어요.':''}`:'이하 — 원천징수로 끝나요. (ISA·연금·분리과세 선택분 제외)')
-  +mt('건보료 금융소득 기준',c.hiF,1e7,c.hiF>1e7?'초과 — 이자·배당 전액이 건보 소득으로 잡혀요.':'이하 — 건보료 계산에서 빠져요.')
+  +mt('건보 금융소득 반영 기준',c.hiF,1e7,c.hiF>1e7?(S.hi==='reg'?'초과 — 이자·배당 전액이 지역 건보료에 반영돼요.':S.hi==='emp'?'초과 — 이자·배당 전액이 월급 외 소득에 합산돼요.':'초과 — 이자·배당 전액이 피부양자 소득 요건에 합산돼요.'):'이하 — 이자·배당은 건보료 계산에서 빠져요.')
+  +(S.hi==='emp'?mt('직장인 월급 외 소득 기준',c.cnt+num(S.hiO),2e7,c.cnt+num(S.hiO)>2e7?'초과 — 2,000만원 넘는 부분에 소득월액보험료가 붙어요.':'이하 — 월급 외 소득 건보료는 없어요.'):'')
   +(S.hi==='dep'?mt('피부양자 소득 기준',c.cnt+num(S.hiO),2e7,c.lose?'초과 — 피부양자에서 탈락해 지역가입자가 돼요.':'이하 — 소득 요건은 유지돼요. (재산 요건 별도)'):'');
  const w=c.withheld,add=c.divTax-w;
  {const L=[];if(w>0)L.push(`일반계좌는 배당 받을 때 약 <b>${esc(man(w))}</b>이 미리 떼여요.`);
