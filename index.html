@@ -319,6 +319,26 @@ pre,.scroll{overflow-x:auto}
 @media(max-width:640px){.setg{grid-template-columns:minmax(0,1fr)}.sgf.two{grid-template-columns:minmax(0,1fr)}
  .rt thead{display:none}.rt,.rt tbody,.rt tfoot,.rt tr{display:block}.rt tr{padding:10px 0;border-bottom:1px solid var(--line)}.rt td{display:flex;justify-content:space-between;align-items:baseline;gap:10px;border:0;padding:3px 0;background:none!important}
  .rt td::before{content:attr(data-l);color:var(--mute);font-size:12.5px;font-weight:400}.rt td.l:first-child::before{content:none}.rt td.tx small{display:inline;margin-left:6px}.rt td.tx{justify-content:flex-start}.rt td.tx::before{margin-right:auto}.rt tfoot tr{background:var(--field);border-radius:10px;padding:10px 12px}}
+.rhead{margin-bottom:20px}.rhead h2{font-size:clamp(24px,3vw,32px);margin:4px 0 6px;line-height:1.15;color:var(--deep)}.rhead p{margin:0;color:var(--mute);font-size:15px}
+.eyebrow{font:700 11.5px 'Inter Tight',sans-serif;letter-spacing:.12em;color:#2fae73}
+.rules2{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.rc{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px 18px 16px;display:flex;flex-direction:column;gap:8px;transition:transform .15s,box-shadow .15s}
+.rc:hover{transform:translateY(-2px);box-shadow:0 12px 28px -18px rgba(14,90,60,.5)}
+.rtag{align-self:flex-start;font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px}
+.rtag.t1{background:#e6f7ef;color:var(--deep)}.rtag.t2{background:#e8f0ff;color:#2a5bd7}.rtag.t3{background:#fff1ea;color:var(--warnc)}.rtag.t4{background:#f1ebff;color:#6b4fd8}.rtag.t5{background:#fff6dd;color:#9a6b00}
+.rc h3{margin:0;font-size:16px;color:var(--ink)}
+.rk{padding:10px 12px;border-radius:12px;background:var(--field)}.rk b{display:block;font:700 22px 'Inter Tight','Noto Sans KR';color:var(--deep);letter-spacing:-.01em}.rk small{font-size:12px;color:var(--mute)}
+.rc ul{margin:2px 0 0;padding:0;list-style:none;display:grid;gap:6px}.rc li{position:relative;padding-left:12px;font-size:13px;line-height:1.5;color:var(--mute)}.rc li::before{content:'';position:absolute;left:0;top:.62em;width:4px;height:4px;border-radius:50%;background:#9fb5aa}
+@media(max-width:1100px){.rules2{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:600px){.rules2{grid-template-columns:minmax(0,1fr)}}
+.ft{background:#0f2a1f;color:#c9dcd2;padding:40px max(4vw,16px) 24px}
+.ft-top{display:grid;grid-template-columns:1.2fr 1.3fr 1fr;gap:32px}
+.ft .brand{color:#fff}.ft-brand p{margin:12px 0 0;font-size:13px;line-height:1.65;color:#9fbcae}
+.ft-col h4{margin:0 0 12px;font-size:13px;color:#fff;letter-spacing:.02em}
+.ft-col ul{list-style:none;margin:0;padding:0;display:grid;gap:9px}.ft-col li{display:grid;grid-template-columns:7.5em 1fr;gap:10px;font-size:13px;line-height:1.5}.ft-col li b{color:#e5f1eb;font-weight:600}.ft-col li span{color:#9fbcae}
+.ft-links{display:flex;flex-wrap:wrap;gap:6px}.ft-links a{font-size:12.5px;color:#d9eae1;text-decoration:none;padding:5px 10px;border-radius:999px;border:1px solid rgba(255,255,255,.14);transition:background .15s}.ft-links a:hover{background:rgba(255,255,255,.08)}
+.ft-bot{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-top:28px;padding-top:16px;border-top:1px solid rgba(255,255,255,.1);font-size:12px;color:#7f9e8f}
+@media(max-width:900px){.ft-top{grid-template-columns:minmax(0,1fr)}}
+.fh a,#fxHint a{color:#0e8f5e;font-weight:600}
 .tmcap{margin:8px 0 0;font-size:12.5px;color:var(--mute)}
 @media(max-width:1000px){.o3 .pf{grid-template-columns:minmax(0,1fr)}.tm{flex:none;height:240px;min-height:0}}
 @media(max-width:1000px){.hgrid{grid-template-columns:minmax(0,1fr)}.hcol{display:contents}.o1{order:1}.o2{order:2}.o3{order:3}.o4{order:4}.o5{order:5}.o6{order:6}}
@@ -429,20 +449,22 @@ pre,.scroll{overflow-x:auto}
 </div></main>
 
 <section class="band rulesband"><div class="wrap">
-<h2 style="font-size:32px;margin:0 0 14px;line-height:1.1;color:var(--deep)">계산에 쓴 2026년 세금 규칙</h2>
-<div class="rules">
-  <div><h3>기본 배당소득세 15.4%</h3><p>국내 주식 배당과 국내상장 ETF 분배금(과세대상분)은 소득세 14% + 지방소득세 1.4%를 떼고 들어와요. 연 금융소득 2,000만원 이하면 여기서 끝나요.</p></div>
-  <div><h3>미국 직상장은 15%</h3><p>JEPI·SCHD처럼 미국에 상장된 종목은 미국에서 15%를 먼저 떼요. 한국 세율 14%보다 높아서 2,000만원 이하면 추가 납부가 없고, 넘으면 종합과세 때 외국납부세액공제를 받아요.</p></div>
-  <div><h3>금융소득종합과세 2,000만원</h3><p>개인별 연 이자+배당(세전) 합계가 2,000만원을 넘으면, 초과분을 다른 소득과 합쳐 6~45%(지방세 포함 6.6~49.5%)로 계산해요. 원천징수세율로 낸 세금보다 적어지지 않게 비교과세하고, 국내 법인 배당에는 Gross-up 10%와 배당세액공제를 적용했어요.</p></div>
-  <div><h3>고배당기업 분리과세 (신설)</h3><p>2026년 이후 지급되는 고배당 상장사 배당은 신고 때 분리과세를 고를 수 있어요. 2,000만원까지 14%, 3억원까지 20%, 50억원까지 25%, 초과 30%(지방세 별도). ETF·펀드 분배금과 해외 주식 배당은 대상이 아니에요.</p></div>
-  <div><h3>국내상장 ETF 분배금</h3><p>분배금 중 과세대상분(주당 과세표준액)에만 15.4%가 붙어요. 이 비율은 ETF마다 정해지는 값이라 계좌와 상관없고, ISA에서도 과세분만 순이익에 잡혀요. 연금계좌는 인출할 때 운용수익 전체에 연금소득세가 붙어서 이 비율을 쓰지 않아요. 국내주식 커버드콜 ETF는 옵션 프리미엄과 국내 주식 매매차익이 비과세라, 주식 배당이 들어오는 달만 일부 과세되고 0%인 달도 많아요. '과세대상 비율' 칸에 운용사 공지 비율을 넣으면 정확해져요. 해외형 ETF는 2025년부터 해외 세금을 뗀 뒤 분배돼요.</p></div>
-  <div><h3>ISA</h3><p>순이익 200만원(서민형 400만원)까지 비과세, 넘는 부분은 9.9% 분리과세라 종합과세·건보료에 안 잡혀요. 비과세 한도는 계좌 전체 기간 기준이라 유지 기간으로 나눠 연평균으로 보여줘요. 국내투자 전용 '생산적금융 ISA'는 정부안이 국회 심의 중이라 반영하지 않았어요.</p></div>
-  <div><h3>연금저축·IRP</h3><p>분배금은 계좌 안에서 과세이연되고, 55세 이후 연금으로 받을 때 5.5%(70세 이상 4.4%, 80세 이상 3.3%)를 내요. 연 1,500만원을 넘으면 종합과세 또는 16.5% 분리과세예요. 55세 전이라도 '나중에 연금으로 받는다'고 가정해 계산해요(중도인출 땐 16.5%).</p></div>
-  <div><h3>건강보험료</h3><p>일반계좌 이자·배당이 연 1,000만원을 넘으면 전액이 건보 소득으로 잡혀요. 피부양자는 소득 합계 2,000만원 초과 시 탈락, 직장가입자는 월급 외 소득 2,000만원 초과분에 보험료가 붙어요. 2026년 요율 7.19%+장기요양 0.9448%로 계산했고 재산분은 빠져 있어요. 고배당 분리과세 배당이 건보에서 빠질지는 아직 확정 지침이 없어 포함해서 계산했어요.</p></div>
-</div>
-<p class="src" style="margin-top:16px">이 계산기는 이해를 돕는 추정치이고 세무 자문이 아니에요. 실제 신고 전엔 국세청 홈택스 모의계산, 국민건강보험공단(1577-1000), 세무사 확인을 권해요. 참고: <a href="https://kbthink.com/tax/guide/tax-financial-income.html">KB 금융소득종합과세</a> · <a href="https://www.pwc.com/kr/ko/insights/issue-brief/samilpwc_one-point-tax-11.pdf">삼일PwC 금융상품 과세</a> · <a href="https://www.watax.kr/3616b0d2-2682-8194-851e-dbe1cf12e1ef">Gross-up·배당세액공제</a> · <a href="https://etfshopping.com/guide/financial-income-tax">고배당 분리과세</a> · <a href="https://www.samsungfund.com/etf/lounge/notice-view.do?no=65093">ETF 외국납부세액 변경</a> · <a href="https://www.taxnet.co.kr/contents/taxnetpost/post-detail?id=5008">2026 세제개편안 정부안</a> · <a href="https://kbthink.com/life/daily/2026-national-health-insurance.html">2026 건강보험료</a></p>
-<p class="src">시세 자료: 국내 ETF 종가는 금융위원회 증권상품시세정보(공공데이터포털), 미국 종목 시세·배당과 환율은 Yahoo Finance에서 매일 자동으로 가져와요. 분배금은 최근 1년 합계라 앞으로 받을 금액과 다를 수 있어요.</p>
+<div class="rhead"><span class="eyebrow">TAX RULES 2026</span><h2>계산에 쓴 2026년 세금 규칙</h2><p>2026년 11월 기준 제도로 계산해요. 핵심 숫자만 먼저 보고, 자세한 내용은 아래 설명을 참고하세요.</p></div>
+<div class="rules2"><article class="rc"><span class="rtag t1">기본</span><h3>기본 배당소득세</h3><div class="rk"><b>15.4%</b><small>소득세 14% + 지방소득세 1.4%</small></div><ul><li>국내 주식 배당과 국내상장 ETF 분배금(과세분)에서 떼고 들어와요</li><li>연 금융소득 2,000만원 이하면 여기서 끝나요</li></ul></article><article class="rc"><span class="rtag t2">해외</span><h3>미국 직상장 종목</h3><div class="rk"><b>15%</b><small>미국에서 먼저 원천징수</small></div><ul><li>JEPI·SCHD처럼 미국 상장 종목이 해당돼요</li><li>한국 세율 14%보다 높아 2,000만원 이하면 추가 납부 없음</li><li>넘으면 종합과세 때 외국납부세액공제를 받아요</li></ul></article><article class="rc"><span class="rtag t3">종합과세</span><h3>금융소득종합과세</h3><div class="rk"><b>2,000만원</b><small>연 이자 + 배당(세전) 합계 기준</small></div><ul><li>넘는 부분은 다른 소득과 합쳐 6.6~49.5%</li><li>원천징수로 낸 세금보다 적어지지 않게 비교과세</li><li>국내 법인 배당은 Gross-up 10% · 배당세액공제 적용</li></ul></article><article class="rc"><span class="rtag t3">2026 신설</span><h3>고배당기업 분리과세</h3><div class="rk"><b>14~30%</b><small>신고 때 분리과세 선택 가능</small></div><ul><li>2천만원까지 14% · 3억 20% · 50억 25% · 초과 30% (지방세 별도)</li><li>2026년 이후 지급되는 고배당 상장사 배당이 대상</li><li>ETF·펀드 분배금, 해외 주식 배당은 제외</li></ul></article><article class="rc"><span class="rtag t1">ETF</span><h3>국내상장 ETF 분배금</h3><div class="rk"><b>과세분만</b><small>주당 과세표준액 비율만큼 15.4%</small></div><ul><li>비율은 ETF마다 정해져서 계좌와 상관없어요</li><li>국내주식 커버드콜은 옵션 프리미엄·매매차익이 비과세라 비율이 낮아요 → '분배금 중 과세분' 칸 수정</li><li>해외형 ETF는 2025년부터 해외 세금을 뗀 뒤 분배돼요</li></ul></article><article class="rc"><span class="rtag t4">계좌</span><h3>ISA</h3><div class="rk"><b>200 / 400만원</b><small>순이익 비과세 (일반 / 서민형)</small></div><ul><li>넘는 부분은 9.9% 분리과세 · 종합과세와 건보료에 안 잡혀요</li><li>비과세 한도는 전체 기간 기준이라 유지 기간으로 나눠 연평균으로 계산</li><li>국내투자 전용 '생산적금융 ISA'는 국회 심의 중이라 미반영</li></ul></article><article class="rc"><span class="rtag t4">계좌</span><h3>연금저축 · IRP</h3><div class="rk"><b>3.3~5.5%</b><small>55세 이후 연금으로 받을 때</small></div><ul><li>55세~ 5.5% · 70세~ 4.4% · 80세~ 3.3%</li><li>연 1,500만원을 넘으면 종합과세 또는 16.5% 분리과세</li><li>55세 전이라도 연금 수령을 가정해 계산 (중도인출 땐 16.5%)</li></ul></article><article class="rc"><span class="rtag t5">건보</span><h3>건강보험료</h3><div class="rk"><b>7.19%</b><small>+ 장기요양 0.9448% · 2026년 요율</small></div><ul><li>이자·배당이 연 1,000만원을 넘으면 전액이 건보 소득으로 잡혀요</li><li>피부양자는 소득 2,000만원 초과 시 탈락, 직장가입자는 월급 외 소득 2,000만원 초과분에 부과</li><li>재산분은 제외, 고배당 분리과세 배당도 포함해서 계산</li></ul></article></div>
 </div></section>
+<footer class="ft"><div class="wrap">
+ <div class="ft-top">
+  <div class="ft-brand"><div class="brand"><i></i>집사 시루의 파이어 계산기</div><p>예비 파이어족을 위한 월배당 세후 계산기예요. 이 계산기는 이해를 돕는 추정치이고 세무 자문이 아니에요. 실제 신고 전엔 홈택스 모의계산, 국민건강보험공단(1577-1000), 세무사 확인을 권해요.</p></div>
+  <div class="ft-col"><h4>데이터 출처 · 매일 자동 갱신</h4><ul>
+   <li><b>국내 ETF 시세</b><span>금융위원회 증권상품시세정보 (공공데이터포털)</span></li>
+   <li><b>국내 ETF 분배금</b><span>한국거래소 KIND 분배금 공시</span></li>
+   <li><b>미국 종목 · 환율</b><span>Yahoo Finance</span></li>
+   <li><b>갱신 시각</b><span>평일 오후 2시 · 분배금은 최근 1년 합계라 앞으로 받을 금액과 다를 수 있어요</span></li></ul></div>
+  <div class="ft-col"><h4>참고한 자료</h4><div class="ft-links">
+   <a href="https://kbthink.com/tax/guide/tax-financial-income.html" target="_blank" rel="noopener">KB 금융소득종합과세</a><a href="https://www.pwc.com/kr/ko/insights/issue-brief/samilpwc_one-point-tax-11.pdf" target="_blank" rel="noopener">삼일PwC 금융상품 과세</a><a href="https://www.watax.kr/3616b0d2-2682-8194-851e-dbe1cf12e1ef" target="_blank" rel="noopener">Gross-up·배당세액공제</a><a href="https://etfshopping.com/guide/financial-income-tax" target="_blank" rel="noopener">고배당 분리과세</a><a href="https://www.samsungfund.com/etf/lounge/notice-view.do?no=65093" target="_blank" rel="noopener">ETF 외국납부세액 변경</a><a href="https://www.taxnet.co.kr/contents/taxnetpost/post-detail?id=5008" target="_blank" rel="noopener">2026 세제개편안 정부안</a><a href="https://kbthink.com/life/daily/2026-national-health-insurance.html" target="_blank" rel="noopener">2026 건강보험료</a></div></div>
+ </div>
+ <div class="ft-bot"><span>© 2026 집사 시루</span><span>투자 판단과 세금 신고의 책임은 본인에게 있어요</span></div>
+</div></footer>
 
 <script>
 {
@@ -639,7 +661,7 @@ function render(){fsSyncAll();
   $('tbl').innerHTML=c.R.map(r=>{const key=(r.h.code||r.h.n||'?').toUpperCase(),g=gi.get(key),col=g?g.c:OTH,ac=r.h.t==='us'?'gen':r.h.acc,rt=r.gross?r.tax/r.gross:0;T.g+=r.gross;T.t+=r.tax;
    return `<tr><td class="l" data-l="종목"><span class="tn"><i style="background:${col}"></i><span><b>${esc(r.h.n||'직접 입력')}</b><small>${esc(r.h.code||'-')}</small></span></span></td><td class="c" data-l="계좌"><span class="ac-chip ${ac}">${AC[ac]}</span></td><td data-l="월 세전" class="m s1">${f(r.gross/12)}</td><td data-l="월 세후" class="b m">${f((r.gross-r.tax)/12)}</td><td data-l="연 세전" class="y s1">${f(r.gross)}</td><td data-l="연 세금" class="tx y">${f(r.tax)}<small>${(rt*100).toFixed(1)}%</small></td><td data-l="연 세후" class="b nt y">${f(r.gross-r.tax)}</td></tr>`}).join('')||'<tr><td colspan="7" class="l emp">종목을 추가해 보세요.</td></tr>';
   $('tblF').innerHTML=c.R.length>1?`<tr><td class="l" colspan="2" data-l="">합계 <small>${c.R.length}종목</small></td><td data-l="월 세전" class="m s1">${f(T.g/12)}</td><td data-l="월 세후" class="b m">${f((T.g-T.t)/12)}</td><td data-l="연 세전" class="y s1">${f(T.g)}</td><td data-l="연 세금" class="tx y">${f(T.t)}<small>${(T.g?T.t/T.g*100:0).toFixed(1)}%</small></td><td data-l="연 세후" class="b nt y">${f(T.g-T.t)}</td></tr>`:''}
- $('fxHint').textContent=S.fxMan?'직접 입력한 환율로 계산 중이에요':'매일 자동 갱신돼요 · 직접 바꿀 수 있어요';
+ $('fxHint').innerHTML=S.fxMan?`직접 입력한 환율이에요${FXA?` · <a href="#" id="fxBack">오늘 환율(${FXA.toLocaleString('ko-KR')}원)로 되돌리기</a>`:''}`:`전 거래일 환율 자동 적용${DDATE?` (${DDATE})`:''} · 직접 바꿀 수 있어요`;
  const T=num(S.target),nowM=c.net/12;$('gNow').textContent=man(nowM);
  {const left=T-nowM;$('gGapL').textContent=left>0?'목표까지 부족':'목표보다 여유';$('gGapS').textContent=left>0?'매달 더 필요한 금액':'매달 남는 금액';$('gGap').textContent=T?(left>0?'':'+')+man(Math.abs(left)):'-';$('gGapBox').classList.toggle('ok',T>0&&left<=0)}
  const cell=(l,v,h,cls='')=>`<div class="${cls}"><span>${l}</span><b>${v}</b><small>${h}</small></div>`;
@@ -693,7 +715,7 @@ rows.addEventListener('click',e=>{const ed=e.target.dataset.edit,rs=e.target.dat
 const d=e.target.dataset.del;if(d===undefined)return;S.h.splice(+d,1);drawRows();render()});
 $('add').addEventListener('click',()=>{S.h.push(mk('jepi','gen','amt',10000000));drawRows();render()});
 $('reset').addEventListener('click',()=>{const k={};ids.forEach(x=>k[x]=S[x]);S=DEF();ids.forEach(x=>$(x).value=$(x).classList.contains('money')?fmtN(S[x]):S[x]);['hdAuto'].forEach(x=>$(x).checked=S[x]);drawRows();render()});
-let UNI=[],DDATE='',UMAP=new Map();
+let UNI=[],DDATE='',UMAP=new Map(),FXA=0;
 const getP=id=>PRE.find(p=>p.id===id)||UMAP.get(id);
 const KRCC=n=>/커버드콜/.test(n)&&!/미국|나스닥|S&P|글로벌|채|달러|일본|중국|인도|테슬라|엔비디아|빅테크/.test(n);
 const fillDL=()=>{SUGP=null};
@@ -752,6 +774,7 @@ $('sug').addEventListener('mousemove',e=>{const it=e.target.closest('.sg-it');if
 addEventListener('scroll',()=>{if(SUG.el)sugShow(SUG.el)},{passive:true});addEventListener('resize',()=>{if(SUG.el)sugShow(SUG.el)});
 fillDL();
 $('fx').addEventListener('input',()=>{S.fxMan=true});
+document.addEventListener('click',e=>{if(e.target.id==='fxBack'){e.preventDefault();S.fxMan=false;S.fx=FXA;$('fx').value=FXA;save&&save();render()}});
 (async()=>{try{
  const r=await fetch('data/etf.json',{cache:'no-store'});if(!r.ok)throw 0;const D=await r.json();
  const items=(D.items||[]).filter(x=>x&&x.id&&x.price>0).map(x=>({id:String(x.id),code:x.code||'',n:String(x.name),t:x.type==='us'?'us':'kr_etf',p:+x.price,d:+x.dps12m||0,fq:['M','Q','S','A'].includes(x.freq)?x.freq:'M',mo:Array.isArray(x.payMonths)?x.payMonths.map(Number):[],hist:Array.isArray(x.byMonth)?x.byMonth.map(Number):null,r:+x.taxableRatio||100,w:x.note||''}));
@@ -764,7 +787,7 @@ $('fx').addEventListener('input',()=>{S.fxMan=true});
  try{const r2=await fetch('data/us_all.json',{cache:'no-store'});if(r2.ok){const U=await r2.json();(U.items||[]).forEach(u=>{if(!u||!u.s||have.has(String(u.s))||PRE.some(p=>p.code===u.s))return;UNI.push({id:String(u.s).toLowerCase(),code:String(u.s),n:String(u.n),t:'us',p:+u.p||0,d:+u.d||0,fq:['M','Q','S','A'].includes(u.f)?u.f:'M',mo:Array.isArray(u.m)?u.m.map(Number):[],hist:Array.isArray(u.h)?u.h.map(Number):null,r:100,w:''})})}}catch(e){}
  UMAP=new Map(UNI.map(u=>[u.id,u]));
  S.h.forEach(h=>{const p=getP(h.pre);if(p&&!['kr','hd','cus'].includes(p.id)){Object.assign(h,{n:p.n,code:p.code||'',t:p.t});if(!h.man)Object.assign(h,{p:p.p,d:p.d,fq:p.fq,mo:(p.mo||[]).join(',')});if(!h.rMan)h.r=p.r??100}});
- if(D.fx>0&&!S.fxMan){S.fx=Math.round(D.fx*10)/10;$('fx').value=S.fx}
+ if(D.fx>0){FXA=Math.round(D.fx*10)/10;if(!S.fxMan){S.fx=FXA;$('fx').value=S.fx}render()}
  DDATE=D.priceDate?String(D.priceDate).slice(5).replace('-','/'):'';
  fillDL();drawRows();render();
  const up=new Date(D.updatedAt),age=(Date.now()-up)/864e5;
