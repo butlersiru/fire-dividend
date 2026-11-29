@@ -598,7 +598,7 @@ pre,.scroll{overflow-x:auto}
   <div class="ft-col"><h4>참고한 자료</h4><div class="ft-links">
    <a href="https://kbthink.com/tax/guide/tax-financial-income.html" target="_blank" rel="noopener">KB 금융소득종합과세</a><a href="https://www.pwc.com/kr/ko/insights/issue-brief/samilpwc_one-point-tax-11.pdf" target="_blank" rel="noopener">삼일PwC 금융상품 과세</a><a href="https://www.watax.kr/3616b0d2-2682-8194-851e-dbe1cf12e1ef" target="_blank" rel="noopener">Gross-up·배당세액공제</a><a href="https://etfshopping.com/guide/financial-income-tax" target="_blank" rel="noopener">고배당 분리과세</a><a href="https://www.samsungfund.com/etf/lounge/notice-view.do?no=65093" target="_blank" rel="noopener">ETF 외국납부세액 변경</a><a href="https://www.taxnet.co.kr/contents/taxnetpost/post-detail?id=5008" target="_blank" rel="noopener">2026 세제개편안 정부안</a><a href="https://kbthink.com/life/daily/2026-national-health-insurance.html" target="_blank" rel="noopener">2026 건강보험료</a></div></div>
  </div>
- <div class="ft-bot"><span>© 2026 집사 시루</span><span>투자 판단과 세금 신고의 책임은 본인에게 있어요</span></div>
+ <div class="ft-bot"><span>© 2026 집사 시루<span id="visFt"></span></span><span>투자 판단과 세금 신고의 책임은 본인에게 있어요</span></div>
 </div></footer>
 
 <script>
@@ -933,7 +933,7 @@ document.addEventListener('click',e=>{if(e.target.id==='fxBack'){e.preventDefaul
  DDATE=D.priceDate?String(D.priceDate).slice(5).replace('-','/'):'';
  fillDL();drawRows();render();
  const up=new Date(D.updatedAt),age=(Date.now()-up)/864e5;
- {const it=(k,v)=>`<span class="di"><em>${k}</em><b>${esc(v)}</b></span>`;$('dataInfo').innerHTML=it('시세 기준일',D.priceDate||'-')+it('자동 갱신',up.toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}))+it('환율',Number(D.fx||0).toLocaleString('ko-KR')+'원')+it('검색 가능',(pool().length).toLocaleString('ko-KR')+'종목')+(age>4?'<span class="di warn">갱신이 며칠째 멈췄어요. 숫자를 확인해 주세요.</span>':'')}
+ {const it=(k,v)=>`<span class="di"><em>${k}</em><b>${esc(v)}</b></span>`;$('dataInfo').innerHTML=it('시세 기준일',D.priceDate||'-')+it('자동 갱신',up.toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}))+it('환율',Number(D.fx||0).toLocaleString('ko-KR')+'원')+it('검색 가능',(pool().length).toLocaleString('ko-KR')+'종목')+visHTML()+(age>4?'<span class="di warn">갱신이 며칠째 멈췄어요. 숫자를 확인해 주세요.</span>':'')}
 }catch(e){$('dataInfo').textContent='자동 시세를 불러오지 못해 기본값으로 보여줘요. 주가·배당금은 직접 고쳐 쓸 수 있어요.'}})();
 {const pf=document.querySelector('.pf');pf.addEventListener('pointerover',e=>{const t=e.target.closest('[data-g]');hlG(t?+t.dataset.g:null)});pf.addEventListener('pointerleave',()=>hlG(null));
  document.querySelectorAll('[data-cm]').forEach(b=>b.addEventListener('click',()=>{S.calNet=b.dataset.cm==='n';render()}));
@@ -944,6 +944,17 @@ if(window.ResizeObserver){let rq=0;const ro=new ResizeObserver(()=>{cancelAnimat
 try{const io=new IntersectionObserver(([en])=>$('mini').classList.toggle('on',!en.isIntersecting&&en.boundingClientRect.top<0));io.observe($('read'))}catch(e){}
 drawRows();render();
 }
+</script>
+<script data-goatcounter="https://butlersiru.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+<script>
+let VIS=null;function visHTML(){return VIS?`<span class="di" id="visDi"><em>조회수</em><b>오늘 ${VIS.t} · 누적 ${VIS.a}</b></span>`:''}
+(async()=>{try{const G='https://butlersiru.goatcounter.com/counter/TOTAL.json',d=new Date(Date.now()+9*36e5).toISOString().slice(0,10);
+ await new Promise(r=>setTimeout(r,1200));
+ const [a,t]=await Promise.all([fetch(G).then(r=>r.json()),fetch(G+'?start='+d).then(r=>r.json())]);
+ VIS={a:a.count,t:t.count};const di=document.getElementById('dataInfo');
+ if(di&&di.querySelector('.di')&&!document.getElementById('visDi')){const w=di.querySelector('.warn');w?w.insertAdjacentHTML('beforebegin',visHTML()):di.insertAdjacentHTML('beforeend',visHTML())}
+ const f=document.getElementById('visFt');if(f)f.textContent=` · 오늘 ${VIS.t} · 누적 ${VIS.a} 조회`;
+}catch(e){}})();
 </script>
 </body>
 </html>
