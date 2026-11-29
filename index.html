@@ -416,7 +416,8 @@ pre,.scroll{overflow-x:auto}
  /* 경계선·세금 */
  .meter .top span,.meter .top b{font-size:13px}
  .pts li{font-size:12.5px}
- .bars .r{grid-template-columns:6.8em minmax(0,1fr) auto;font-size:13px}
+ .bars .r{grid-template-columns:max-content minmax(0,1fr) auto;font-size:13px}.bars .r>span:first-child{white-space:nowrap}
+ .pts li{letter-spacing:-.01em}
  /* 포트폴리오 */
  .tm{height:220px!important}
  .legend li{padding:8px 4px}.legend .lh span{font-size:13.5px}.legend .lr{grid-template-columns:3em minmax(0,1fr) 3.2em 5em;font-size:11.5px}
@@ -744,7 +745,7 @@ function render(){fsSyncAll();
  {const L=[];if(w>0)L.push(`일반계좌는 배당 받을 때 약 <b>${esc(man(w))}</b>이 미리 떼여요.`);
   L.push(add>1000?`5월 신고 때 약 <b>${esc(man(add))}</b>을 더 내요.`:add<-1000?`5월 신고 때 약 <b>${esc(man(-add))}</b> 돌려받을 수 있어요.`:fOver?'5월 신고는 해야 하지만, 더 낼 세금은 없어요.':'따로 신고하거나 더 낼 세금은 없어요.');
   if(c.R.some(r=>r.h.acc==='pen'))L.push(`연금계좌는 55세 이후 연금으로 받을 때 <b>${(c.penRate*100).toFixed(1)}%</b>예요. (중도인출 16.5%)`);
-  L.push('건보료는 매년 11월, 전년도 소득 기준으로 바뀌어요. (재산분 제외)');
+  L.push('건보료는 매년 11월 전년도 소득으로 바뀌어요. (재산분 제외)');
   $('msg').innerHTML=L.map(x=>`<li>${x}</li>`).join('')}
  const G=groups(c.R),gi=new Map(G.map(g=>[g.k,g]));LASTG=G;LASTR=c.gross?c.net/c.gross:1;
  drawCal(c,m,G);
