@@ -96,6 +96,8 @@ header .hero p{max-width:none}
 .legend em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .legend span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .cal{position:relative;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:6px;height:170px;margin-top:6px}
+.hcol>.o4{justify-content:flex-start}.o4 .cal{flex:1 1 auto;height:auto;min-height:200px;margin-top:22px}
+.hcol>.o5,.hcol>.o6{flex:0 0 auto}.hcol>.o6{flex:1 1 auto}
 .col{position:relative;height:100%;cursor:pointer;outline:none}
 .col .stk{position:absolute;left:0;right:0;bottom:0;display:flex;flex-direction:column-reverse;gap:2px;border-radius:5px 5px 0 0;overflow:hidden;min-height:2px;transition:filter .15s,transform .15s}
 .col .stk i{display:block;min-height:0}
@@ -297,9 +299,10 @@ pre,.scroll{overflow-x:auto}
  </div>
  <div class="hcol">
   <div class="card o6"><h3>경계선 체크</h3><div id="meters"></div><ul class="pts" id="msg"></ul></div>
+  <div class="card o5"><h3>연간 세금·건보료 <span id="taxTot"></span></h3><div class="bars" id="bars"></div></div>
  </div>
 </div>
-  <div class="card o5 full wide"><h3>연간 세금·건보료 <span id="taxTot"></span></h3><div class="bars" id="bars"></div></div>
+  
 </section>
 </div></header>
 <div class="mini" id="mini" aria-hidden="true"><span>실수령 월 <b id="miniN">0원</b></span><span>세전 월 <b id="miniG">0원</b></span><span id="miniA"></span></div>
