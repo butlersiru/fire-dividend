@@ -283,6 +283,7 @@ pre,.scroll{overflow-x:auto}
 .sgf{display:grid;gap:12px}.sgf.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 .sgf label{font-size:13px;font-weight:600;color:var(--ink);gap:5px}
 .sgf small{font-size:11.5px;line-height:1.45;color:var(--mute);font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sgf .sh{display:none}
 .sgf .lt{font-weight:400;color:var(--mute);font-size:11.5px;margin-left:4px}
 .u input::-webkit-outer-spin-button,.u input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}.u input[type=number]{-moz-appearance:textfield}
 .sgf input,.sgf .fsel{background:#fff}
@@ -445,7 +446,9 @@ pre,.scroll{overflow-x:auto}
  .sgf{grid-template-columns:1fr 1fr!important;gap:10px}
  .sgf label{font-size:12.5px}.sgf .lt{display:none}
  .sgf input,.sgf .fsel{height:40px;min-height:40px;font-size:14.5px}
- .sgf small{white-space:normal;font-size:11px;line-height:1.4}
+ .sgf small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11px;line-height:1.4}
+ .sgf .lg{display:none}.sgf .sh{display:inline}
+ .sgf label{white-space:nowrap}
  .u em{right:10px;font-size:12px}.u input{padding-right:28px}
  .tgl{padding:10px 12px;gap:10px}.tgl .tx b{font-size:13.5px}.tgl .tx small{font-size:11.5px}
  /* 종목별 결과: 컴팩트 카드 */
@@ -540,18 +543,18 @@ pre,.scroll{overflow-x:auto}
     <p class="sub">세금과 건보료는 사람마다 달라요. 은퇴 후라면 '금융소득 외 종합소득'은 0으로 두면 돼요.</p>
     <div class="setg">
      <section class="sgp"><h4><i>1</i>기본 정보</h4><div class="sgf">
-      <label><span>나이<span class="lt">연금 세율용</span></span><span class="u"><input type="number" id="age" step="1" inputmode="numeric"><em>세</em></span><small>55세~ 5.5% · 70세~ 4.4% · 80세~ 3.3%</small></label>
+      <label><span>나이<span class="lt">연금 세율용</span></span><span class="u"><input type="number" id="age" step="1" inputmode="numeric"><em>세</em></span><small><span class="lg">55세~ 5.5% · 70세~ 4.4% · 80세~ 3.3%</span><span class="sh">연금 수령 세율 계산용</span></small></label>
       <label>원·달러 환율<span class="u"><input type="number" id="fx" step="0.1" inputmode="decimal"><em>원</em></span><small id="fxHint">매일 자동 갱신돼요 · 직접 바꿀 수 있어요</small></label>
      </div></section>
      <section class="sgp"><h4><i>2</i>다른 소득 (연)</h4><div class="sgf">
-      <label>예금 이자·다른 배당<span class="u"><input class="money" inputmode="numeric" id="interest" placeholder="0"><em>원</em></span><small>금융소득 2천만원 기준에 함께 합산돼요</small></label>
-      <label>금융소득 외 종합소득 과세표준<span class="u"><input class="money" inputmode="numeric" id="base" placeholder="0"><em>원</em></span><small>근로·사업소득이 있으면 입력 · 은퇴 후엔 0</small></label>
+      <label>예금 이자·다른 배당<span class="u"><input class="money" inputmode="numeric" id="interest" placeholder="0"><em>원</em></span><small><span class="lg">금융소득 2천만원 기준에 함께 합산돼요</span><span class="sh">금융소득에 합산돼요</span></small></label>
+      <label><span><span class="lg">금융소득 외 종합소득 과세표준</span><span class="sh">종합소득 과세표준</span></span><span class="u"><input class="money" inputmode="numeric" id="base" placeholder="0"><em>원</em></span><small><span class="lg">근로·사업소득이 있으면 입력 · 은퇴 후엔 0</span><span class="sh">근로·사업소득 · 은퇴 후 0</span></small></label>
      </div></section>
      <section class="sgp wide"><h4><i>3</i>계좌 · 건강보험</h4><div class="sgf two">
-      <label>ISA 유형<select id="isaT"><option value="200">일반형 (200만원 비과세)</option><option value="400">서민·농어민형 (400만원)</option></select><small>비과세 한도를 넘는 이익은 9.9%</small></label>
-      <label>ISA 유지 기간<span class="u"><input type="number" id="isaY" step="1" min="1" inputmode="numeric"><em>년</em></span><small>비과세 한도를 연평균으로 나눠 계산</small></label>
-      <label>건강보험 자격<select id="hi"><option value="dep">피부양자</option><option value="reg">지역가입자</option><option value="emp">직장가입자</option></select><small>퇴사 후엔 보통 지역가입자예요</small></label>
-      <label>그 외 건보 반영 소득<span class="u"><input class="money" inputmode="numeric" id="hiO" placeholder="0"><em>원</em></span><small>연금·근로·사업 등 다른 소득</small></label>
+      <label>ISA 유형<select id="isaT"><option value="200">일반형 (200만원 비과세)</option><option value="400">서민·농어민형 (400만원)</option></select><small><span class="lg">비과세 한도를 넘는 이익은 9.9%</span><span class="sh">한도 초과 이익은 9.9%</span></small></label>
+      <label>ISA 유지 기간<span class="u"><input type="number" id="isaY" step="1" min="1" inputmode="numeric"><em>년</em></span><small><span class="lg">비과세 한도를 연평균으로 나눠 계산</span><span class="sh">한도를 연평균으로 계산</span></small></label>
+      <label>건강보험 자격<select id="hi"><option value="dep">피부양자</option><option value="reg">지역가입자</option><option value="emp">직장가입자</option></select><small><span class="lg">퇴사 후엔 보통 지역가입자예요</span><span class="sh">퇴사 후엔 보통 지역</span></small></label>
+      <label>그 외 건보 반영 소득<span class="u"><input class="money" inputmode="numeric" id="hiO" placeholder="0"><em>원</em></span><small><span class="lg">연금·근로·사업 등 다른 소득</span><span class="sh">연금·근로·사업 소득</span></small></label>
      </div></section>
     </div>
     <label class="tgl"><input type="checkbox" id="hdAuto"><span class="sw" aria-hidden="true"></span><span class="tx"><b>고배당기업 분리과세 자동 선택</b><small>고배당기업 배당은 종합과세와 분리과세 중 세금이 적은 쪽으로 계산해요</small></span></label>
@@ -781,7 +784,7 @@ function render(){fsSyncAll();
   $('tbl').innerHTML=c.R.map(r=>{const key=(r.h.code||r.h.n||'?').toUpperCase(),g=gi.get(key),col=g?g.c:OTH,ac=r.h.t==='us'?'gen':r.h.acc,rt=r.gross?r.tax/r.gross:0;T.g+=r.gross;T.t+=r.tax;
    return `<tr><td class="l" data-l="종목"><span class="tn"><i style="background:${col}"></i><span><b>${esc(r.h.n||'직접 입력')}</b><small>${esc(r.h.code||'-')}</small></span></span></td><td class="c" data-l="계좌"><span class="ac-chip ${ac}">${AC[ac]}</span></td><td data-l="월 세전" class="m s1">${f(r.gross/12)}</td><td data-l="월 세후" class="b m">${f((r.gross-r.tax)/12)}</td><td data-l="연 세전" class="y s1">${f(r.gross)}</td><td data-l="연 세금" class="tx y">${f(r.tax)}<small>${(rt*100).toFixed(1)}%</small></td><td data-l="연 세후" class="b nt y">${f(r.gross-r.tax)}</td></tr>`}).join('')||'<tr><td colspan="7" class="l emp">종목을 추가해 보세요.</td></tr>';
   $('tblF').innerHTML=c.R.length>1?`<tr><td class="l" colspan="2" data-l="">합계 <small>${c.R.length}종목</small></td><td data-l="월 세전" class="m s1">${f(T.g/12)}</td><td data-l="월 세후" class="b m">${f((T.g-T.t)/12)}</td><td data-l="연 세전" class="y s1">${f(T.g)}</td><td data-l="연 세금" class="tx y">${f(T.t)}<small>${(T.g?T.t/T.g*100:0).toFixed(1)}%</small></td><td data-l="연 세후" class="b nt y">${f(T.g-T.t)}</td></tr>`:''}
- $('fxHint').innerHTML=S.fxMan?`직접 입력한 환율이에요${FXA?` · <a href="#" id="fxBack">오늘 환율(${FXA.toLocaleString('ko-KR')}원)로 되돌리기</a>`:''}`:`전 거래일 환율 자동 적용${DDATE?` (${DDATE})`:''} · 직접 바꿀 수 있어요`;
+ $('fxHint').innerHTML=S.fxMan?`<span class="lg">직접 입력한 환율이에요${FXA?' · ':''}</span>${FXA?`<a href="#" id="fxBack"><span class="lg">오늘 환율(${FXA.toLocaleString('ko-KR')}원)로 되돌리기</span><span class="sh">오늘 환율로 되돌리기</span></a>`:''}`:`<span class="lg">전 거래일 환율 자동 적용${DDATE?` (${DDATE})`:''} · 직접 바꿀 수 있어요</span><span class="sh">전 거래일 자동${DDATE?` (${DDATE})`:''}</span>`;
  const T=num(S.target),nowM=c.net/12;$('gNow').textContent=man(nowM);
  {const left=T-nowM;$('gGapL').textContent=left>0?'목표까지 부족':'목표보다 여유';$('gGapS').textContent=left>0?'매달 더 필요한 금액':'매달 남는 금액';$('gGap').textContent=T?(left>0?'':'+')+man(Math.abs(left)):'-';$('gGapBox').classList.toggle('ok',T>0&&left<=0)}
  const cell=(l,v,h,cls='')=>`<div class="${cls}"><span>${l}</span><b>${v}</b><small>${h}</small></div>`;
