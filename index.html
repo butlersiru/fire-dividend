@@ -220,6 +220,10 @@ pre,.scroll{overflow-x:auto}
 .hb{font-style:normal;margin-left:auto;font-size:11px;font-weight:600;padding:1px 7px;border-radius:999px;background:#fff;color:var(--mute);white-space:nowrap;border:1px solid var(--line)}.hb.bad{color:var(--warnc);border-color:#ffc9b5}
 .dk{flex-shrink:0;width:9px;height:9px;border-radius:3px;display:inline-block}.dk.tx{background:#ff8257}.dk.hx{background:#e9a426}
 @media(max-width:640px){.flow{grid-template-columns:minmax(0,1fr)}.arr{height:16px}.arr::before{transform:translate(-50%,-70%) rotate(135deg)}.fs{flex-direction:row;flex-wrap:wrap;align-items:baseline;column-gap:10px}.fs span{flex-basis:100%}.fs em.ghost{display:none}.ded{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.ded .tot{grid-column:1/-1}}
+.trow{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:16px;margin-bottom:16px;align-items:stretch}
+.trow>.card{display:flex;flex-direction:column;justify-content:space-between}
+.bigrow{display:flex;flex-wrap:wrap;align-items:flex-end;gap:6px 16px}.bigrow .yr{margin:0 0 10px}
+@media(max-width:1000px){.trow{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:1000px){.hgrid{grid-template-columns:minmax(0,1fr)}.hcol{display:contents}.o1{order:1}.o2{order:2}.o3{order:3}.o4{order:4}.o5{order:5}.o6{order:6}}
 @media(max-width:700px){.pf{grid-template-columns:minmax(0,1fr)}.kv{grid-template-columns:repeat(2,minmax(0,1fr))}.goal{grid-template-columns:104px minmax(0,1fr)}.ring{width:104px;height:104px}}
 @media(max-width:760px){.hr{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.c-name{grid-column:1/-1;padding-right:46px}.c-res{grid-column:1/-1;text-align:left;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px}.c-res .lbl,.c-res b,.c-res small{display:inline;height:auto;margin:0}.del{position:absolute;top:14px;right:14px;margin-top:0}.meta .sp{margin-left:0}}
@@ -237,13 +241,11 @@ pre,.scroll{overflow-x:auto}
 <ul class="feats"><li>배당소득세·종합과세 자동 계산</li><li>ISA·연금계좌 절세 반영</li><li>건보료·피부양자 기준 체크</li><li>미국·국내 ETF 매일 자동 갱신</li></ul>
 <p id="dataInfo" style="margin:10px 0 0;font-size:14px;color:var(--mute)">시세 데이터를 불러오는 중이에요…</p>
 
-<section class="hero" id="read" aria-live="polite"><div class="hgrid">
- <div class="hcol">
+<section class="hero" id="read" aria-live="polite"><div class="trow">
   <div class="card o1">
    <div class="lab" id="netLab">세금·건보료 빼고 매달 들어오는 돈</div>
-   <div class="big" id="netM">0<small>원</small></div>
+   <div class="bigrow"><div class="big" id="netM">0<small>원</small></div><div class="yr" id="yrLine">1년이면 <b id="netY">0원</b></div></div>
    <div class="adj"><label for="adj">배당이 변하면?</label><input type="range" id="adj" min="-50" max="30" step="5"><b id="adjV">0%</b></div>
-   <div class="yr" id="yrLine">1년이면 <b id="netY">0원</b></div>
    <div class="flow">
     <div class="fs"><span>총 투자금</span><b id="inv">0원</b><em class="ghost">원금</em></div>
     <i class="arr" aria-hidden="true"></i>
@@ -258,12 +260,6 @@ pre,.scroll{overflow-x:auto}
     <div class="tot"><span>총 세금 <small>연</small></span><b id="allY">0원</b><em>세전 배당의 <i id="effR">0%</i></em></div>
    </div>
   </div>
-  <div class="card o3"><h3>포트폴리오 구성</h3>
-   <div class="pf"><div class="donuts"><figure><svg id="dInv" viewBox="0 0 120 120" role="img" aria-label="투자금 비중"></svg><figcaption>투자금 비중</figcaption></figure><figure><svg id="dDiv" viewBox="0 0 120 120" role="img" aria-label="배당 비중"></svg><figcaption>배당 비중</figcaption></figure></div>
-   <ul class="legend" id="legend"></ul></div></div>
-  <div class="card o4"><h3>월별 예상 입금 <span class="seg sm" role="group" aria-label="세전·세후"><button type="button" data-cm="g" class="on">세전</button><button type="button" data-cm="n">세후</button></span></h3><p class="calsum" id="calMax"></p><div class="cal" id="cal"></div><div class="mlab"><span>1월</span><span>2월</span><span>3월</span><span>4월</span><span>5월</span><span>6월</span><span>7월</span><span>8월</span><span>9월</span><span>10월</span><span>11월</span><span>12월</span></div><p class="note" id="calNote"></p></div>
- </div>
- <div class="hcol">
   <div class="card o2">
    <h3>파이어 목표까지</h3>
    <div class="goal">
@@ -272,9 +268,17 @@ pre,.scroll{overflow-x:auto}
      <div class="gnow"><div><span>지금 매달 받는 돈</span><b id="gNow">0원</b><small>세금·건보료 뺀 금액</small></div><div class="gap" id="gGapBox"><span id="gGapL">목표까지 부족</span><b id="gGap">0원</b><small id="gGapS">매달 더 필요한 금액</small></div></div></div>
    </div>
    <div class="need"><div><span id="nL">목표 달성에 필요한 총 투자금</span><b id="tgtOut">-</b><small>지금 종목 비중 그대로 늘린다고 가정</small></div><div class="more"><span id="mL">지금보다 더 넣을 돈</span><b id="tgtMore">-</b></div></div>
-   <p class="tgcap">목표를 달성하면 이렇게 돼요</p>
-   <div class="tg3" id="tgtNote"></div>
+   <div class="tgw"><p class="tgcap">목표를 달성하면 이렇게 돼요</p>
+   <div class="tg3" id="tgtNote"></div></div>
   </div>
+</div><div class="hgrid">
+ <div class="hcol">
+  <div class="card o3"><h3>포트폴리오 구성</h3>
+   <div class="pf"><div class="donuts"><figure><svg id="dInv" viewBox="0 0 120 120" role="img" aria-label="투자금 비중"></svg><figcaption>투자금 비중</figcaption></figure><figure><svg id="dDiv" viewBox="0 0 120 120" role="img" aria-label="배당 비중"></svg><figcaption>배당 비중</figcaption></figure></div>
+   <ul class="legend" id="legend"></ul></div></div>
+  <div class="card o4"><h3>월별 예상 입금 <span class="seg sm" role="group" aria-label="세전·세후"><button type="button" data-cm="g" class="on">세전</button><button type="button" data-cm="n">세후</button></span></h3><p class="calsum" id="calMax"></p><div class="cal" id="cal"></div><div class="mlab"><span>1월</span><span>2월</span><span>3월</span><span>4월</span><span>5월</span><span>6월</span><span>7월</span><span>8월</span><span>9월</span><span>10월</span><span>11월</span><span>12월</span></div><p class="note" id="calNote"></p></div>
+ </div>
+ <div class="hcol">
   <div class="card o5"><h3>연간 세금·건보료 <span id="taxTot"></span></h3><div class="bars" id="bars"></div></div>
   <div class="card o6"><h3>경계선 체크</h3><div id="meters"></div><ul class="pts" id="msg"></ul></div>
  </div>
