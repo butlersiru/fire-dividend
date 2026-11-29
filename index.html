@@ -634,13 +634,16 @@ const KRCC=n=>/커버드콜/.test(n)&&!/미국|나스닥|S&P|글로벌|채|달�
 const fillDL=()=>{SUGP=null};
 let SUGP=null,SUG={el:null,list:[],act:0};
 const nrm=x=>String(x||'').toLowerCase().replace(/[\s\-·.]/g,'');
-function sugFind(q,k){if(!SUGP)SUGP=pool().map(p=>({p,n:nrm(p.n),c:nrm(p.code||p.id)}));q=nrm(q);
+function sugFind(q,k){if(!SUGP)SUGP=pool().map(p=>({p,n:nrm(p.n),c:nrm(p.code||p.id)}));const toks=String(q||'').toLowerCase().split(/\s+/).map(nrm).filter(Boolean);q=nrm(q);
  if(!q)return PRE.filter(p=>!['kr','hd','cus'].includes(p.id)).slice(0,8);
  const a=[],b=[],c=[];for(const o of SUGP){const f=k==='code'?o.c:o.n,g=k==='code'?o.n:o.c;
-  if(f.startsWith(q)||g===q)a.push(o);else if(f.includes(q))b.push(o);else if(g.startsWith(q)||g.includes(q))c.push(o);if(a.length>=8)break}
- const byLen=(x,y)=>x.n.length-y.n.length;return [...a.sort(byLen),...b.sort(byLen),...c].slice(0,8).map(o=>o.p)}
-function sugHi(t,q){t=String(t);const n=nrm(q);if(!n)return esc(t);let s=0,map=[];for(let i=0;i<t.length;i++)if(!/[\s\-·.]/.test(t[i]))map.push(i);
- const j=nrm(t).indexOf(n);if(j<0)return esc(t);const a=map[j],b=map[j+n.length-1]+1;return esc(t.slice(0,a))+'<mark>'+esc(t.slice(a,b))+'</mark>'+esc(t.slice(b))}
+  if(f.startsWith(q)||g===q)a.push(o);else if(f.includes(q)||toks.every(t=>f.includes(t)))b.push(o);else if(g.startsWith(q)||toks.every(t=>g.includes(t)))c.push(o)}
+ const byLen=(x,y)=>x.n.length-y.n.length;return [...a.sort(byLen),...b.sort(byLen),...c.sort(byLen)].slice(0,8).map(o=>o.p)}
+function sugHi(t,q){t=String(t);const toks=String(q||'').split(/\s+/).map(nrm).filter(Boolean);if(!toks.length)return esc(t);
+ const map=[];for(let i=0;i<t.length;i++)if(!/[\s\-·.]/.test(t[i]))map.push(i);const N=nrm(t),on=new Array(t.length).fill(false);
+ const whole=nrm(q),wi=N.indexOf(whole);const segs=wi>=0?[[wi,whole.length]]:toks.map(x=>[N.indexOf(x),x.length]).filter(x=>x[0]>=0);
+ segs.forEach(([j,l])=>{for(let m=j;m<j+l;m++)on[map[m]]=true});let out='',open=false;
+ for(let i=0;i<t.length;i++){if(on[i]&&!open){out+='<mark>';open=true}if(!on[i]&&open&&!/[\s]/.test(t[i])){out+='</mark>';open=false}out+=esc(t[i])}return out+(open?'</mark>':'')}
 function sugShow(inp){const k=inp.dataset.k,q=inp.value,L=sugFind(q,k),box=$('sug');SUG={el:inp,list:L,act:0};
  if(!L.length){box.innerHTML=`<div class="sg-empty">'${esc(q)}' 검색 결과가 없어요<br><small>코드를 정확히 넣으면 직접 입력으로 계산할 수 있어요</small></div>`}
  else box.innerHTML=(q.trim()?'':'<div class="sg-hd">자주 찾는 종목</div>')+L.map((p,i)=>{const y=p.p>0&&p.d>0?(p.d/p.p*100):0,us=p.t==='us';
