@@ -265,6 +265,14 @@ pre,.scroll{overflow-x:auto}
 .sg-it mark{background:none;color:#0e8f5e;font-weight:700}
 .sg-y{text-align:right;display:flex;flex-direction:column;align-items:flex-end}.sg-y b{font:700 14px 'Inter Tight','Noto Sans KR';color:var(--deep)}.sg-y small{font-size:11px;color:var(--mute)}
 .sg-empty{padding:16px 12px;color:var(--mute);text-align:center;font-size:13.5px}.sg-empty small{font-size:12px}
+.fs-native{position:absolute!important;opacity:0;pointer-events:none;width:1px!important;height:1px!important;overflow:hidden}
+.fsel{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;height:44px;padding:0 12px 0 14px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);font:inherit;font-size:15px;text-align:left;cursor:pointer;transition:border-color .15s,box-shadow .15s}
+.fsel span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fsel svg{flex:none;color:var(--mute);transition:transform .2s}
+.fsel:hover{border-color:#b9cfc4}.fsel.open,.fsel:focus-visible{border-color:#2fae73;box-shadow:0 0 0 3px rgba(47,174,115,.15);outline:none}.fsel.open svg{transform:rotate(180deg)}
+.fsel:disabled{background:var(--field);color:#8a9a92;cursor:not-allowed}.sub2 .fsel{height:36px;font-size:14px;border-radius:8px}
+.fsp{padding:6px}.fs-it{grid-template-columns:auto minmax(0,1fr) 18px}.fs-it:not(:has(.sg-bd)){grid-template-columns:minmax(0,1fr) 18px}
+.fs-ck{color:#0e8f5e;font-weight:700;text-align:center}.fs-it.sel b{color:var(--deep)}
 .tmcap{margin:8px 0 0;font-size:12.5px;color:var(--mute)}
 @media(max-width:1000px){.o3 .pf{grid-template-columns:minmax(0,1fr)}.tm{flex:none;height:240px;min-height:0}}
 @media(max-width:1000px){.hgrid{grid-template-columns:minmax(0,1fr)}.hcol{display:contents}.o1{order:1}.o2{order:2}.o3{order:3}.o4{order:4}.o5{order:5}.o6{order:6}}
@@ -336,7 +344,7 @@ pre,.scroll{overflow-x:auto}
   <div class="strip">
     <h2>보유 종목</h2>
     <p class="sub">종목명이나 티커로 검색하면 주가와 배당이 자동으로 채워져요. 처음 보이는 4종목은 예시예요.</p>
-    <div class="sug" id="sug" role="listbox" hidden></div>
+    <div class="sug" id="sug" role="listbox" hidden></div><div class="sug fsp" id="fsp" role="listbox" hidden></div>
     <div id="rows"></div>
     <div style="display:flex;gap:8px;flex-wrap:wrap">
       <button id="add" type="button">+ 종목 추가</button>
@@ -477,7 +485,7 @@ function rowsHTML(){
   ${tips.map(t=>`<p class="tip">${esc(t)}</p>`).join('')}
  </div>`}).join('')||'<p class="sub">종목을 추가해 보세요.</p>';
 }
-function drawRows(){$('rows').innerHTML=rowsHTML()}
+function drawRows(){$('rows').innerHTML=rowsHTML();fancySel($('rows'))}
 
 function monthly(R){
  const m=Array(12).fill(0),rows=[];let real=0,tot=0;
@@ -535,7 +543,7 @@ function hlM(k,el){const tt=$('calTip');document.querySelectorAll('#cal .col').f
  tt.innerHTML=`<b>${k+1}월 ${esc(won(v))} <em>${D.net?'세후':'세전'}</em></b><span>1년의 ${(v/(D.sum||1)*100).toFixed(1)}%</span>`+parts.map(p=>`<span class="row"><i style="background:${p.g.c}"></i>${esc(p.g.n.length>14?p.g.n.slice(0,14)+'…':p.g.n)}<b>${esc(won(p.x))}</b></span>`).join('');
  tt.classList.add('on');const hw=tt.offsetWidth/2;tt.style.left=Math.min(Math.max(b.left-box.left+b.width/2,hw),box.width-hw)+'px';tt.style.top=Math.max(b.top-box.top-8,0)+'px';tt.classList.add('on')}
 const short=n=>{n=Math.round(n);return n>=1e8?(n/1e8).toFixed(1).replace(/\.0$/,'')+'억':n>=1e4?Math.round(n/1e4).toLocaleString('ko-KR')+'만':n.toLocaleString('ko-KR')};
-function render(){
+function render(){fsSyncAll();
  const c=calc(1);
  const a=num(S.adj);$('adjV').textContent=(a>0?'+':'')+a+'%';{const q=(a+50)/80*100;$('adj').style.background=`linear-gradient(90deg,var(--coral) 0 ${q}%,var(--mint2) ${q}% 100%)`}$('netLab').textContent='세금·건보료 빼고 매달 들어오는 돈 (연평균)'+(a?` · 배당 ${a>0?'+':''}${a}% 가정`:'');
  $('netM').innerHTML=esc(Math.round(c.net/12).toLocaleString('ko-KR'))+'<small>원</small>';
@@ -632,6 +640,33 @@ let UNI=[],DDATE='',UMAP=new Map();
 const getP=id=>PRE.find(p=>p.id===id)||UMAP.get(id);
 const KRCC=n=>/커버드콜/.test(n)&&!/미국|나스닥|S&P|글로벌|채|달러|일본|중국|인도|테슬라|엔비디아|빅테크/.test(n);
 const fillDL=()=>{SUGP=null};
+const FSH={acc:{gen:'배당소득세 15.4% · 금융소득 합산',isa:'비과세 한도 후 9.9% 분리과세',pen:'연금 수령 때 3.3~5.5%'},
+ t:{us:'미국 상장 · 일반계좌 전용',kr_etf:'국내 상장 · 모든 계좌 가능',kr_stock:'국내 상장 개별주식',kr_hd:'고배당 분리과세 선택 가능'},
+ hi:{dep:'가족 직장보험에 올라가 있어요',reg:'퇴사 후 보통 여기예요',emp:'회사 다니며 보험료를 내요'},
+ isaT:{'200':'일반형','400':'총급여 5천만원 이하 등'},fq:{}};
+const FSI={acc:{gen:'일',isa:'I',pen:'연'},t:{us:'US',kr_etf:'KR',kr_stock:'KR',kr_hd:'KR'}};
+const CHEV='<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+function fsKey(sel){return sel.dataset.k||sel.id}
+function fancySel(root){root.querySelectorAll('select:not([data-fs])').forEach(sel=>{sel.dataset.fs=1;const b=document.createElement('button');b.type='button';b.className='fsel';b.setAttribute('aria-haspopup','listbox');sel.after(b);sel.classList.add('fs-native');fsSync(sel)})}
+function fsSync(sel){const b=sel.nextElementSibling;if(!b||!b.classList.contains('fsel'))return;const o=sel.options[sel.selectedIndex];b.disabled=sel.disabled;b.title=sel.title||'';b.innerHTML=`<span>${esc(o?o.text:'')}</span>${CHEV}`}
+function fsSyncAll(){document.querySelectorAll('select[data-fs]').forEach(fsSync)}
+let FS={sel:null,act:0};
+function fsOpen(sel){const box=$('fsp'),k=fsKey(sel),H=FSH[k]||{},I=FSI[k]||{};FS={sel,act:sel.selectedIndex};
+ box.innerHTML=[...sel.options].map((o,i)=>`<div class="sg-it fs-it${i===sel.selectedIndex?' on sel':''}" role="option" data-fi="${i}">${I[o.value]?`<span class="sg-bd ${I[o.value]==='US'?'us':'kr'}">${esc(I[o.value])}</span>`:''}<span class="sg-tx"><b>${esc(o.text)}</b>${H[o.value]?`<small>${esc(H[o.value])}</small>`:''}</span><span class="fs-ck">${i===sel.selectedIndex?'✓':''}</span></div>`).join('');
+ const r=sel.nextElementSibling.getBoundingClientRect();box.style.left=Math.max(8,Math.min(r.left,innerWidth-Math.max(r.width,240)-8))+'px';box.style.width=Math.max(r.width,240)+'px';
+ box.hidden=false;const bh=box.offsetHeight;box.style.top=(r.bottom+6+bh>innerHeight&&r.top-6-bh>0?r.top-6-bh:r.bottom+6)+'px';sel.nextElementSibling.classList.add('open')}
+function fsClose(){$('fsp').hidden=true;if(FS.sel&&FS.sel.nextElementSibling)FS.sel.nextElementSibling.classList.remove('open');FS.sel=null}
+function fsPick(i){const sel=FS.sel;fsClose();if(!sel||sel.selectedIndex===i){return}sel.selectedIndex=i;fsSync(sel);sel.dispatchEvent(new Event('input',{bubbles:true}));sel.dispatchEvent(new Event('change',{bubbles:true}))}
+document.addEventListener('click',e=>{const b=e.target.closest('.fsel');if(b){const sel=b.previousElementSibling;if(FS.sel===sel){fsClose();return}fsClose();if(!b.disabled)fsOpen(sel);return}if(!e.target.closest('#fsp'))fsClose()});
+$('fsp').addEventListener('mousedown',e=>{e.preventDefault();const it=e.target.closest('.fs-it');if(it)fsPick(+it.dataset.fi)});
+$('fsp').addEventListener('mousemove',e=>{const it=e.target.closest('.fs-it');if(!it)return;FS.act=+it.dataset.fi;$('fsp').querySelectorAll('.fs-it').forEach((x,i)=>x.classList.toggle('on',i===FS.act))});
+document.addEventListener('keydown',e=>{if(!FS.sel)return;const n=FS.sel.options.length;if(e.key==='Escape'){e.preventDefault();const b=FS.sel.nextElementSibling;fsClose();b&&b.focus()}
+ else if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();FS.act=(FS.act+(e.key==='ArrowDown'?1:-1)+n)%n;$('fsp').querySelectorAll('.fs-it').forEach((x,i)=>x.classList.toggle('on',i===FS.act))}
+ else if(e.key==='Enter'||e.key===' '){e.preventDefault();fsPick(FS.act)}});
+document.addEventListener('keydown',e=>{const b=e.target.closest&&e.target.closest('.fsel');if(b&&!FS.sel&&(e.key==='ArrowDown'||e.key==='ArrowUp')){e.preventDefault();fsOpen(b.previousElementSibling)}},true);
+addEventListener('scroll',()=>{if(FS.sel)fsClose()},{passive:true});addEventListener('resize',()=>{if(FS.sel)fsClose()});
+fancySel(document);
+
 let SUGP=null,SUG={el:null,list:[],act:0};
 const nrm=x=>String(x||'').toLowerCase().replace(/[\s\-·.]/g,'');
 function sugFind(q,k){if(!SUGP)SUGP=pool().map(p=>({p,n:nrm(p.n),c:nrm(p.code||p.id)}));const toks=String(q||'').toLowerCase().split(/\s+/).map(nrm).filter(Boolean);q=nrm(q);
