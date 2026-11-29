@@ -470,9 +470,11 @@ function donut(svg,parts,center,sub){const tot=parts.reduce((s,p)=>s+p.v,0),C=2*
  svg.innerHTML=`<circle cx="60" cy="60" r="44" fill="none" stroke="#e8f8ef" stroke-width="18"/>`+(tot>0?parts.map((p,i)=>{if(!(p.v>0))return'';const L=p.v/tot*C,seg=`<circle class="seg" data-g="${i}" cx="60" cy="60" r="44" fill="none" stroke="${p.c}" stroke-width="18" stroke-dasharray="${Math.max(0,L-1.5)} ${C}" stroke-dashoffset="${-off}" transform="rotate(-90 60 60)"/>`;off+=L;return seg}).join(''):'')+
  `<text class="ct" x="60" y="60" text-anchor="middle" font-size="14" font-weight="700" fill="#0e5a3c" font-family="Inter Tight,Noto Sans KR">${esc(center)}</text><text class="cs" x="60" y="76" text-anchor="middle" font-size="9.5" fill="#4f6359" font-family="Inter,Noto Sans KR">${esc(sub)}</text>`}
 let LASTG=[],LASTM=[],LASTR=1;
-function tmLay(it,x,y,w,h,out){if(!it.length)return;if(it.length===1){out.push({...it[0],x,y,w,h});return}
- const tot=it.reduce((a,b)=>a+b.v,0);let acc=0,k=0;while(k<it.length-1&&acc+it[k].v<=tot/2){acc+=it[k].v;k++}if(k===0){acc=it[0].v;k=1}
- const f=tot?acc/tot:.5,A=it.slice(0,k),B=it.slice(k);if(w>=h){tmLay(A,x,y,w*f,h,out);tmLay(B,x+w*f,y,w*(1-f),h,out)}else{tmLay(A,x,y,w,h*f,out);tmLay(B,x,y+h*f,w,h*(1-f),out)}}
+function tmLay(it,x,y,w,h,out){const tot=it.reduce((a,b)=>a+b.v,0);if(!tot)return;const sc=w*h/tot,a=it.map(o=>({...o,A:o.v*sc}));
+ const worst=(row,s)=>{const sum=row.reduce((p,o)=>p+o.A,0),mx=Math.max(...row.map(o=>o.A)),mn=Math.min(...row.map(o=>o.A));return Math.max(s*s*mx/(sum*sum),sum*sum/(s*s*mn))};
+ let row=[],i=0;while(i<a.length){const s=Math.min(w,h),o=a[i];if(!row.length||worst([...row,o],s)<=worst(row,s)){row.push(o);i++;continue}
+  const sum=row.reduce((p,q)=>p+q.A,0);if(w>=h){const rw=sum/h;let yy=y;row.forEach(q=>{const qh=q.A/rw;out.push({...q,x,y:yy,w:rw,h:qh});yy+=qh});x+=rw;w-=rw}else{const rh=sum/w;let xx=x;row.forEach(q=>{const qw=q.A/rh;out.push({...q,x:xx,y,w:qw,h:rh});xx+=qw});y+=rh;h-=rh}row=[]}
+ if(row.length){const sum=row.reduce((p,q)=>p+q.A,0);if(w>=h){const rw=sum/h;let yy=y;row.forEach(q=>{const qh=q.A/rw;out.push({...q,x,y:yy,w:rw,h:qh});yy+=qh})}else{const rh=sum/w;let xx=x;row.forEach(q=>{const qw=q.A/rh;out.push({...q,x:xx,y,w:qw,h:rh});xx+=qw})}}}
 function treemap(el,G,div){const W=el.clientWidth||600,H=el.clientHeight||280,tot=G.reduce((a,g)=>a+(div?g.gross:g.inv),0);
  const it=G.map((g,i)=>({i,g,v:div?g.gross:g.inv})).filter(o=>o.v>0).sort((a,b)=>b.v-a.v),out=[];tmLay(it,0,0,W,H,out);
  const lum=h=>{const n=parseInt(h.slice(1),16),r=n>>16&255,gg=n>>8&255,b=n&255;return(.299*r+.587*gg+.114*b)/255};
