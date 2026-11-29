@@ -29,10 +29,18 @@ def _log(msg):
 
 
 def _search(s, fr, to, page):
-    data = {"method": "searchDetailsSub", "currentPageSize": "100", "pageIndex": str(page),
-            "orderMode": "1", "orderStat": "D", "forward": "details_sub",
-            "reportNm": "ETF이익금분배", "reportNmTemp": "ETF이익금분배",
-            "fromDate": fr.isoformat(), "toDate": to.isoformat(), "bfrDsclsType": "on"}
+    data = {k: "" for k in ("disclosureType01 disclosureType02 disclosureType03 disclosureType04 disclosureType05 "
+                            "disclosureType06 disclosureType07 disclosureType08 disclosureType09 disclosureType10 "
+                            "disclosureType11 disclosureType13 disclosureType14 disclosureType20 pDisclosureType01 "
+                            "pDisclosureType02 pDisclosureType03 pDisclosureType04 pDisclosureType05 pDisclosureType06 "
+                            "pDisclosureType07 pDisclosureType08 pDisclosureType09 pDisclosureType10 pDisclosureType11 "
+                            "pDisclosureType13 pDisclosureType14 pDisclosureType20 searchCodeType repIsuSrtCd "
+                            "allRepIsuSrtCd oldSearchCorpName disclosureType disTypevalue reportCd searchCorpName "
+                            "business marketType settlementMonth securities submitOblgNm enterprise reportNmPop").split()}
+    data.update({"method": "searchDetailsSub", "currentPageSize": "100", "pageIndex": str(page),
+                 "orderMode": "1", "orderStat": "D", "forward": "details_sub",
+                 "reportNm": "ETF이익금분배", "reportNmTemp": "ETF이익금분배",
+                 "fromDate": fr.isoformat(), "toDate": to.isoformat(), "bfrDsclsType": "on"})
     r = s.post(BASE + "/disclosure/details.do", data=data, timeout=30)
     r.raise_for_status()
     out = []
@@ -93,7 +101,7 @@ def update(cache_path):
         # 기간을 90일 단위로 나눠 페이지를 넘기며 목록을 받습니다.
         start = fr
         while start <= today:
-            end = min(start + timedelta(days=89), today)
+            end = min(start + timedelta(days=29), today)
             page = 1
             while True:
                 got = _search(s, start, end, page)
@@ -106,6 +114,9 @@ def update(cache_path):
             time.sleep(0.3)
     except Exception as e:
         _log(f"목록 조회 실패: {e}")
+        return _series(rows), False
+    if not found:
+        _log("목록이 비어 있어 캐시를 그대로 둡니다.")
         return _series(rows), False
     todo = sorted({a for a, t in found if TITLE_OK in t.replace(" ", "") and a not in seen})
     _log(f"새 분배금 공시 {len(todo)}건 (목록 {len(found)}건)")
