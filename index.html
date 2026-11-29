@@ -272,6 +272,7 @@ pre,.scroll{overflow-x:auto}
 .fsel:hover{border-color:#b9cfc4}.fsel.open,.fsel:focus-visible{border-color:#2fae73;box-shadow:0 0 0 3px rgba(47,174,115,.15);outline:none}.fsel.open svg{transform:rotate(180deg)}
 .fsel:disabled{background:var(--field);color:#8a9a92;cursor:not-allowed}.sub2 .fsel{height:36px;font-size:14px;border-radius:8px}
 .fsp{padding:6px}.fs-it{grid-template-columns:auto minmax(0,1fr) 18px}.fs-it:not(:has(.sg-bd)){grid-template-columns:minmax(0,1fr) 18px}
+.fsp .sg-tx small,.fsp .sg-tx b{white-space:normal;overflow:visible}.fsp .sg-tx small{line-height:1.4}
 .fs-ck{color:#0e8f5e;font-weight:700;text-align:center}.fs-it.sel b{color:var(--deep)}
 .tmcap{margin:8px 0 0;font-size:12.5px;color:var(--mute)}
 @media(max-width:1000px){.o3 .pf{grid-template-columns:minmax(0,1fr)}.tm{flex:none;height:240px;min-height:0}}
@@ -644,7 +645,7 @@ const FSH={acc:{gen:'배당소득세 15.4% · 금융소득 합산',isa:'비과�
  t:{us:'미국 상장 · 일반계좌 전용',kr_etf:'국내 상장 · 모든 계좌 가능',kr_stock:'국내 상장 개별주식',kr_hd:'고배당 분리과세 선택 가능'},
  hi:{dep:'가족 직장보험에 올라가 있어요',reg:'퇴사 후 보통 여기예요',emp:'회사 다니며 보험료를 내요'},
  isaT:{'200':'일반형','400':'총급여 5천만원 이하 등'},fq:{}};
-const FSI={acc:{gen:'일',isa:'I',pen:'연'},t:{us:'US',kr_etf:'KR',kr_stock:'KR',kr_hd:'KR'}};
+const FSI={t:{us:'US',kr_etf:'KR',kr_stock:'KR',kr_hd:'KR'}};
 const CHEV='<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 function fsKey(sel){return sel.dataset.k||sel.id}
 function fancySel(root){root.querySelectorAll('select:not([data-fs])').forEach(sel=>{sel.dataset.fs=1;const b=document.createElement('button');b.type='button';b.className='fsel';b.setAttribute('aria-haspopup','listbox');sel.after(b);sel.classList.add('fs-native');fsSync(sel)})}
@@ -653,8 +654,8 @@ function fsSyncAll(){document.querySelectorAll('select[data-fs]').forEach(fsSync
 let FS={sel:null,act:0};
 function fsOpen(sel){const box=$('fsp'),k=fsKey(sel),H=FSH[k]||{},I=FSI[k]||{};FS={sel,act:sel.selectedIndex};
  box.innerHTML=[...sel.options].map((o,i)=>`<div class="sg-it fs-it${i===sel.selectedIndex?' on sel':''}" role="option" data-fi="${i}">${I[o.value]?`<span class="sg-bd ${I[o.value]==='US'?'us':'kr'}">${esc(I[o.value])}</span>`:''}<span class="sg-tx"><b>${esc(o.text)}</b>${H[o.value]?`<small>${esc(H[o.value])}</small>`:''}</span><span class="fs-ck">${i===sel.selectedIndex?'✓':''}</span></div>`).join('');
- const r=sel.nextElementSibling.getBoundingClientRect();box.style.left=Math.max(8,Math.min(r.left,innerWidth-Math.max(r.width,240)-8))+'px';box.style.width=Math.max(r.width,240)+'px';
- box.hidden=false;const bh=box.offsetHeight;box.style.top=(r.bottom+6+bh>innerHeight&&r.top-6-bh>0?r.top-6-bh:r.bottom+6)+'px';sel.nextElementSibling.classList.add('open')}
+ const r=sel.nextElementSibling.getBoundingClientRect();box.style.left=r.left+'px';box.style.width='max-content';box.style.minWidth=Math.max(r.width,240)+'px';box.style.maxWidth=Math.min(380,innerWidth-16)+'px';
+ box.hidden=false;{const bw=box.offsetWidth;box.style.left=Math.max(8,Math.min(r.left,innerWidth-bw-8))+'px'}const bh=box.offsetHeight;box.style.top=(r.bottom+6+bh>innerHeight&&r.top-6-bh>0?r.top-6-bh:r.bottom+6)+'px';sel.nextElementSibling.classList.add('open')}
 function fsClose(){$('fsp').hidden=true;if(FS.sel&&FS.sel.nextElementSibling)FS.sel.nextElementSibling.classList.remove('open');FS.sel=null}
 function fsPick(i){const sel=FS.sel;fsClose();if(!sel||sel.selectedIndex===i){return}sel.selectedIndex=i;fsSync(sel);sel.dispatchEvent(new Event('input',{bubbles:true}));sel.dispatchEvent(new Event('change',{bubbles:true}))}
 document.addEventListener('click',e=>{const b=e.target.closest('.fsel');if(b){const sel=b.previousElementSibling;if(FS.sel===sel){fsClose();return}fsClose();if(!b.disabled)fsOpen(sel);return}if(!e.target.closest('#fsp'))fsClose()});
