@@ -405,6 +405,10 @@ pre,.scroll{overflow-x:auto}
  .need{margin-top:12px;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)!important;border-radius:12px}.need div{padding:9px 12px}.need span{font-size:11px}#tgtOut{font-size:18px}.need .more b{font-size:15px}.need small{font-size:10px}
  .tgcap{margin-top:12px}
  /* 월별 차트 */
+ .bigrow{margin-bottom:6px}.adj{margin:8px 0 6px}.flow{margin-top:14px!important}.split{margin:16px 0 10px}
+ .calsum{display:grid;grid-template-columns:repeat(3,auto);justify-content:start;gap:2px 14px;margin:0 0 4px}.calsum .cdot{display:none}.calsum .cs{white-space:nowrap}.calsum .cn{display:none}
+ .o4 .note{font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.01em}
+
  .o4 .cal{flex:none!important;height:190px!important;margin-top:16px}
  .calsum{font-size:12.5px;margin-bottom:4px}
  .mlab{font-size:10px!important}
@@ -705,9 +709,9 @@ function drawCal(c,m,G){const net=S.calNet,key=r=>(r.h.code||r.h.n||'?').toUpper
  CALD={per,tot,sum,G,net};const H=v=>v/mx*84;
  $('cal').innerHTML=tot.map((v,k)=>`<div class="col${!flat&&k===mi&&v>0?' max':''}" data-m="${k}" tabindex="0" aria-label="${k+1}월 ${won(v)}" style="--h:${H(v)}%"><span class="v">${v>0?esc(short(v)):''}</span><div class="stk" style="height:${H(v)}%">${per[k].map((x,gi)=>x>0?`<i style="flex:${x};background:${G[gi].c}"></i>`:'').join('')}</div></div>`).join('')
   +(sum>0?`<div class="avg" style="bottom:${H(avg)}%"></div>`:'')+'<div class="tt" id="calTip" role="tooltip"></div>';
- $('calMax').innerHTML=!sum?'':(flat?`매달 약 <b>${esc(man(tot[0]))}</b>`:`최대 ${mi+1}월 <b>${esc(man(tot[mi]))}</b> · 최소 ${mn+1}월 <b>${esc(man(tot[mn]))}</b>`)+` · <span class="avgk"></span>월평균 <b>${esc(man(avg))}</b> (${net?'세후':'세전'})`;
+ $('calMax').innerHTML=!sum?'':(flat?`<span class="cs">매달 약 <b>${esc(man(tot[0]))}</b></span>`:`<span class="cs">최대 ${mi+1}월 <b>${esc(man(tot[mi]))}</b></span><i class="cdot"> · </i><span class="cs">최소 ${mn+1}월 <b>${esc(man(tot[mn]))}</b></span>`)+`<i class="cdot"> · </i><span class="cs"><span class="avgk"></span>월평균 <b>${esc(man(avg))}</b></span><i class="cdot"> </i><span class="cs cn">(${net?'세후':'세전'})</span>`;
  document.querySelectorAll('[data-cm]').forEach(b=>b.classList.toggle('on',(b.dataset.cm==='n')===!!net));
- $('calNote').textContent=c.gross?(m.realShare>0.5?'최근 1년 실제 배당 기록 기준이에요. 실제 입금은 며칠~한 달 늦을 수 있어요.':'기록이 없는 종목은 1년 배당을 지급 주기대로 고르게 나눴어요.')+(net?' 세후는 세금만 뺀 값이에요. (건보료 미반영)':''):''}
+ $('calNote').textContent=c.gross?(m.realShare>0.5?'최근 1년 기록 기준 · 실제 입금은 며칠 늦을 수 있어요':'기록 없는 종목은 지급 주기대로 나눴어요')+(net?' · 세후는 건보료 미반영':''):''}
 function hlM(k,el){const tt=$('calTip');document.querySelectorAll('#cal .col').forEach((d,j)=>d.classList.toggle('on',j===k));
  if(k==null||!el||!CALD){tt&&tt.classList.remove('on');return}const D=CALD,v=D.tot[k],box=$('cal').getBoundingClientRect(),b=el.querySelector('.stk').getBoundingClientRect();
  const parts=D.G.map((g,i)=>({g,x:D.per[k][i]})).filter(p=>p.x>0).sort((a,b)=>b.x-a.x).slice(0,5);
