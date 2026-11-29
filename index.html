@@ -83,18 +83,18 @@ header .hero p{max-width:none}
 .tg{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.tg span{background:var(--field);border-radius:8px;padding:4px 10px;font-size:13px}.tg span.w{background:#ffe9e0;color:var(--warnc);font-weight:600}
 .pts{list-style:none;margin:14px 0 0;padding:12px 0 0;border-top:1px dashed var(--line);display:grid;gap:6px}.pts li{position:relative;padding-left:14px;font-size:13px;line-height:1.5;color:var(--mute)}.pts li::before{content:'';position:absolute;left:2px;top:.62em;width:5px;height:5px;border-radius:50%;background:#9fb5aa}.pts b{color:var(--ink)}
 .pf{display:grid;grid-template-columns:minmax(0,250px) minmax(0,1fr);gap:28px;align-items:center}
-.legend li:not(.hd) em{color:var(--mute)}.legend .hd em.act{color:var(--ink);font-weight:700}.legend li em.act{font-weight:700;color:var(--ink)}
+
 .donuts{display:grid;grid-template-columns:minmax(0,1fr)}
 .donuts figure{display:none}.donuts:not(.dv) figure:first-child,.donuts.dv figure:last-child{display:block;animation:dfade .25s ease}@keyframes dfade{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
 .donuts figure{margin:0;text-align:center}
 .donuts svg{width:100%;max-width:230px;aspect-ratio:1;display:block;margin:0 auto}
 .donuts figcaption{font-size:13px;color:var(--mute);margin-top:4px}
-.legend{list-style:none;margin:0;padding:0;font-size:14px}
-.legend li{display:grid;grid-template-columns:12px minmax(0,1fr) 4.2em 4.2em;gap:8px;align-items:center;padding:6px 0;border-top:1px solid var(--line)}
-.legend li.hd{border-top:0;color:var(--mute);font-size:12px;padding-bottom:2px}
-.legend i{width:12px;height:12px;border-radius:3px;display:block}
-.legend em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
-.legend span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+
+
+
+
+
 .cal{position:relative;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:6px;height:170px;margin-top:6px}
 .hcol>.o4{justify-content:flex-start}.o4 .cal{flex:1 1 auto;height:auto;min-height:200px;margin-top:22px}
 .hcol>.o5,.hcol>.o6{flex:0 0 auto}.hcol>.o6{flex:1 1 auto}
@@ -117,7 +117,7 @@ header .hero p{max-width:none}
 .tt{position:absolute;transform:translate(-50%,-100%);background:var(--ink);color:#fff;padding:7px 11px;border-radius:9px;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .12s;z-index:10;width:max-content;max-width:280px;display:grid;gap:1px;text-align:left;box-shadow:0 6px 16px rgba(0,0,0,.18)}
 .tt.on{opacity:1}.tt b{font-size:14px}.tt span{font-size:12px;color:#cfe9db}
 .donuts .seg{cursor:pointer;transition:opacity .15s,stroke-width .15s}
-.legend li[data-g]{cursor:pointer;border-radius:6px}.legend li.on{background:var(--mint2)}.legend li.on span{font-weight:600;color:var(--ink)}
+
 .bars .r{display:grid;grid-template-columns:7.5em minmax(0,1fr) auto;gap:8px;align-items:center;font-size:14px;margin:7px 0}
 .bars .t{height:10px;background:var(--mint2);border-radius:5px;overflow:hidden}
 .bars .t i{display:block;height:100%;background:var(--coral);border-radius:5px}
@@ -162,7 +162,7 @@ header .hero p{max-width:none}
 .meta{display:flex;flex-wrap:wrap;gap:6px 6px;align-items:center;margin-top:12px;padding-top:10px;border-top:1px dashed var(--line);font-size:13.5px;color:var(--mute)}
 .meta b{color:var(--ink);font-variant-numeric:tabular-nums}
 .meta>span:not(.sp){display:inline-flex;align-items:center;gap:4px;height:28px;padding:0 11px;border-radius:999px;background:var(--field);border:1px solid var(--line);white-space:nowrap}
-.meta>span.ac{background:#fff;border-style:dashed}.meta>span:empty{display:none}
+.meta>span.ac{background:#fff;border-style:dashed}.meta>span.nod{color:var(--warnc);border-color:#ffc9b5;background:#fff8f4}.meta>span:empty{display:none}
 .meta .sp{margin-left:auto;display:flex;gap:10px;align-items:center}
 .inl{flex-direction:row;align-items:center;gap:6px;font-size:13.5px;color:var(--mute)}
 .inl input{width:68px;height:34px;padding:0 8px}
@@ -232,7 +232,7 @@ pre,.scroll{overflow-x:auto}
 .o5.wide .bars{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 24px}.o5.wide .bars .r{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"l b" "t t";margin:4px 0;row-gap:6px}.o5.wide .bars .r>span:first-child{grid-area:l}.o5.wide .bars .r b{grid-area:b}.o5.wide .bars .t{grid-area:t}
 @media(max-width:760px){.o5.wide .bars{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:1000px){.hcol{display:contents!important}}
-.o3 .pf{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:28px;align-items:start}
+.o3 .pf{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:24px;align-items:stretch}
 .tm{position:relative;height:280px;border-radius:12px;overflow:hidden;background:var(--mint2)}
 .tm .tile{position:absolute;box-sizing:border-box;border:2px solid #fff;border-radius:10px;padding:10px 12px;overflow:hidden;cursor:pointer;transition:left .35s ease,top .35s ease,width .35s ease,height .35s ease,opacity .15s,filter .15s;display:flex;flex-direction:column;justify-content:flex-end;gap:1px}
 .tm .tile .n{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -240,6 +240,19 @@ pre,.scroll{overflow-x:auto}
 .tm .tile .a{font-size:12px;opacity:.85;white-space:nowrap}
 .tm .tile.s .n,.tm .tile.s .a{display:none}.tm .tile.s .p{font-size:14px}.tm .tile.xs>*{display:none}
 .tm.hl .tile:not(.on){opacity:.35}.tm .tile.on{filter:brightness(1.05)}
+.legend{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;justify-content:space-between;gap:6px;height:100%}
+.legend li{padding:8px 10px;border-radius:10px;cursor:pointer;transition:background .15s}
+.legend li.on{background:var(--mint2)}
+.legend .lh{display:flex;align-items:center;gap:8px;margin-bottom:5px;min-width:0}
+.legend .lh i{width:10px;height:10px;border-radius:3px;background:var(--c);flex:none}
+.legend .lh span{font-size:14px;font-weight:600;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;flex:1}
+.legend .ef{flex:none;font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--field);color:var(--mute);white-space:nowrap}
+.legend .ef.up{background:var(--mint2);color:var(--deep)}.legend .ef.dn{background:#fff1ea;color:var(--warnc)}.legend .ef.none{background:#f1f3f2;color:#8a9a92}
+.legend .lr{display:grid;grid-template-columns:2.2em minmax(0,1fr) 3.4em 5.6em;gap:8px;align-items:center;font-size:12px;color:var(--mute);line-height:1.5}
+.legend .lb{height:6px;border-radius:3px;background:#eef2f0;overflow:hidden}.legend .lb i{display:block;height:100%;background:var(--c);opacity:.45;border-radius:3px;transition:width .35s}
+.legend .lr em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums}.legend .lr small{text-align:right;white-space:nowrap;font-size:12px}
+.legend .lr.act{color:var(--ink)}.legend .lr.act .lb i{opacity:1}.legend .lr.act em{font-weight:700}
+.legend .emp{color:var(--mute);cursor:default}
 .tmcap{margin:8px 0 0;font-size:12.5px;color:var(--mute)}
 @media(max-width:1000px){.o3 .pf{grid-template-columns:minmax(0,1fr)}.tm{height:230px}}
 @media(max-width:1000px){.hgrid{grid-template-columns:minmax(0,1fr)}.hcol{display:contents}.o1{order:1}.o2{order:2}.o3{order:3}.o4{order:4}.o5{order:5}.o6{order:6}}
@@ -447,7 +460,7 @@ function rowsHTML(){
    <label>최근 1년 주당 배당 (${usd?'달러':'원'})<input class="dec" inputmode="decimal" data-k="d" value="${esc(fmtD(h.d))}"></label>
    <label>지급 주기<select data-k="fq">${Object.entries(FQ).map(([k,v])=>`<option value="${k}"${k===h.fq?' selected':''}>${v}</option>`).join('')}</select></label>
    <label>지급월 (분기·반기·연)<input data-k="mo" value="${esc(h.mo)}" placeholder="예: 3,6,9,12"${h.fq==='M'?' disabled':''}></label></div>`}
-  <div class="meta">${lock?`<span>주가 <b>${cur(h.p)}</b></span><span>1년 배당 <b>${cur(h.d)}</b></span><span>${FQ[h.fq]||''}${h.fq!=='M'&&h.mo?` (${esc(h.mo)}월)`:''}</span><span>${DDATE?esc(DDATE)+' 기준 자동':'기본값'}</span>`:auto?'<span>직접 고친 값으로 계산 중 · 자동 갱신 멈춤</span>':'<span>직접 입력한 값으로 계산 중</span>'}${usd?'<span class="ac">미국 상장 · 일반계좌 전용</span>':h.t==='kr_etf'?'<span class="ac">국내 상장 · 일반·ISA·연금 모두 가능</span>':''}
+  <div class="meta">${lock?`<span>주가 <b>${cur(h.p)}</b></span><span>1년 배당 <b>${cur(h.d)}</b></span><span>${FQ[h.fq]||''}${h.fq!=='M'&&h.mo?` (${esc(h.mo)}월)`:''}</span><span>${DDATE?esc(DDATE)+' 기준 자동':'기본값'}</span>`:auto?'<span>직접 고친 값으로 계산 중 · 자동 갱신 멈춤</span>':'<span>직접 입력한 값으로 계산 중</span>'}${usd?'<span class="ac">미국 상장 · 일반계좌 전용</span>':h.t==='kr_etf'?'<span class="ac">국내 상장 · 일반·ISA·연금 모두 가능</span>':''}${lock&&!(num(h.d)>0)?'<span class="ac nod">분배 기록을 아직 못 찾았어요 · 직접 수정으로 입력할 수 있어요</span>':''}
    <span class="sp"><span class="chip">${usd?'미국 15% 원천징수':h.acc==='isa'?'ISA · 비과세 한도 후 9.9%':h.acc==='pen'?`연금 수령 때 ${num(S.age)>=80?'3.3':num(S.age)>=70?'4.4':'5.5'}%`:'배당소득세 15.4%'}</span>${h.t==='kr_etf'&&!usd&&h.acc!=='pen'?`<label class="inl" title="분배금 가운데 세금이 붙는 부분의 비율이에요. ETF마다 정해지고 계좌와는 상관없어요.">분배금 중 과세분<input type="number" data-k="r" value="${esc(h.r)}" min="0" max="100" aria-label="분배금 중 과세분 비율">%</label>`:''}${lock?`<button type="button" class="ghost" data-edit="${i}">직접 수정</button>`:auto?`<button type="button" class="ghost" data-reset="${i}">자동값으로</button>`:''}</span></div>
   ${tips.map(t=>`<p class="tip">${esc(t)}</p>`).join('')}
  </div>`}).join('')||'<p class="sub">종목을 추가해 보세요.</p>';
@@ -542,7 +555,10 @@ function render(){
  document.querySelectorAll('[data-pv]').forEach(b=>b.classList.toggle('on',(b.dataset.pv==='d')===!!S.pvDiv));
  treemap($('tm'),G,!!S.pvDiv);$('tmCap').innerHTML=S.pvDiv?`칸 크기 = 배당 비중 · 월 배당 합계 <b>${esc(man(c.gross/12))}</b>`:`칸 크기 = 투자금 비중 · 총 투자금 <b>${esc(man(c.inv))}</b>`;
  const ti=G.reduce((s,g)=>s+g.inv,0)||1,tg=G.reduce((s,g)=>s+g.gross,0)||1;
- $('legend').innerHTML=G.length?`<li class="hd"><i></i><span>종목</span><em${S.pvDiv?'':' class="act"'}>투자</em><em${S.pvDiv?' class="act"':''}>배당</em></li>`+G.map((g,i)=>`<li data-g="${i}"><i style="background:${g.c}"></i><span title="${esc(g.n)}">${esc(g.n)}</span><em${S.pvDiv?'':' class="act"'}>${(g.inv/ti*100).toFixed(0)}%</em><em${S.pvDiv?' class="act"':''}>${(g.gross/tg*100).toFixed(0)}%</em></li>`).join(''):'<li>종목을 추가해 보세요.</li>';
+ {const dv=!!S.pvDiv,row=(lab,p,amt,on)=>`<div class="lr${on?' act':''}"><span>${lab}</span><span class="lb"><i style="width:${Math.min(100,p).toFixed(1)}%"></i></span><em>${p.toFixed(p<10&&p>0?1:0)}%</em><small>${amt}</small></div>`;
+  $('legend').innerHTML=G.length?G.map((g,i)=>{const pi=g.inv/ti*100,pg=g.gross/tg*100,ef=pi?pg/pi:0;
+   const badge=!(g.gross>0)?'<b class="ef none">배당 기록 없음</b>':ef>=1.1?`<b class="ef up">배당 효율 ${ef.toFixed(1)}배</b>`:ef<=0.9?`<b class="ef dn">배당 효율 ${ef.toFixed(1)}배</b>`:`<b class="ef">배당 효율 ${ef.toFixed(1)}배</b>`;
+   return `<li data-g="${i}" style="--c:${g.c}"><div class="lh"><i></i><span title="${esc(g.n)}">${esc(g.n)}</span>${badge}</div>${row('투자',pi,esc(short(g.inv))+'원',!dv)}${row('배당',pg,g.gross>0?'월 '+esc(short(g.gross/12))+'원':'-',dv)}</li>`}).join(''):'<li class="emp">종목을 추가해 보세요.</li>'}
  document.querySelectorAll('.h').forEach(b=>{const h=S.h[+b.dataset.i];const g=h&&(gi.get((h.code||h.n||'?').toUpperCase()));b.style.setProperty('--hc',g?g.c:OTH)});
  const T0=num(S.target),pr=T0?Math.min(1,c.net/12/T0):0;$('ringArc').setAttribute('stroke-dasharray',`${(pr*2*Math.PI*50).toFixed(1)} 400`);$('ringArc').setAttribute('stroke',pr>=1?'#2fae73':'#ff8257');$('goalPct').style.color=pr>=1?'var(--deep)':'var(--warnc)';$('goalPct').textContent=T0?Math.round(c.net/12/T0*100)+'%':'-';
  c.R.forEach((r,i)=>{const g=$('g'+i);if(!g)return;const hv=$('hv'+i);if(hv)hv.textContent=r.inv?(r.h.mode==='qty'?`≈ ${man(r.inv)} 투자`:`≈ ${man(r.inv)} · ${Math.floor(r.sh).toLocaleString('ko-KR')}주`):'';g.textContent=won(r.gross/12);$('n'+i).textContent=won((r.gross-r.tax)/12);$('y'+i).textContent=pct(r.inv?r.gross/r.inv:0)});
