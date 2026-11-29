@@ -226,7 +226,7 @@ def main():
     try:
         series, _ok = kind.update(ROOT / "data" / "kr_dist_cache.json")
         for c, ser in series.items():
-            sm = kind.summarize(ser)
+            sm = kind.summarize(ser, name=(kr_prices.get(c) or {}).get("n", ""))
             if sm:
                 kind_sum[c] = sm
         print(f"KIND 분배금 {len(kind_sum)}종")
@@ -320,7 +320,7 @@ def main():
             if hb and any(hb):
                 e["h"] = hb
             if dv.get("est"):
-                e["x"] = 1  # 상장 1년 미만이라 연환산한 값
+                e["x"] = dv["est"]  # 1: 연환산, 2: 첫 분배로 월배당 가정, 3: 기록 1회뿐
         kr_list.append(e)
 
     # 미국 전체 (배당 주는 ETF·보통주)

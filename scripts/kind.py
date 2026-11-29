@@ -156,7 +156,7 @@ def _series(rows):
     return out
 
 
-def summarize(series, today=None):
+def summarize(series, today=None, name=""):
     """최근 1년 분배 기록을 계산기 형식으로 요약합니다.
 
     월배당인데 상장 1년이 안 돼 기록이 적으면 평균 × 12로 연환산하고 est=True를 붙입니다.
@@ -182,14 +182,21 @@ def summarize(series, today=None):
     for d, a in rec:
         by[int(d[5:7]) - 1] += a
     total = sum(a for _, a in rec)
-    est = False
+    est = 0
+    # 기록이 1번뿐이고 최근(90일 이내)이면 막 상장한 ETF일 가능성이 큽니다.
+    if n == 1 and (today - ds[0]).days <= 90:
+        if re.search(r"배당|커버드콜|인컴|리츠|월지급|프리미엄|고정", name or ""):
+            avg = total
+            total, by, freq, est = avg * 12, [avg] * 12, "M", 2
+            return {"dps12m": round(total, 4), "freq": freq, "payMonths": [], "byMonth": [round(x, 4) for x in by], "est": est, "n": n}
+        est = 3
     if freq == "M":
         months = {d[:7] for d, _ in rec}
         if len(months) < 11 and (today - ds[0]).days < 330:
             avg = total / len(months)
             total = avg * 12
             by = [x if x > 0 else avg for x in by]
-            est = True
+            est = 1
     pay = sorted({int(d[5:7]) for d, _ in rec}) if freq != "M" else []
     return {"dps12m": round(total, 4), "freq": freq, "payMonths": pay,
             "byMonth": [round(x, 4) for x in by], "est": est, "n": n}
