@@ -13,6 +13,7 @@ GitHub Actions에서 주 1회(그리고 종목 목록이 바뀔 때) 실행돼 d
 import json
 import re
 import sys
+import time
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
@@ -172,6 +173,75 @@ def kind_dists(code, cache):
     return out
 
 
+KIND_ARCHIVE = HIST / "_kind.json"
+KIND_FROM = date(2022, 1, 1)
+KIND_BUDGET_SEC = 18 * 60
+
+
+def kind_archive(codes, cache):
+    """시뮬레이터용 국내 ETF 분배금 장기 보관본.
+
+    계산기용 캐시(kr_dist_cache.json)는 최근 2년만 남기므로, 모으는 종목의 기록을 여기에 지우지 않고 쌓아요.
+    캐시가 시작되기 전 기간은 KIND 공시를 오래된 달부터 조금씩(실행마다 최대 18분) 거슬러 채워요.
+    """
+    arc = load_json(KIND_ARCHIVE, {"next": KIND_FROM.isoformat(), "seen": [], "rows": {}})
+    rows = arc.setdefault("rows", {})
+    for key, val in (cache.get("rows") or {}).items():
+        if key.split("|")[0] in codes:
+            rows[key] = val
+    starts = [k.split("|")[1] for k in (cache.get("rows") or {})]
+    stop = date.fromisoformat(min(starts)) if starts else date.today()
+    nxt = date.fromisoformat(arc.get("next") or KIND_FROM.isoformat())
+    if nxt < stop:
+        try:
+            sys.path.insert(0, str(Path(__file__).resolve().parent))
+            import kind
+            s = requests.Session()
+            s.headers.update(kind.UA)
+            seen = set(arc.get("seen", []))
+            t0 = time.time()
+            while nxt < stop and time.time() - t0 < KIND_BUDGET_SEC:
+                end = min(nxt + timedelta(days=29), stop)
+                found, page = [], 1
+                while True:
+                    got = kind._search(s, nxt, end, page)
+                    found += got
+                    if len(got) < 100:
+                        break
+                    page += 1
+                    time.sleep(0.3)
+                todo = sorted({a for a, t in found if kind.TITLE_OK in t.replace(" ", "") and a not in seen})
+                for acpt in todo:
+                    if time.time() - t0 > KIND_BUDGET_SEC:
+                        break
+                    try:
+                        url = kind._doc_url(s, acpt)
+                        if url:
+                            r = s.get(url, timeout=30)
+                            r.encoding = r.apparent_encoding or "utf-8"
+                            for code, base, amt in kind._parse(r.text):
+                                if code in codes:
+                                    key = f"{code}|{base}"
+                                    if key not in rows or rows[key][1] <= acpt:
+                                        rows[key] = [amt, acpt]
+                        seen.add(acpt)
+                    except Exception as e:
+                        warn(f"KIND {acpt} 읽기 실패: {e}")
+                    time.sleep(0.25)
+                else:
+                    nxt = end + timedelta(days=1)
+                    seen = {a for a in seen if a[:8] >= nxt.strftime("%Y%m%d")}
+                    continue
+                break
+            arc["seen"] = sorted(seen)
+            print(f"KIND 보관본: {nxt.isoformat()}까지 채움 (목표 {stop.isoformat()}), 기록 {len(rows)}건")
+        except Exception as e:
+            warn(f"KIND 보관본 채우기 실패: {e}")
+    arc["next"] = nxt.isoformat()
+    KIND_ARCHIVE.write_text(json.dumps(arc, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    return {"rows": rows}
+
+
 def merge_kr_divs(rows, yahoo_divs, kind):
     """Yahoo 분배금을 기본으로, 그 근처(±7일)에 없는 KIND 분배금을 배당락일 기준으로 더합니다."""
     days = [d for d, _ in rows]
@@ -205,6 +275,11 @@ def main():
         kr[t["code"]] = {"r": t.get("taxableRatio", 100)}
     for t in extra.get("kr", []):
         kr.setdefault(t["c"], {}).update({k: v for k, v in t.items() if k in ("r", "k", "n")})
+
+    try:
+        cache = kind_archive(set(kr), cache)
+    except Exception as e:
+        warn(f"KIND 보관본 실패: {e}")
 
     index = []
     prev_index = {e["c"]: e for e in load_json(HIST / "index.json", {}).get("items", [])}
@@ -250,15 +325,28 @@ def main():
     for code, meta in sorted(kr.items()):
         name = meta.get("n") or kr_names.get(code) or code
         try:
-            rows = naver_history(code)
+            try:
+                rows = naver_history(code)
+            except Exception as e:
+                warn(f"{code} 네이버 시세 실패: {e}")
+                rows = []
             ydiv = {}
             if yf and code.isdigit():
                 try:
                     yrows, ydiv = yahoo_history(yf, code + ".KS")
-                    if not rows:
+                    # 네이버는 최근 3,000거래일까지만 줘서, 그 앞은 Yahoo 종가로 이어 붙여요.
+                    if rows:
+                        first = rows[0][0]
+                        older = [r for r in yrows if r[0] < first]
+                        same = [r for r in yrows if r[0] == first]
+                        if older and same and abs(same[0][1] / rows[0][1] - 1) < 0.03:
+                            rows = older + rows
+                        elif older:
+                            warn(f"{code} Yahoo 과거 종가가 네이버와 맞지 않아 이어 붙이지 않았어요.")
+                    else:
                         rows = yrows
                 except Exception as e:
-                    warn(f"{code} Yahoo 분배금 실패: {e}")
+                    warn(f"{code} Yahoo 실패: {e}")
             divs = merge_kr_divs(rows, ydiv, kind_dists(code, cache))
             obj = encode(code, name, "kr", meta.get("r", 100), rows, divs, meta.get("k") or kr_gain_kind(name))
             if not obj:
