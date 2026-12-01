@@ -207,7 +207,7 @@ footer a{color:var(--deep)}
    <li><b>일반계좌 매도</b>: 국내주식형 ETF 매매차익은 비과세, 그 외 국내 ETF는 매매차익의 15.4%, 미국 종목은 원화 기준 양도차익에서 250만원을 빼고 22%예요. 마지막 날 한 번에 판다고 봐요.</li>
    <li><b>ISA</b>: 만기에 순이익에서 200만원(서민형 400만원)을 빼고 9.9%예요. 국내주식형 ETF 매매차익은 순이익에서 빼요. 연 2,000만원까지 넣을 수 있어요.</li>
    <li><b>연금저축</b>: 세액공제는 해마다 600만원까지예요. 연금으로 받을 때 공제받은 원금과 수익에 3.3~5.5%를 매겨요. 연 1,500만원을 넘게 받으면 16.5% 분리과세나 종합과세를 골라야 해요.</li>
-   <li><b>성과 지표</b>: 그날 넣은 돈을 뺀 하루 수익률을 이어 붙인 시간가중수익률로 CAGR·MDD를 구해요. 샤프지수는 (월 수익률 − 무위험 수익률) 평균 ÷ 월 수익률 표준편차 × √12예요.</li>
+   <li><b>성과 지표</b>: 그날 넣은 돈을 뺀 하루 수익률을 이어 붙인 시간가중수익률로 CAGR·MDD를 구해요. 샤프지수는 (월 수익률 − 무위험 수익률) 평균 ÷ 월 수익률 표준편차 × √12예요. 첫 매수일부터 재고, 한 달을 다 채우지 못한 처음·끝 달은 빼요.</li>
    <li>미국 직상장 종목이 든 조합은 ISA·연금저축에 담을 수 없어 일반계좌로 계산해요. 금융소득종합과세, 건보료, 과표기준가는 넣지 않았어요. 과거 수익률이 미래를 보장하지 않아요.</li>
   </ul></section>
  </div>
@@ -431,23 +431,29 @@ function xirr(flows){
 }
 
 function metrics(days,D,buys){
-  // 시간가중수익률 지수: 그날 넣은 돈을 빼고 전날 평가액 대비 얼마나 움직였는지
-  const n=days.length,idx=new Float64Array(n);idx[0]=1;
-  for(let i=1;i<n;i++){const a=(buys.get(i)||0)*unit(),prev=D.val[i-1];idx[i]=prev>0?idx[i-1]*((D.val[i]-a)/prev):idx[i-1]}
-  const yrs=(days[n-1]-days[0])/365.25;
+  // 시간가중수익률 지수: 그날 넣은 돈을 빼고 전날 평가액 대비 얼마나 움직였는지. 첫 매수일부터 계산해요.
+  const n=days.length;let i0=0;while(i0<n&&!(buys.get(i0)>0))i0++;
+  if(i0>=n-1)return{cagr:NaN,mdd:NaN,sharpe:NaN,vol:NaN,best:NaN,worstM:NaN,months:0};
+  const idx=new Float64Array(n);idx[i0]=1;
+  for(let i=i0+1;i<n;i++){const a=(buys.get(i)||0)*unit(),prev=D.val[i-1];idx[i]=prev>0?idx[i-1]*((D.val[i]-a)/prev):idx[i-1]}
+  const yrs=(days[n-1]-days[i0])/365.25;
   const cagr=yrs>0.2?Math.pow(idx[n-1],1/yrs)-1:NaN;
-  let pk=0,mdd=0;for(const v of idx){if(v>pk)pk=v;const r=v/pk-1;if(r<mdd)mdd=r}
-  const me=[];let lastM=-1;
-  for(let i=0;i<n;i++){const d=new Date(days[i]*DAY),m=d.getUTCFullYear()*12+d.getUTCMonth();if(m!==lastM){me.push(i?idx[i-1]:idx[0]);lastM=m}}
-  me.push(idx[n-1]);
-  const mr=[];for(let i=1;i<me.length;i++)mr.push(me[i]/me[i-1]-1);
+  let pk=0,mdd=0;for(let i=i0;i<n;i++){const v=idx[i];if(v>pk)pk=v;const r=v/pk-1;if(r<mdd)mdd=r}
+  // 월말 지수 → 월 수익률. 처음·끝 달이 한 달을 다 채우지 못하면 빼요(표준 방식).
+  const mk=e=>{const d=new Date(e*DAY);return d.getUTCFullYear()*12+d.getUTCMonth()};
+  const ends=[];let cur=mk(days[i0]);
+  for(let i=i0;i<n;i++){const m=mk(days[i]);if(m!==cur){ends.push(i-1);cur=m}}
+  ends.push(n-1);
+  const startFull=(i0>0&&mk(days[i0-1])===mk(days[i0]))?false:new Date(days[i0]*DAY).getUTCDate()<=5;
+  const endFull=new Date(days[n-1]*DAY).getUTCDate()>=25;
+  const pts=[];if(startFull)pts.push(i0);pts.push(...ends);if(!endFull)pts.pop();
+  const mr=[];for(let k=1;k<pts.length;k++)mr.push(idx[pts[k]]/idx[pts[k-1]]-1);
   const rfm=Math.pow(1+(S.rf||0)/100,1/12)-1;
   let sharpe=NaN,vol=NaN;
-  if(mr.length>=6){const ex=mr.map(r=>r-rfm),mu=ex.reduce((a,b)=>a+b,0)/ex.length;
-    const m0=mr.reduce((a,b)=>a+b,0)/mr.length,sd=Math.sqrt(mr.reduce((a,b)=>a+(b-m0)**2,0)/(mr.length-1));
-    vol=sd*Math.sqrt(12);sharpe=sd>0?mu/sd*Math.sqrt(12):NaN}
+  if(mr.length>=6){const m0=mr.reduce((a,b)=>a+b,0)/mr.length,sd=Math.sqrt(mr.reduce((a,b)=>a+(b-m0)**2,0)/(mr.length-1));
+    vol=sd*Math.sqrt(12);sharpe=sd>0?(m0-rfm)/sd*Math.sqrt(12):NaN}
   const best=mr.length?Math.max(...mr):NaN,worstM=mr.length?Math.min(...mr):NaN;
-  return{cagr,mdd,sharpe,vol,best,worstM};
+  return{cagr,mdd,sharpe,vol,best,worstM,months:mr.length};
 }
 async function run(){
   const PS=S.ports.map((P,p)=>({p,n:P.n.trim()||'조합 '+PN[p],rows:P.rows.filter(r=>r.c&&meta(r.c)&&(+r.w||0)>0)})).filter(x=>x.rows.length);
@@ -517,7 +523,7 @@ function render(){
 }
 function met(){
   const{R}=LAST;
-  $('mSub').textContent=`세금 떼기 전 · 무위험 수익률 ${(+S.rf||0).toFixed(1)}%`;
+  $('mSub').textContent=`세금 떼기 전 · 무위험 수익률 ${(+S.rf||0).toFixed(1)}% · 샤프·변동성은 꽉 찬 ${R[0].M.months}개월 기준`;
   const cols=[['CAGR',x=>x.M.cagr,pct,1],['MDD',x=>x.M.mdd,pct,1],['연 변동성',x=>x.M.vol,v=>isFinite(v)?(v*100).toFixed(1)+'%':'-',-1],['샤프지수',x=>x.M.sharpe,v=>isFinite(v)?v.toFixed(2):'-',1],['최고의 달',x=>x.M.best,pct,0],['최악의 달',x=>x.M.worstM,pct,0],['XIRR',x=>x.irr,pct,1],['최대 평가손실',x=>x.worst,pct,1]];
   const bestv=cols.map(([,f,,dir])=>{if(!dir||R.length<2)return null;const vs=R.map(f).filter(isFinite);return vs.length?(dir>0?Math.max(...vs):Math.min(...vs)):null});
   $('met').innerHTML=`<thead><tr><th>조합</th>${cols.map(c=>`<th>${c[0]}</th>`).join('')}</tr></thead><tbody>`+
