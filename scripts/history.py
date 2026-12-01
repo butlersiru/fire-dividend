@@ -198,6 +198,21 @@ def kind_archive(codes, cache):
             import kind
             s = requests.Session()
             s.headers.update(kind.UA)
+            orig_get, orig_post = s.get, s.post
+
+            def polite(fn):
+                def call(*args, **kw):
+                    for wait in (0, 30, 90, 180):
+                        if wait:
+                            print(f"KIND 요청 제한(429) — {wait}초 쉬었다가 다시 시도")
+                            time.sleep(wait)
+                        time.sleep(1.2)
+                        r = fn(*args, **kw)
+                        if r.status_code != 429:
+                            return r
+                    return r
+                return call
+            s.get, s.post = polite(orig_get), polite(orig_post)
             seen = set(arc.get("seen", []))
             t0 = time.time()
             while nxt < stop and time.time() - t0 < KIND_BUDGET_SEC:
@@ -240,6 +255,33 @@ def kind_archive(codes, cache):
     arc["next"] = nxt.isoformat()
     KIND_ARCHIVE.write_text(json.dumps(arc, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     return {"rows": rows}
+
+
+def unadjust(rows, divs):
+    """네이버 차트 종가는 분배금만큼 과거 가격을 깎은 수정주가예요. 분배금 기록으로 원래 종가를 되살려요.
+    배당락일 t의 분배금 D에 대해 수정계수 f = 1 - D / 전날 원래 종가 를 그 전 가격에 곱했다고 보고 거꾸로 풀어요."""
+    n = len(rows)
+    out = [0.0] * n
+    exd = {d for d, a in divs.items() if a > 0}
+    F = 1.0
+    for i in range(n - 1, -1, -1):
+        d, adj = rows[i]
+        if i + 1 < n and rows[i + 1][0] in exd:
+            D = divs[rows[i + 1][0]]
+            raw = adj / F + D
+            if raw > D:
+                F *= 1 - D / raw
+        out[i] = (d, adj / F)
+    return out
+
+
+def compare(a, b):
+    """두 종가 시계열의 같은 날 상대 차이 (중앙값, 최댓값)"""
+    m = dict(b)
+    diffs = sorted(abs(c / m[d] - 1) for d, c in a if d in m and m[d] > 0)
+    if not diffs:
+        return None
+    return diffs[len(diffs) // 2], diffs[-1]
 
 
 def merge_kr_divs(rows, yahoo_divs, kind):
@@ -326,28 +368,29 @@ def main():
         name = meta.get("n") or kr_names.get(code) or code
         try:
             try:
-                rows = naver_history(code)
+                nrows = naver_history(code)
             except Exception as e:
                 warn(f"{code} 네이버 시세 실패: {e}")
-                rows = []
-            ydiv = {}
+                nrows = []
+            yrows, ydiv = [], {}
             if yf and code.isdigit():
                 try:
                     yrows, ydiv = yahoo_history(yf, code + ".KS")
-                    # 네이버는 최근 3,000거래일까지만 줘서, 그 앞은 Yahoo 종가로 이어 붙여요.
-                    if rows:
-                        first = rows[0][0]
-                        older = [r for r in yrows if r[0] < first]
-                        same = [r for r in yrows if r[0] == first]
-                        if older and same and abs(same[0][1] / rows[0][1] - 1) < 0.03:
-                            rows = older + rows
-                        elif older:
-                            warn(f"{code} Yahoo 과거 종가가 네이버와 맞지 않아 이어 붙이지 않았어요.")
-                    else:
-                        rows = yrows
                 except Exception as e:
                     warn(f"{code} Yahoo 실패: {e}")
-            divs = merge_kr_divs(rows, ydiv, kind_dists(code, cache))
+            base = sorted({d: 0 for d, _ in yrows + nrows}.items())
+            divs = merge_kr_divs(base, ydiv, kind_dists(code, cache))
+            if yrows:
+                # 숫자 코드는 Yahoo 원래 종가(분배금 미반영)를 그대로 써요. 네이버 되살린 값과 맞는지 로그로 확인.
+                rows = yrows
+                if nrows:
+                    c = compare(unadjust(nrows, divs), yrows)
+                    if c:
+                        print(f"  {code} 네이버 복원 vs Yahoo 차이: 중앙 {c[0]*100:.2f}%, 최대 {c[1]*100:.2f}%")
+                last = yrows[-1][0]
+                rows = rows + [r for r in unadjust(nrows, divs) if r[0] > last] if nrows else rows
+            else:
+                rows = unadjust(nrows, divs) if nrows else []
             obj = encode(code, name, "kr", meta.get("r", 100), rows, divs, meta.get("k") or kr_gain_kind(name))
             if not obj:
                 raise ValueError("시세 없음")
