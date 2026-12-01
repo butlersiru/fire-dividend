@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ETF 적립식 투자 시뮬레이터</title>
-<meta name="description" content="ETF를 매일·매주·매달 적립식으로 샀다면 지금 얼마일까? 종목과 비중을 바꾼 여러 조합을 나란히 비교하고, 일반계좌·ISA·연금저축 세후 금액과 분배금 재투자까지 실제 과거 시세로 계산하는 시뮬레이터.">
-<meta name="keywords" content="ETF 적립식 시뮬레이션, ETF 포트폴리오 비교, ETF 백테스트, ISA 연금저축 비교, 분배금 재투자, 집사 시루">
+<title>ETF 투자 시뮬레이터 (적립식·거치식)</title>
+<meta name="description" content="ETF를 매일·매주·매달 적립식으로, 또는 처음에 한 번에(거치식) 샀다면 지금 얼마일까? 종목과 비중을 바꾼 여러 조합을 나란히 비교하고, 일반계좌·ISA·연금저축 세후 금액과 분배금 재투자까지 실제 과거 시세로 계산하는 시뮬레이터.">
+<meta name="keywords" content="ETF 적립식 시뮬레이션, ETF 거치식 시뮬레이션, ETF 포트폴리오 비교, ETF 백테스트, ISA 연금저축 비교, 분배금 재투자, 집사 시루">
 <meta property="og:type" content="website">
-<meta property="og:title" content="ETF 적립식 투자 시뮬레이터 — 조합별 비교, 계좌별 세후까지">
+<meta property="og:title" content="ETF 투자 시뮬레이터 — 적립식·거치식, 조합별 비교, 계좌별 세후까지">
 <meta property="og:description" content="종목·비중을 바꾼 조합을 여러 개 넣고, 같은 돈을 같은 기간 모았을 때 세후로 얼마가 남는지 실제 과거 시세로 비교해요.">
 <meta property="og:locale" content="ko_KR">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -33,6 +33,9 @@ h1,h2,h3,.big{font-family:'Inter Tight','Noto Sans KR',sans-serif}
 .links a{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 12px;border-radius:999px;background:rgba(255,255,255,.7);color:var(--deep);text-decoration:none;font-size:14px;font-weight:600}
 .links a b{background:#03c75a;color:#fff;border-radius:4px;font-size:11px;padding:0 4px}
 h1{font-size:clamp(30px,4.4vw,46px);line-height:1.06;margin:0 0 8px;text-wrap:balance;font-weight:700;color:var(--deep)}
+.modes{display:inline-flex;background:rgba(255,255,255,.55);border-radius:14px;padding:4px;gap:4px;margin:0 0 14px}
+.modes button{min-height:42px;border:0;background:transparent;color:var(--mute);border-radius:10px;padding:0 18px;font-size:16px}
+.modes button.on{background:var(--deep);color:#fff}
 .lead{margin:0;font-size:clamp(16px,1.8vw,19px);max-width:64ch}.lead b{color:var(--sap)}
 #dataInfo{margin:10px 0 0;font-size:13.5px;color:#5a4a40}
 .card{background:var(--panel);border-radius:18px;padding:20px 22px;border:1px solid rgba(74,58,48,.08);box-shadow:0 12px 32px -22px rgba(74,58,48,.45)}
@@ -133,8 +136,9 @@ footer a{color:var(--deep)}
 <header class="topband"><div class="wrap">
  <div class="toprow"><div class="brand"><i></i>집사 시루의 파이어 계산기</div>
   <div class="links"><a href="./">월배당 계산기</a><a href="https://blog.naver.com/butler_siru" target="_blank" rel="noopener"><b>N</b>집사 시루 블로그 ↗</a></div></div>
- <h1 id="ttl">ETF 적립식 투자 시뮬레이터</h1>
- <p class="lead">종목과 비중을 바꾼 <b>여러 조합</b>을 같은 돈, 같은 기간으로 매일·매주·매달 모았다면? <b>계좌별 세후 금액</b>까지 실제 과거 시세로 나란히 비교해요.</p>
+ <div class="modes" id="mode" role="group" aria-label="투자 방식"><button type="button" data-v="dca">적립식</button><button type="button" data-v="lump">거치식</button></div>
+ <h1 id="ttl">ETF 투자 시뮬레이터</h1>
+ <p class="lead" id="lead"></p>
  <p id="dataInfo">과거 시세 목록을 불러오는 중이에요…</p>
 
  <section class="hero" aria-live="polite">
@@ -156,12 +160,15 @@ footer a{color:var(--deep)}
 
  <section class="strip card">
   <h2>투입 방법</h2>
-  <p class="sub">모든 조합에 똑같이 적용돼요. 투입금은 조합마다 비중대로 나눠 사요.</p>
+  <p class="sub" id="setSub">모든 조합에 똑같이 적용돼요. 투입금은 조합마다 비중대로 나눠 사요.</p>
   <div class="sets">
-   <div><span class="fl">투입 주기</span><div class="seg" id="freq"><button type="button" data-v="d">매일</button><button type="button" data-v="w">매주</button><button type="button" data-v="m">매달</button></div>
+   <div id="dcaBox"><span class="fl">투입 주기</span><div class="seg" id="freq"><button type="button" data-v="d">매일</button><button type="button" data-v="w">매주</button><button type="button" data-v="m">매달</button></div>
     <div class="f2" style="margin-top:12px">
      <div><label for="amt">한 번에 넣는 돈</label><span class="u"><input id="amt" inputmode="numeric"><em>원</em></span></div>
      <div id="whenW"><label for="when" id="whenL">투입일</label><select id="when"></select></div></div></div>
+   <div id="lumpBox"><label for="lamt">처음에 한 번에 넣는 돈</label><span class="u"><input id="lamt" inputmode="numeric"><em>원</em></span>
+    <div class="chips" id="lchips"><button type="button" data-a="10000000">1,000만</button><button type="button" data-a="30000000">3,000만</button><button type="button" data-a="50000000">5,000만</button><button type="button" data-a="100000000">1억</button></div>
+    <p class="hint">시작일 첫 거래일 종가로 조합 비중대로 한 번에 사요.</p></div>
    <div><div class="f2"><div><label for="from">시작일</label><input type="date" id="from"></div><div><label for="to">종료일</label><input type="date" id="to"></div></div>
     <div class="chips" id="pchips"><button type="button" data-y="0">가능한 전체</button><button type="button" data-y="10">최근 10년</button><button type="button" data-y="5">5년</button><button type="button" data-y="3">3년</button><button type="button" data-y="1">1년</button></div>
     <p class="hint" id="rangeHint"></p></div>
@@ -179,7 +186,7 @@ footer a{color:var(--deep)}
 
  <section class="strip card"><h3>성과 지표 <span id="mSub"></span></h3>
   <div class="scroll"><table id="met"></table></div>
-  <p class="note"><b>CAGR·MDD·변동성·샤프지수</b>는 넣은 돈의 시점과 상관없이 조합 자체가 굴러간 성적(시간가중수익률)이에요. 백테스트 사이트에서 흔히 보는 값과 같은 방식이에요. <b>XIRR</b>은 적립식으로 넣은 내 돈의 연환산 수익률, <b>최대 평가손실</b>은 투입 원금 대비 가장 많이 물렸을 때예요. 샤프지수는 월간 수익률로 계산했어요. 칸마다 가장 좋은 값을 칠했어요.</p></section>
+  <p class="note"><b>CAGR·MDD·변동성·샤프지수</b>는 넣은 돈의 시점과 상관없이 조합 자체가 굴러간 성적(시간가중수익률)이에요. 백테스트 사이트에서 흔히 보는 값과 같은 방식이에요. <b>XIRR</b>은 세금까지 뗀 내 돈의 연환산 수익률, <b>최대 평가손실</b>은 투입 원금 대비 가장 많이 물렸을 때예요. 샤프지수는 월간 수익률로 계산했어요. 칸마다 가장 좋은 값을 칠했어요.</p></section>
 
  <section class="strip card"><h3>계좌별 세후 비교 <span id="cmpSub"></span></h3>
   <div class="scroll"><table id="cmp"></table></div>
@@ -194,7 +201,7 @@ footer a{color:var(--deep)}
   <section class="card"><h3>블로그용 요약</h3><pre id="sum">-</pre><button type="button" id="copy">요약 복사</button> <span class="note" id="copied"></span></section>
   <section class="card"><h3>이렇게 계산했어요</h3><ul class="rules">
    <li><b>시세</b>: 미국 종목은 Yahoo Finance, 국내 ETF는 네이버 일별 종가예요. 매주 토요일에 갱신돼요.</li>
-   <li><b>같은 조건</b>: 모든 조합을 같은 날, 같은 금액으로 사요. 기간은 모든 조합의 종목이 상장된 뒤부터예요.</li>
+   <li><b>같은 조건</b>: 모든 조합을 같은 날, 같은 금액으로 사요. 거치식은 시작일 첫 거래일에 한 번에 사요. 기간은 모든 조합의 종목이 상장된 뒤부터예요.</li>
    <li><b>매수</b>: 투입일 종가로 소수점까지 산다고 봐요. 휴장이면 다음 거래일에 사요. 미국 종목은 그날 원달러 환율로 바꿔 사고, 환전·매매 수수료는 넣지 않았어요.</li>
    <li><b>분배금</b>: 배당락일 종가로 같은 종목을 다시 사요. 일반계좌는 국내 ETF 15.4%(과세분만), 미국 종목 15% 원천징수를 먼저 떼요. ISA·연금저축은 그 자리에서 떼지 않아요.</li>
    <li><b>일반계좌 매도</b>: 국내주식형 ETF 매매차익은 비과세, 그 외 국내 ETF는 매매차익의 15.4%, 미국 종목은 원화 기준 양도차익에서 250만원을 빼고 22%예요. 마지막 날 한 번에 판다고 봐요.</li>
@@ -220,7 +227,7 @@ const LS='fireSimV2';
 const ACN={gen:'일반계좌',isa:'ISA',pen:'연금저축'};
 const FN={d:'매일',w:'매주',m:'매달'};
 let IDX=[],IMAP=new Map(),CACHE=new Map(),FX=null,LAST=null;
-let S={ports:[{n:'조합 A',rows:[{c:'360750',w:60},{c:'446720',w:40}]},{n:'조합 B',rows:[{c:'133690',w:100}]}],freq:'m',amt:500000,when:1,acc:'gen',re:1,from:'',to:'',isa:2000000,ded:0.132,pr:0.055,rf:3};
+let S={ports:[{n:'조합 A',rows:[{c:'360750',w:60},{c:'446720',w:40}]},{n:'조합 B',rows:[{c:'133690',w:100}]}],freq:'m',amt:500000,when:1,acc:'gen',re:1,from:'',to:'',isa:2000000,ded:0.132,pr:0.055,rf:3,mode:'dca',lump:10000000};
 try{const s=JSON.parse(localStorage.getItem(LS)||'null');if(s&&Array.isArray(s.ports)&&s.ports.length)S={...S,...s};
   else{const o=JSON.parse(localStorage.getItem('fireSimV1')||'null');if(o&&Array.isArray(o.rows)){const{rows,...rest}=o;S={...S,...rest,ports:[{n:'조합 A',rows}]}}}}catch(e){}
 const save=()=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}};
@@ -340,6 +347,12 @@ document.addEventListener('focusout',e=>{const q=e.target;if(!(q.classList&&q.cl
 /* ---------- 투입 방법 ---------- */
 const hasUS=P=>P.rows.some(r=>meta(r.c)&&meta(r.c).t==='us');
 function segs(){
+  const lp=S.mode==='lump';
+  $('mode').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===S.mode));
+  $('dcaBox').hidden=lp;$('lumpBox').hidden=!lp;
+  $('lead').innerHTML=lp?'종목과 비중을 바꾼 <b>여러 조합</b>에 같은 돈을 <b>처음에 한 번에</b> 넣었다면? <b>계좌별 세후 금액</b>과 CAGR·MDD·샤프지수까지 실제 과거 시세로 나란히 비교해요.':'종목과 비중을 바꾼 <b>여러 조합</b>을 같은 돈, 같은 기간으로 <b>매일·매주·매달</b> 모았다면? <b>계좌별 세후 금액</b>과 CAGR·MDD·샤프지수까지 실제 과거 시세로 나란히 비교해요.';
+  $('setSub').textContent=lp?'모든 조합에 똑같이 적용돼요. 처음 넣는 돈을 조합마다 비중대로 나눠 사요.':'모든 조합에 똑같이 적용돼요. 투입금은 조합마다 비중대로 나눠 사요.';
+  if(!LAST)$('ttl').textContent=lp?'ETF 거치식 투자 시뮬레이터':'ETF 적립식 투자 시뮬레이터';
   [['freq',S.freq],['acc',S.acc],['re',String(S.re)]].forEach(([id,v])=>$(id).querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===v)));
   $('isaOpt').hidden=S.acc!=='isa';$('penOpt').hidden=S.acc!=='pen';
   const us=S.ports.filter(hasUS).map(P=>P.n);
@@ -356,6 +369,10 @@ function segs(){
   S[id]=id==='re'?+b.dataset.v:b.dataset.v;segs();changed()}));
 $('amt').addEventListener('input',e=>{const v=num(e.target.value);S.amt=v;const p=e.target.selectionStart,l=e.target.value.length;e.target.value=v?v.toLocaleString():'';const d=e.target.value.length-l;try{e.target.setSelectionRange(p+d,p+d)}catch(_){}changed()});
 $('when').onchange=e=>{S.when=+e.target.value;changed()};
+$('mode').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.dataset.v===S.mode)return;S.mode=b.dataset.v;try{history.replaceState(null,'',S.mode==='lump'?'#lump':'#dca')}catch(_){}segs();changed(true)});
+$('lamt').addEventListener('input',e=>{const v=num(e.target.value);S.lump=v;const p=e.target.selectionStart,l=e.target.value.length;e.target.value=v?v.toLocaleString():'';const d=e.target.value.length-l;try{e.target.setSelectionRange(p+d,p+d)}catch(_){}changed()});
+$('lchips').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.lump=+b.dataset.a;$('lamt').value=S.lump.toLocaleString();changed()};
+window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if((h==='lump'||h==='dca')&&h!==S.mode){S.mode=h;segs();changed(true)}});
 $('rf').addEventListener('input',e=>{const v=parseFloat(e.target.value);S.rf=isFinite(v)?v:0;changed()});
 [['isaT','isa'],['ded','ded'],['pr','pr']].forEach(([id,k])=>$(id).onchange=e=>{S[k]=+e.target.value;changed()});
 $('from').onchange=e=>{S.from=e.target.value;changed()};$('to').onchange=e=>{S.to=e.target.value;changed()};
@@ -369,8 +386,10 @@ function ffill(src,days){
   for(let i=0;i<days.length;i++){while(j<src.d.length&&src.d[j]<=days[i]){last=src.p[j];j++}out[i]=last}
   return out;
 }
+const unit=()=>S.mode==='lump'?S.lump:S.amt;
 function buyDays(days){
   const m=new Map(),n=days.length,first=days[0],lastD=days[n-1];
+  if(S.mode==='lump'){m.set(0,1);return m}
   if(S.freq==='d'){days.forEach((_,i)=>m.set(i,1));return m}
   const targets=[];
   if(S.freq==='w'){const wd=(first+4)%7;let mon=first-((wd+6)%7);for(;mon<=lastD;mon+=7){const t=mon+S.when-1;if(t>=first)targets.push(t)}}
@@ -391,7 +410,7 @@ function simulate(ctx,T,acc,re,rec){
       const tax=acc==='gen'?g*(t.us?0.15:0.154*t.r/100):0,net=g-tax;
       divG+=g;divT+=tax;dnet[k]+=net;const y=yearOf(e);yDiv[y]=(yDiv[y]||0)+net;
       if(re){sh[k]+=net/px;cost[k]+=net}else cash+=net}
-    const a=(buys.get(i)||0)*S.amt;
+    const a=(buys.get(i)||0)*unit();
     if(a>0){P+=a;const y=yearOf(e);contrib[y]=(contrib[y]||0)+a;
       for(let k=0;k<K;k++){const t=T[k],aa=a*t.w;sh[k]+=aa/(t.px[i]*(t.us?fx[i]:1));cost[k]+=aa}}
     if(rec){let v=cash;for(let k=0;k<K;k++)v+=sh[k]*T[k].px[i]*(T[k].us?fx[i]:1);val[i]=v;inv[i]=P}
@@ -414,7 +433,7 @@ function xirr(flows){
 function metrics(days,D,buys){
   // 시간가중수익률 지수: 그날 넣은 돈을 빼고 전날 평가액 대비 얼마나 움직였는지
   const n=days.length,idx=new Float64Array(n);idx[0]=1;
-  for(let i=1;i<n;i++){const a=(buys.get(i)||0)*S.amt,prev=D.val[i-1];idx[i]=prev>0?idx[i-1]*((D.val[i]-a)/prev):idx[i-1]}
+  for(let i=1;i<n;i++){const a=(buys.get(i)||0)*unit(),prev=D.val[i-1];idx[i]=prev>0?idx[i-1]*((D.val[i]-a)/prev):idx[i-1]}
   const yrs=(days[n-1]-days[0])/365.25;
   const cagr=yrs>0.2?Math.pow(idx[n-1],1/yrs)-1:NaN;
   let pk=0,mdd=0;for(const v of idx){if(v>pk)pk=v;const r=v/pk-1;if(r<mdd)mdd=r}
@@ -433,7 +452,7 @@ function metrics(days,D,buys){
 async function run(){
   const PS=S.ports.map((P,p)=>({p,n:P.n.trim()||'조합 '+PN[p],rows:P.rows.filter(r=>r.c&&meta(r.c)&&(+r.w||0)>0)})).filter(x=>x.rows.length);
   if(!PS.length){$('res').innerHTML='';$('win').textContent='조합에 종목을 담고 비중을 넣으면 결과가 여기 나와요.';LAST=null;return}
-  if(!(S.amt>0)){$('win').textContent='한 번에 넣는 돈을 입력해 주세요.';return}
+  if(!(unit()>0)){$('win').textContent=S.mode==='lump'?'처음에 넣는 돈을 입력해 주세요.':'한 번에 넣는 돈을 입력해 주세요.';return}
   const codes=[...new Set(PS.flatMap(x=>x.rows.map(r=>r.c)))];
   let data;
   try{const arr=await Promise.all(codes.map(getT));data=new Map(codes.map((c,i)=>[c,arr[i]]));
@@ -452,7 +471,7 @@ async function run(){
   const buys=buyDays(days);let cnt=0;buys.forEach(v=>cnt+=v);
   const ctx={days,fx,buys};
   const pxC=new Map(codes.map(c=>[c,ffill(data.get(c),days)]));
-  const flowsBase=[];buys.forEach((c,i)=>flowsBase.push([days[i],-c*S.amt]));flowsBase.sort((p,q)=>p[0]-q[0]);
+  const flowsBase=[];buys.forEach((c,i)=>flowsBase.push([days[i],-c*unit()]));flowsBase.sort((p,q)=>p[0]-q[0]);
   const re=!!S.re;
   const R=PS.map(x=>{
     const wt=x.rows.reduce((s,r)=>s+(+r.w),0);
@@ -472,7 +491,9 @@ async function run(){
 function render(){
   const{R,days,cnt,yrs,P}=LAST,first=days[0],last=days[days.length-1];
   const best=R.reduce((m,x)=>x.D.net>m.D.net?x:m,R[0]);
-  $('ttl').textContent=R.length>1?`${R.length}개 조합, ${FN[S.freq]} ${won(S.amt)}씩 모았다면?`:`${R[0].T.length>1?R[0].T[0].n+' 외 '+(R[0].T.length-1)+'종목':R[0].T[0].n}, ${FN[S.freq]} ${won(S.amt)}씩 모았다면?`;
+  const who=R.length>1?`${R.length}개 조합`:(R[0].T.length>1?R[0].T[0].n+' 외 '+(R[0].T.length-1)+'종목':R[0].T[0].n);
+  $('ttl').textContent=S.mode==='lump'?`${who}, ${dot(first).slice(0,4)}년에 ${won(S.lump)} 넣었다면?`:`${who}, ${FN[S.freq]} ${won(S.amt)}씩 모았다면?`;
+  const how=S.mode==='lump'?`${dot(first)} 한 번에 투입`:`${cnt.toLocaleString()}회 투입`;
   $('res').innerHTML=R.map(x=>{const r=x.D.net/x.D.P-1;return`<div class="card rc" style="--c:${x.col}">
     <div class="lab">${esc(x.n)}${R.length>1&&x===best?'<em>1위</em>':''}</div>
     <p class="mix">${x.T.map(t=>esc(t.n)+' '+Math.round(t.w*100)+'%').join(' · ')}</p>
@@ -482,13 +503,15 @@ function render(){
      <div><span>XIRR</span><b>${pct(x.irr)}</b></div><div><span>최대 평가손실</span><b>${pct(x.worst)}</b></div><div><span>받은 분배금</span><b>${esc(won(x.D.dnet.reduce((a,b)=>a+b,0)))}</b></div></div>
     ${x.acc!==S.acc?'<p class="acn">미국 직상장 종목이 있어 일반계좌로 계산했어요</p>':''}</div>`}).join('');
   if(R.length>1){const s=R.slice().sort((a,b)=>b.D.net-a.D.net),gap=s[0].D.net-s[1].D.net;
-    $('win').innerHTML=`<span>같은 ${esc(josa(won(P),'을','를'))} 넣었을 때</span><b>${esc(josa(s[0].n,'이','가'))} 가장 많이 남았어요 (2위보다 ${esc(won(gap))} 더)</b><small>${esc(dot(first))} ~ ${esc(dot(last))} · ${yrs.toFixed(1)}년 · ${cnt.toLocaleString()}회 투입</small>`}
-  else{const x=R[0];$('win').innerHTML=`<span>${esc(josa(won(P),'을','를'))} 넣어서</span><b>세후 ${esc(won(x.D.net))} (${pct(x.D.net/P-1)})</b><small>${esc(dot(first))} ~ ${esc(dot(last))} · ${yrs.toFixed(1)}년 · ${cnt.toLocaleString()}회 투입 · 조합을 추가하면 나란히 비교돼요</small>`}
+    $('win').innerHTML=`<span>같은 ${esc(josa(won(P),'을','를'))} 넣었을 때</span><b>${esc(josa(s[0].n,'이','가'))} 가장 많이 남았어요 (2위보다 ${esc(won(gap))} 더)</b><small>${esc(dot(first))} ~ ${esc(dot(last))} · ${yrs.toFixed(1)}년 · ${how}</small>`}
+  else{const x=R[0];$('win').innerHTML=`<span>${esc(josa(won(P),'을','를'))} 넣어서</span><b>세후 ${esc(won(x.D.net))} (${pct(x.D.net/P-1)})</b><small>${esc(dot(first))} ~ ${esc(dot(last))} · ${yrs.toFixed(1)}년 · ${how} · 조합을 추가하면 나란히 비교돼요</small>`}
   $('figSub').textContent='세금 떼기 전 평가액';
-  $('leg').innerHTML=R.map(x=>`<span><i style="background:${x.col}"></i>${esc(x.n)}</span>`).join('')+'<span><i style="background:var(--inv)"></i>누적 투입금</span>';
+  $('leg').innerHTML=R.map(x=>`<span><i style="background:${x.col}"></i>${esc(x.n)}</span>`).join('')+`<span><i style="background:var(--inv)"></i>${S.mode==='lump'?'투입 원금':'누적 투입금'}</span>`;
   const D=R[0].D,warn=[];
-  if(S.acc==='isa'){if(D.maxC>20000000)warn.push(`한 해 투입이 ${won(D.maxC)}이라 ISA 연 납입 한도 2,000만원을 넘어요.`);if(P>100000000)warn.push('ISA 총 납입 한도 1억원을 넘어요.');if(yrs<3)warn.push('ISA는 3년을 채워야 비과세 혜택을 받아요.')}
-  if(S.acc==='pen'&&D.maxC>18000000)warn.push(`한 해 투입이 ${won(D.maxC)}이라 연금저축 연 납입 한도 1,800만원을 넘어요.`);
+  const lp=S.mode==='lump';
+  if(S.acc==='isa'){if(D.maxC>20000000)warn.push(lp?`ISA는 한 해 2,000만원까지만 넣을 수 있어서 ${won(D.maxC)}을 한 번에 넣을 수 없어요. 참고용으로 봐 주세요.`:`한 해 투입이 ${won(D.maxC)}이라 ISA 연 납입 한도 2,000만원을 넘어요.`);if(P>100000000)warn.push('ISA 총 납입 한도 1억원을 넘어요.');if(yrs<3)warn.push('ISA는 3년을 채워야 비과세 혜택을 받아요.')}
+  if(S.acc==='pen'&&D.maxC>18000000)warn.push(lp?`연금저축은 한 해 1,800만원까지만 넣을 수 있어서 ${won(D.maxC)}을 한 번에 넣을 수 없어요. 참고용으로 봐 주세요.`:`한 해 투입이 ${won(D.maxC)}이라 연금저축 연 납입 한도 1,800만원을 넘어요.`);
+  if(S.acc==='pen'&&lp)warn.push('거치식은 세액공제를 첫해 600만원까지만 받아요.');
   $('pwarn').textContent=warn.join(' ');
   draw();met();cmp();per();years();summary();
 }
@@ -528,10 +551,10 @@ function summary(){
   const{R,days,cnt,yrs,P}=LAST;
   const s=R.slice().sort((a,b)=>b.D.net-a.D.net);
   $('sum').textContent=
-`📊 ETF 적립식 투자 Simulation
+`📊 ETF ${S.mode==='lump'?'거치식':'적립식'} 투자 Simulation
 · 기간: ${dot(days[0])} ~ ${dot(days[days.length-1])} (${yrs.toFixed(1)}년)
-· 조건: ${FN[S.freq]} ${won(S.amt)} · ${ACN[S.acc]} · 분배금 ${S.re?'세후 재투자':'재투자 X'}
-· 총 투입금: ${won(P)} (${cnt}회)
+· 조건: ${S.mode==='lump'?'처음에 '+won(S.lump)+' 한 번에':FN[S.freq]+' '+won(S.amt)} · ${ACN[S.acc]} · 분배금 ${S.re?'세후 재투자':'재투자 X'}
+· 총 투입금: ${won(P)}${S.mode==='lump'?'':' ('+cnt+'회)'}
 
 ${s.map((x,i)=>`${R.length>1?(i+1)+'위 ':''}${x.n}: ${x.T.map(t=>t.n+' '+Math.round(t.w*100)+'%').join(', ')}
    → 세후 ${won(x.D.net)} (${pct(x.D.net/P-1)}) · CAGR ${pct(x.M.cagr)} · MDD ${pct(x.M.mdd)} · 샤프 ${isFinite(x.M.sharpe)?x.M.sharpe.toFixed(2):'-'}${x.acc!==S.acc?' ※ 일반계좌 기준':''}`).join('\n')}
@@ -569,7 +592,7 @@ const ro=new ResizeObserver(draw);ro.observe(svg);
 
 /* ---------- 시작 ---------- */
 (async()=>{
-  $('rf').value=String(S.rf??3);$('amt').value=S.amt.toLocaleString();$('isaT').value=String(S.isa);$('ded').value=String(S.ded);$('pr').value=String(S.pr);
+  $('rf').value=String(S.rf??3);$('lamt').value=(S.lump||0).toLocaleString();$('amt').value=S.amt.toLocaleString();$('isaT').value=String(S.isa);$('ded').value=String(S.ded);$('pr').value=String(S.pr);
   try{const r=await fetch('data/hist/index.json',{cache:'no-store'});if(!r.ok)throw 0;const J=await r.json();
     IDX=(J.items||[]).filter(m=>m&&m.c).map(m=>({c:String(m.c),n:String(m.n||m.c),t:m.t==='us'?'us':'kr',s:String(m.s||''),r:m.r!==undefined&&+m.r>=0?+m.r:100,k:m.k==='dom'?'dom':'oth'}));
     IMAP=new Map(IDX.map(m=>[m.c,m]));
@@ -577,6 +600,7 @@ const ro=new ResizeObserver(draw);ro.observe(svg);
     $('dataInfo').textContent=`과거 시세 ${IDX.length}종목 · ${up?up.replace(/-/g,'.')+' 갱신':''} · 매주 토요일 자동 갱신`;
   }catch(e){$('dataInfo').textContent='과거 시세 목록을 불러오지 못했어요. 잠시 뒤 새로고침해 주세요.'}
   if(IDX.length&&!S.ports.some(P=>P.rows.some(r=>IMAP.has(r.c))))S.ports=[{n:'조합 A',rows:[{c:IDX.find(m=>m.t==='kr')?.c||IDX[0].c,w:100}]}];
+  {const h=location.hash.slice(1);if(h==='lump'||h==='dca')S.mode=h}
   drawPorts();segs();run();
 })();
 }
