@@ -55,6 +55,7 @@ h1{font-size:clamp(30px,4.4vw,46px);line-height:1.06;margin:0 0 8px;text-wrap:ba
 .kv div{background:var(--mint2);border-radius:10px;padding:7px 9px}
 .kv b{display:block;font:600 15px 'Inter Tight','Noto Sans KR';white-space:nowrap;color:var(--ink)}
 .kv span{font-size:12px;color:var(--mute)}
+.rc .aft{font-size:13px;color:var(--mute);margin:6px 0 0;line-height:1.45}.rc .aft b{color:var(--ink);font-weight:600}.rc .aft span{display:block}
 .rc .acn{font-size:12.5px;color:var(--warnc);margin:8px 0 0}
 .win{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-size:16px;padding:12px 16px;border-radius:14px;background:var(--deep);color:#fff}
 .win b{font:700 18px 'Inter Tight','Noto Sans KR'}.win small{color:#eadfd0;font-size:13px}
@@ -188,7 +189,7 @@ footer a{color:var(--deep)}
 
  <section class="strip card"><h3>성과 지표 <span id="mSub"></span></h3>
   <div class="scroll"><table id="met"></table></div>
-  <p class="note"><b>CAGR·MDD·변동성·샤프지수</b>는 넣은 돈의 시점과 상관없이 조합 자체가 굴러간 성적(시간가중수익률)이에요. 백테스트 사이트에서 흔히 보는 값과 같은 방식이에요. <b>XIRR</b>은 세금까지 뗀 내 돈의 연환산 수익률, <b>최대 평가손실</b>은 투입 원금 대비 가장 많이 물렸을 때예요. 샤프지수는 월간 수익률로 계산했어요. 칸마다 가장 좋은 값을 칠했어요.</p></section>
+  <p class="note"><b>CAGR·MDD·변동성·샤프지수</b>는 넣은 돈의 시점과 상관없이 조합 자체가 굴러간 성적(시간가중수익률)이에요. 백테스트 사이트에서 흔히 보는 값과 같은 방식이에요. <b>XIRR</b>은 팔기 전 평가액 기준으로 본 내 돈의 연환산 수익률, <b>최저 수익률</b>은 투입 원금 대비 가장 많이 물렸을 때의 수익률이에요. 샤프지수는 월간 수익률로 계산했어요. 칸마다 가장 좋은 값을 칠했어요.</p></section>
 
  <section class="strip card"><h3>계좌별 세후 비교 <span id="cmpSub"></span></h3>
   <div class="scroll"><table id="cmp"></table></div>
@@ -498,7 +499,7 @@ async function run(){
     const us=T.some(t=>t.us),acc=us?'gen':S.acc;
     const D=simulate(ctx,T,acc,re,true);
     const A={};['gen','isa','pen'].forEach(z=>{if(!us||z==='gen')A[z]=simulate(ctx,T,z,re,false)});
-    const irr=xirr([...flowsBase,[days[days.length-1],D.net]]);
+    const irr=xirr([...flowsBase,[days[days.length-1],D.V]]);
     let worst=0;for(let i=0;i<days.length;i++)if(D.inv[i]>0){const q=D.val[i]/D.inv[i]-1;if(q<worst)worst=q}
     return{...x,T,us,acc,D,A,irr,worst,M:metrics(days,D,buys),col:pcol(x.p)};
   });
@@ -509,21 +510,23 @@ async function run(){
 /* ---------- 그리기 ---------- */
 function render(){
   const{R,days,cnt,yrs,P}=LAST,first=days[0],last=days[days.length-1];
-  const best=R.reduce((m,x)=>x.D.net>m.D.net?x:m,R[0]);
+  const best=R.reduce((m,x)=>x.D.V>m.D.V?x:m,R[0]);
+  const OUT={gen:'다 팔면',isa:'만기 해지하면',pen:'연금으로 받으면'};
   const who=R.length>1?`${R.length}개 조합`:(R[0].T.length>1?R[0].T[0].n+' 외 '+(R[0].T.length-1)+'종목':R[0].T[0].n);
   $('ttl').textContent=S.mode==='lump'?`${who}, ${dot(first).slice(0,4)}년에 ${won(S.lump)} 넣었다면?`:`${who}, ${FN[S.freq]} ${won(S.amt)}씩 모았다면?`;
   const how=S.mode==='lump'?`${dot(first)} 한 번에 투입`:`${cnt.toLocaleString()}회 투입`;
-  $('res').innerHTML=R.map(x=>{const r=x.D.net/x.D.P-1;return`<div class="card rc" style="--c:${x.col}">
+  $('res').innerHTML=R.map(x=>{const r=x.D.V/x.D.P-1;return`<div class="card rc" style="--c:${x.col}">
     <div class="lab">${esc(x.n)}${R.length>1&&x===best?'<em>1위</em>':''}</div>
     <p class="mix">${x.T.map(t=>esc(t.n)+' '+Math.round(t.w*100)+'%').join(' · ')}</p>
-    <div class="big">${esc(won(x.D.net))}</div>
-    <div><span class="rt ${ud(r)}">${pct(r)}</span> <span class="note" style="margin:0">${ACN[x.acc]} 세후</span></div>
+    <div class="big">${esc(won(x.D.V))}</div>
+    <div><span class="rt ${ud(r)}">${pct(r)}</span> <span class="note" style="margin:0">${ACN[x.acc]} · 팔기 전 평가액</span></div>
+    <p class="aft">${OUT[x.acc]} 세후 <b>${esc(won(x.D.net))}</b> <span>(세금 −${esc(won(x.D.tax))}${x.D.refund?` · 세액공제 환급 +${esc(won(x.D.refund))} 포함`:''})</span></p>
     <div class="kv"><div><span>CAGR</span><b>${pct(x.M.cagr)}</b></div><div><span>MDD</span><b>${pct(x.M.mdd)}</b></div><div><span>샤프지수</span><b>${isFinite(x.M.sharpe)?x.M.sharpe.toFixed(2):'-'}</b></div>
-     <div><span>XIRR</span><b>${pct(x.irr)}</b></div><div><span>최대 평가손실</span><b>${pct(x.worst)}</b></div><div><span>받은 분배금</span><b>${esc(won(x.D.dnet.reduce((a,b)=>a+b,0)))}</b></div></div>
+     <div><span>XIRR</span><b>${pct(x.irr)}</b></div><div><span>최저 수익률</span><b>${pct(x.worst)}</b></div><div><span>받은 분배금</span><b>${esc(won(x.D.dnet.reduce((a,b)=>a+b,0)))}</b></div></div>
     ${x.acc!==S.acc?'<p class="acn">미국 직상장 종목이 있어 일반계좌로 계산했어요</p>':''}</div>`}).join('');
-  if(R.length>1){const s=R.slice().sort((a,b)=>b.D.net-a.D.net),gap=s[0].D.net-s[1].D.net;
-    $('win').innerHTML=`<span>같은 ${esc(josa(won(P),'을','를'))} 넣었을 때</span><b>${esc(josa(s[0].n,'이','가'))} 가장 많이 남았어요 (2위보다 ${esc(won(gap))} 더)</b><small>${esc(dot(first))} ~ ${esc(dot(last))} · ${yrs.toFixed(1)}년 · ${how}</small>`}
-  else{const x=R[0];$('win').innerHTML=`<span>${esc(josa(won(P),'을','를'))} 넣어서</span><b>세후 ${esc(won(x.D.net))} (${pct(x.D.net/P-1)})</b><small>${esc(dot(first))} ~ ${esc(dot(last))} · ${yrs.toFixed(1)}년 · ${how} · 조합을 추가하면 나란히 비교돼요</small>`}
+  if(R.length>1){const s=R.slice().sort((a,b)=>b.D.V-a.D.V),gap=s[0].D.V-s[1].D.V;
+    $('win').innerHTML=`<span>같은 ${esc(josa(won(P),'을','를'))} 넣었을 때</span><b>${esc(josa(s[0].n,'이','가'))} 평가액이 가장 커요 (2위보다 ${esc(won(gap))} 더)</b><small>${esc(dot(first))} ~ ${esc(dot(last))} · ${yrs.toFixed(1)}년 · ${how}</small>`}
+  else{const x=R[0];$('win').innerHTML=`<span>${esc(josa(won(P),'을','를'))} 넣어서</span><b>평가액 ${esc(won(x.D.V))} (${pct(x.D.V/P-1)})</b><small>${esc(dot(first))} ~ ${esc(dot(last))} · ${yrs.toFixed(1)}년 · ${how} · 조합을 추가하면 나란히 비교돼요</small>`}
   $('figSub').textContent='세금 떼기 전 평가액';
   $('leg').innerHTML=R.map(x=>`<span><i style="background:${x.col}"></i>${esc(x.n)}</span>`).join('')+`<span><i style="background:var(--inv)"></i>${S.mode==='lump'?'투입 원금':'누적 투입금'}</span>`;
   const D=R[0].D,warn=[];
@@ -538,7 +541,7 @@ function met(){
   const{R}=LAST;
   const rfTxt=S.rfMode!=='fix'&&BR.length?`무위험 수익률 = 그때그때 기준금리 (이 기간 평균 ${isFinite(R[0].M.rfAvg)?(R[0].M.rfAvg*100).toFixed(2):'-'}%)`:`무위험 수익률 ${(+S.rf||0).toFixed(2)}% 고정`;
   $('mSub').textContent=`세금 떼기 전 · ${rfTxt} · 꽉 찬 ${R[0].M.months}개월 기준`;
-  const cols=[['CAGR',x=>x.M.cagr,pct,1],['MDD',x=>x.M.mdd,pct,1],['연 변동성',x=>x.M.vol,v=>isFinite(v)?(v*100).toFixed(1)+'%':'-',-1],['샤프지수',x=>x.M.sharpe,v=>isFinite(v)?v.toFixed(2):'-',1],['최고의 달',x=>x.M.best,pct,0],['최악의 달',x=>x.M.worstM,pct,0],['XIRR',x=>x.irr,pct,1],['최대 평가손실',x=>x.worst,pct,1]];
+  const cols=[['CAGR',x=>x.M.cagr,pct,1],['MDD',x=>x.M.mdd,pct,1],['연 변동성',x=>x.M.vol,v=>isFinite(v)?(v*100).toFixed(1)+'%':'-',-1],['샤프지수',x=>x.M.sharpe,v=>isFinite(v)?v.toFixed(2):'-',1],['최고의 달',x=>x.M.best,pct,0],['최악의 달',x=>x.M.worstM,pct,0],['XIRR',x=>x.irr,pct,1],['최저 수익률',x=>x.worst,pct,1]];
   const bestv=cols.map(([,f,,dir])=>{if(!dir||R.length<2)return null;const vs=R.map(f).filter(isFinite);return vs.length?(dir>0?Math.max(...vs):Math.min(...vs)):null});
   $('met').innerHTML=`<thead><tr><th>조합</th>${cols.map(c=>`<th>${c[0]}</th>`).join('')}</tr></thead><tbody>`+
    R.map(x=>`<tr><td><span class="dot" style="background:${x.col}"></span>${esc(x.n)}</td>${cols.map(([,f,fm],j)=>{const v=f(x);return`<td class="${bestv[j]!==null&&v===bestv[j]?'best':''}">${esc(fm(v))}</td>`}).join('')}</tr>`).join('')+'</tbody>';
@@ -569,7 +572,7 @@ function years(){
 }
 function summary(){
   const{R,days,cnt,yrs,P}=LAST;
-  const s=R.slice().sort((a,b)=>b.D.net-a.D.net);
+  const s=R.slice().sort((a,b)=>b.D.V-a.D.V);
   $('sum').textContent=
 `📊 ETF ${S.mode==='lump'?'거치식':'적립식'} 투자 Simulation
 · 기간: ${dot(days[0])} ~ ${dot(days[days.length-1])} (${yrs.toFixed(1)}년)
@@ -577,8 +580,8 @@ function summary(){
 · 총 투입금: ${won(P)}${S.mode==='lump'?'':' ('+cnt+'회)'}
 
 ${s.map((x,i)=>`${R.length>1?(i+1)+'위 ':''}${x.n}: ${x.T.map(t=>t.n+' '+Math.round(t.w*100)+'%').join(', ')}
-   → 세후 ${won(x.D.net)} (${pct(x.D.net/P-1)}) · CAGR ${pct(x.M.cagr)} · MDD ${pct(x.M.mdd)} · 샤프 ${isFinite(x.M.sharpe)?x.M.sharpe.toFixed(2):'-'}${x.acc!==S.acc?' ※ 일반계좌 기준':''}`).join('\n')}
-${R.length>1?`\n→ 1위 ${josa(s[0].n,'이','가')} 2위보다 ${won(s[0].D.net-s[1].D.net)} 더 남았어요.`:''}
+   → 평가액 ${won(x.D.V)} (${pct(x.D.V/P-1)}) · 팔면 세후 ${won(x.D.net)} · CAGR ${pct(x.M.cagr)} · MDD ${pct(x.M.mdd)} · 샤프 ${isFinite(x.M.sharpe)?x.M.sharpe.toFixed(2):'-'}${x.acc!==S.acc?' ※ 일반계좌 기준':''}`).join('\n')}
+${R.length>1?`\n→ 1위 ${josa(s[0].n,'이','가')} 2위보다 평가액이 ${won(s[0].D.V-s[1].D.V)} 더 커요.`:''}
 ※ 과거 시세 기준 시뮬레이션이며 미래 수익을 보장하지 않아요.`;
 }
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('sum').textContent);$('copied').textContent='복사했어요'}catch(e){$('copied').textContent='복사가 막혔어요. 직접 선택해 복사해 주세요'}};
