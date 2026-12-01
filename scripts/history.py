@@ -297,8 +297,39 @@ def merge_kr_divs(rows, yahoo_divs, kind):
     return divs
 
 
+BOK_URL = "https://www.bok.or.kr/portal/singl/baseRate/list.do"
+
+
+def update_base_rate():
+    """한국은행 기준금리 변동 표를 읽어 data/hist/base_rate.json을 갱신해요 (샤프지수 무위험 수익률용).
+    읽은 표가 이상하면(행이 너무 적거나 최근 기록이 사라지면) 기존 파일을 그대로 둬요."""
+    path = HIST / "base_rate.json"
+    old = load_json(path, {"items": []})
+    try:
+        r = requests.get(BOK_URL, params={"dataSeCd": "01", "menuNo": "200643"}, headers=UA, timeout=30)
+        r.raise_for_status()
+        text = re.sub(r"\s+", " ", r.text)
+        rows = []
+        for y, m, d, rate in re.findall(r"<td[^>]*>\s*(\d{4})\s*</td>\s*<td[^>]*>\s*(\d{1,2})월\s*(\d{1,2})일\s*</td>\s*<td[^>]*>\s*([\d.]+)\s*</td>", text):
+            rows.append([f"{int(y):04d}-{int(m):02d}-{int(d):02d}", float(rate)])
+        rows = sorted({k: v for k, v in rows}.items())
+        rows = [[k, v] for k, v in rows]
+        prev = old.get("items", [])
+        if len(rows) < 40 or (prev and rows[-1][0] < prev[-1][0]) or not all(0 <= v < 20 for _, v in rows):
+            warn(f"기준금리 표가 이상해 기존 파일을 유지해요 ({len(rows)}행)")
+            return
+        if rows != prev:
+            path.write_text(json.dumps({"source": old.get("source", "한국은행 기준금리 변동추이"),
+                                        "updatedAt": datetime.now(KST).date().isoformat(), "items": rows},
+                                       ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+        print(f"기준금리 {len(rows)}건, 최근 {rows[-1][0]} {rows[-1][1]}%")
+    except Exception as e:
+        warn(f"기준금리 갱신 실패: {e}")
+
+
 def main():
     HIST.mkdir(parents=True, exist_ok=True)
+    update_base_rate()
     cfg = load_json(DATA / "tickers.json", {"us": [], "kr": []})
     extra = load_json(DATA / "hist_list.json", {"us": [], "kr": []})
     etf = load_json(DATA / "etf.json", {})

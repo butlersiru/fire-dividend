@@ -179,7 +179,9 @@ footer a{color:var(--deep)}
     <p class="hint" id="accHint"></p></div>
    <div><span class="fl">분배금</span><div class="seg" id="re"><button type="button" data-v="1">재투자 O (세후)</button><button type="button" data-v="0">재투자 X</button></div>
     <p class="hint" id="reHint"></p>
-    <div style="margin-top:12px"><label for="rf">샤프지수 무위험 수익률 (연)</label><span class="u"><input id="rf" inputmode="decimal"><em>%</em></span><p class="hint">기본 3.0%는 한국은행 기준금리(2026년 11월)예요.</p></div></div>
+    <div style="margin-top:12px"><span class="fl">샤프지수 무위험 수익률</span><div class="seg" id="rfm"><button type="button" data-v="bok">실제 기준금리</button><button type="button" data-v="fix">직접 입력</button></div>
+     <div id="rfFix" style="margin-top:8px"><span class="u"><input id="rf" inputmode="decimal" aria-label="무위험 수익률 (연)"><em>%</em></span></div>
+     <p class="hint" id="rfHint"></p></div></div>
   </div>
   <div class="warnbox" id="pwarn"></div>
  </section>
@@ -207,7 +209,7 @@ footer a{color:var(--deep)}
    <li><b>일반계좌 매도</b>: 국내주식형 ETF 매매차익은 비과세, 그 외 국내 ETF는 매매차익의 15.4%, 미국 종목은 원화 기준 양도차익에서 250만원을 빼고 22%예요. 마지막 날 한 번에 판다고 봐요.</li>
    <li><b>ISA</b>: 만기에 순이익에서 200만원(서민형 400만원)을 빼고 9.9%예요. 국내주식형 ETF 매매차익은 순이익에서 빼요. 연 2,000만원까지 넣을 수 있어요.</li>
    <li><b>연금저축</b>: 세액공제는 해마다 600만원까지예요. 연금으로 받을 때 공제받은 원금과 수익에 3.3~5.5%를 매겨요. 연 1,500만원을 넘게 받으면 16.5% 분리과세나 종합과세를 골라야 해요.</li>
-   <li><b>성과 지표</b>: 그날 넣은 돈을 뺀 하루 수익률을 이어 붙인 시간가중수익률로 CAGR·MDD를 구해요. 샤프지수는 (월 수익률 − 무위험 수익률) 평균 ÷ 월 수익률 표준편차 × √12예요.</li>
+   <li><b>성과 지표</b>: 그날 넣은 돈을 뺀 하루 수익률을 이어 붙인 시간가중수익률로 CAGR·MDD를 구해요. 샤프지수는 (월 수익률 − 그달 무위험 수익률) 평균 ÷ 그 초과수익률의 표준편차 × √12예요. 무위험 수익률은 기본으로 한국은행 기준금리를 달마다 그때 값으로 써요(2008년 3월 이전은 콜금리 목표). 첫 매수일부터 재고, 한 달을 다 채우지 못한 처음·끝 달은 빼요.</li>
    <li>미국 직상장 종목이 든 조합은 ISA·연금저축에 담을 수 없어 일반계좌로 계산해요. 금융소득종합과세, 건보료, 과표기준가는 넣지 않았어요. 과거 수익률이 미래를 보장하지 않아요.</li>
   </ul></section>
  </div>
@@ -226,8 +228,8 @@ const DAY=864e5;
 const LS='fireSimV2';
 const ACN={gen:'일반계좌',isa:'ISA',pen:'연금저축'};
 const FN={d:'매일',w:'매주',m:'매달'};
-let IDX=[],IMAP=new Map(),CACHE=new Map(),FX=null,LAST=null;
-let S={ports:[{n:'조합 A',rows:[{c:'360750',w:60},{c:'446720',w:40}]},{n:'조합 B',rows:[{c:'133690',w:100}]}],freq:'m',amt:500000,when:1,acc:'gen',re:1,from:'',to:'',isa:2000000,ded:0.132,pr:0.055,rf:3,mode:'dca',lump:10000000};
+let IDX=[],IMAP=new Map(),CACHE=new Map(),FX=null,LAST=null,BR=[],BRD='';
+let S={ports:[{n:'조합 A',rows:[{c:'360750',w:60},{c:'446720',w:40}]},{n:'조합 B',rows:[{c:'133690',w:100}]}],freq:'m',amt:500000,when:1,acc:'gen',re:1,from:'',to:'',isa:2000000,ded:0.132,pr:0.055,rf:3.25,rfMode:'bok',mode:'dca',lump:10000000};
 try{const s=JSON.parse(localStorage.getItem(LS)||'null');if(s&&Array.isArray(s.ports)&&s.ports.length)S={...S,...s};
   else{const o=JSON.parse(localStorage.getItem('fireSimV1')||'null');if(o&&Array.isArray(o.rows)){const{rows,...rest}=o;S={...S,...rest,ports:[{n:'조합 A',rows}]}}}}catch(e){}
 const save=()=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}};
@@ -354,6 +356,9 @@ function segs(){
   $('setSub').textContent=lp?'모든 조합에 똑같이 적용돼요. 처음 넣는 돈을 조합마다 비중대로 나눠 사요.':'모든 조합에 똑같이 적용돼요. 투입금은 조합마다 비중대로 나눠 사요.';
   if(!LAST)$('ttl').textContent=lp?'ETF 거치식 투자 시뮬레이터':'ETF 적립식 투자 시뮬레이터';
   [['freq',S.freq],['acc',S.acc],['re',String(S.re)]].forEach(([id,v])=>$(id).querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===v)));
+  $('rfm').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===(S.rfMode==='fix'?'fix':'bok')));
+  $('rfFix').hidden=S.rfMode!=='fix';
+  $('rfHint').textContent=S.rfMode==='fix'?'모든 달에 같은 금리를 적용해요.':BR.length?`한국은행 기준금리를 달마다 그때 금리로 적용해요. 지금은 ${BR[BR.length-1][1].toFixed(2)}% (${BRD} 결정)이고, 매주 자동 갱신돼요.`:'기준금리 기록을 불러오지 못해 직접 입력값을 써요.';
   $('isaOpt').hidden=S.acc!=='isa';$('penOpt').hidden=S.acc!=='pen';
   const us=S.ports.filter(hasUS).map(P=>P.n);
   $('accHint').textContent={gen:'분배금은 받을 때마다 세금을 떼고, 마지막 날 팔 때 매매차익 세금까지 반영해요.',isa:'분배금 세금을 미뤘다가 만기에 순이익 기준으로 한 번에 정산해요. 의무 가입 3년이에요.',pen:'분배금·매매차익 세금 없이 굴리고, 55세 이후 연금으로 받을 때 연금소득세를 떼요.'}[S.acc]+(S.acc!=='gen'&&us.length?` 미국 직상장 종목이 든 ${josa(us.join(', '),'은','는')} 일반계좌로 계산해요.`:'');
@@ -373,6 +378,7 @@ $('mode').addEventListener('click',e=>{const b=e.target.closest('button');if(!b|
 $('lamt').addEventListener('input',e=>{const v=num(e.target.value);S.lump=v;const p=e.target.selectionStart,l=e.target.value.length;e.target.value=v?v.toLocaleString():'';const d=e.target.value.length-l;try{e.target.setSelectionRange(p+d,p+d)}catch(_){}changed()});
 $('lchips').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.lump=+b.dataset.a;$('lamt').value=S.lump.toLocaleString();changed()};
 window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if((h==='lump'||h==='dca')&&h!==S.mode){S.mode=h;segs();changed(true)}});
+$('rfm').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.rfMode=b.dataset.v;segs();changed()});
 $('rf').addEventListener('input',e=>{const v=parseFloat(e.target.value);S.rf=isFinite(v)?v:0;changed()});
 [['isaT','isa'],['ded','ded'],['pr','pr']].forEach(([id,k])=>$(id).onchange=e=>{S[k]=+e.target.value;changed()});
 $('from').onchange=e=>{S.from=e.target.value;changed()};$('to').onchange=e=>{S.to=e.target.value;changed()};
@@ -431,24 +437,37 @@ function xirr(flows){
 }
 
 function metrics(days,D,buys){
-  // 시간가중수익률 지수: 그날 넣은 돈을 빼고 전날 평가액 대비 얼마나 움직였는지
-  const n=days.length,idx=new Float64Array(n);idx[0]=1;
-  for(let i=1;i<n;i++){const a=(buys.get(i)||0)*unit(),prev=D.val[i-1];idx[i]=prev>0?idx[i-1]*((D.val[i]-a)/prev):idx[i-1]}
-  const yrs=(days[n-1]-days[0])/365.25;
+  // 시간가중수익률 지수: 그날 넣은 돈을 빼고 전날 평가액 대비 얼마나 움직였는지. 첫 매수일부터 계산해요.
+  const n=days.length;let i0=0;while(i0<n&&!(buys.get(i0)>0))i0++;
+  if(i0>=n-1)return{cagr:NaN,mdd:NaN,sharpe:NaN,vol:NaN,best:NaN,worstM:NaN,months:0};
+  const idx=new Float64Array(n);idx[i0]=1;
+  for(let i=i0+1;i<n;i++){const a=(buys.get(i)||0)*unit(),prev=D.val[i-1];idx[i]=prev>0?idx[i-1]*((D.val[i]-a)/prev):idx[i-1]}
+  const yrs=(days[n-1]-days[i0])/365.25;
   const cagr=yrs>0.2?Math.pow(idx[n-1],1/yrs)-1:NaN;
-  let pk=0,mdd=0;for(const v of idx){if(v>pk)pk=v;const r=v/pk-1;if(r<mdd)mdd=r}
-  const me=[];let lastM=-1;
-  for(let i=0;i<n;i++){const d=new Date(days[i]*DAY),m=d.getUTCFullYear()*12+d.getUTCMonth();if(m!==lastM){me.push(i?idx[i-1]:idx[0]);lastM=m}}
-  me.push(idx[n-1]);
-  const mr=[];for(let i=1;i<me.length;i++)mr.push(me[i]/me[i-1]-1);
-  const rfm=Math.pow(1+(S.rf||0)/100,1/12)-1;
+  let pk=0,mdd=0;for(let i=i0;i<n;i++){const v=idx[i];if(v>pk)pk=v;const r=v/pk-1;if(r<mdd)mdd=r}
+  // 월말 지수 → 월 수익률. 처음·끝 달이 한 달을 다 채우지 못하면 빼요(표준 방식).
+  const mk=e=>{const d=new Date(e*DAY);return d.getUTCFullYear()*12+d.getUTCMonth()};
+  const ends=[];let cur=mk(days[i0]);
+  for(let i=i0;i<n;i++){const m=mk(days[i]);if(m!==cur){ends.push(i-1);cur=m}}
+  ends.push(n-1);
+  const startFull=(i0>0&&mk(days[i0-1])===mk(days[i0]))?false:new Date(days[i0]*DAY).getUTCDate()<=5;
+  const endFull=new Date(days[n-1]*DAY).getUTCDate()>=25;
+  const pts=[];if(startFull)pts.push(i0);pts.push(...ends);if(!endFull)pts.pop();
+  const mr=[];for(let k=1;k<pts.length;k++)mr.push(idx[pts[k]]/idx[pts[k-1]]-1);
+  // 무위험 수익률: 실제 기준금리면 그 구간 날짜마다 그때 금리를 평균해 구간 길이만큼 복리로, 직접 입력이면 고정값
+  const useBok=S.rfMode!=='fix'&&BR.length;
+  const rfs=[];for(let k=1;k<pts.length;k++){const a=days[pts[k-1]],b=days[pts[k]],len=b-a;
+    let ann=(+S.rf||0)/100;if(useBok){let sum=0;for(let e=a;e<b;e++)sum+=rateAt(e);ann=len?sum/len/100:rateAt(a)/100}
+    rfs.push(Math.pow(1+ann,len/365.25)-1)}
   let sharpe=NaN,vol=NaN;
-  if(mr.length>=6){const ex=mr.map(r=>r-rfm),mu=ex.reduce((a,b)=>a+b,0)/ex.length;
-    const m0=mr.reduce((a,b)=>a+b,0)/mr.length,sd=Math.sqrt(mr.reduce((a,b)=>a+(b-m0)**2,0)/(mr.length-1));
-    vol=sd*Math.sqrt(12);sharpe=sd>0?mu/sd*Math.sqrt(12):NaN}
+  if(mr.length>=6){const m0=mr.reduce((a,b)=>a+b,0)/mr.length,sd=Math.sqrt(mr.reduce((a,b)=>a+(b-m0)**2,0)/(mr.length-1));
+    const ex=mr.map((r,k)=>r-rfs[k]),e0=ex.reduce((a,b)=>a+b,0)/ex.length,se=Math.sqrt(ex.reduce((a,b)=>a+(b-e0)**2,0)/(ex.length-1));
+    vol=sd*Math.sqrt(12);sharpe=se>0?e0/se*Math.sqrt(12):NaN}
+  const rfAvg=rfs.length?Math.pow(rfs.reduce((a,b)=>a*(1+b),1),365.25/Math.max(1,days[pts[pts.length-1]]-days[pts[0]]))-1:NaN;
   const best=mr.length?Math.max(...mr):NaN,worstM=mr.length?Math.min(...mr):NaN;
-  return{cagr,mdd,sharpe,vol,best,worstM};
+  return{cagr,mdd,sharpe,vol,best,worstM,months:mr.length,rfAvg};
 }
+function rateAt(e){let lo=0,hi=BR.length-1,r=BR[0]?BR[0][1]:0;while(lo<=hi){const m=(lo+hi)>>1;if(BR[m][0]<=e){r=BR[m][1];lo=m+1}else hi=m-1}return r}
 async function run(){
   const PS=S.ports.map((P,p)=>({p,n:P.n.trim()||'조합 '+PN[p],rows:P.rows.filter(r=>r.c&&meta(r.c)&&(+r.w||0)>0)})).filter(x=>x.rows.length);
   if(!PS.length){$('res').innerHTML='';$('win').textContent='조합에 종목을 담고 비중을 넣으면 결과가 여기 나와요.';LAST=null;return}
@@ -517,7 +536,8 @@ function render(){
 }
 function met(){
   const{R}=LAST;
-  $('mSub').textContent=`세금 떼기 전 · 무위험 수익률 ${(+S.rf||0).toFixed(1)}%`;
+  const rfTxt=S.rfMode!=='fix'&&BR.length?`무위험 수익률 = 그때그때 기준금리 (이 기간 평균 ${isFinite(R[0].M.rfAvg)?(R[0].M.rfAvg*100).toFixed(2):'-'}%)`:`무위험 수익률 ${(+S.rf||0).toFixed(2)}% 고정`;
+  $('mSub').textContent=`세금 떼기 전 · ${rfTxt} · 꽉 찬 ${R[0].M.months}개월 기준`;
   const cols=[['CAGR',x=>x.M.cagr,pct,1],['MDD',x=>x.M.mdd,pct,1],['연 변동성',x=>x.M.vol,v=>isFinite(v)?(v*100).toFixed(1)+'%':'-',-1],['샤프지수',x=>x.M.sharpe,v=>isFinite(v)?v.toFixed(2):'-',1],['최고의 달',x=>x.M.best,pct,0],['최악의 달',x=>x.M.worstM,pct,0],['XIRR',x=>x.irr,pct,1],['최대 평가손실',x=>x.worst,pct,1]];
   const bestv=cols.map(([,f,,dir])=>{if(!dir||R.length<2)return null;const vs=R.map(f).filter(isFinite);return vs.length?(dir>0?Math.max(...vs):Math.min(...vs)):null});
   $('met').innerHTML=`<thead><tr><th>조합</th>${cols.map(c=>`<th>${c[0]}</th>`).join('')}</tr></thead><tbody>`+
@@ -592,7 +612,7 @@ const ro=new ResizeObserver(draw);ro.observe(svg);
 
 /* ---------- 시작 ---------- */
 (async()=>{
-  $('rf').value=String(S.rf??3);$('lamt').value=(S.lump||0).toLocaleString();$('amt').value=S.amt.toLocaleString();$('isaT').value=String(S.isa);$('ded').value=String(S.ded);$('pr').value=String(S.pr);
+  $('rf').value=String(S.rf??3.25);$('lamt').value=(S.lump||0).toLocaleString();$('amt').value=S.amt.toLocaleString();$('isaT').value=String(S.isa);$('ded').value=String(S.ded);$('pr').value=String(S.pr);
   try{const r=await fetch('data/hist/index.json',{cache:'no-store'});if(!r.ok)throw 0;const J=await r.json();
     IDX=(J.items||[]).filter(m=>m&&m.c).map(m=>({c:String(m.c),n:String(m.n||m.c),t:m.t==='us'?'us':'kr',s:String(m.s||''),r:m.r!==undefined&&+m.r>=0?+m.r:100,k:m.k==='dom'?'dom':'oth'}));
     IMAP=new Map(IDX.map(m=>[m.c,m]));
@@ -600,6 +620,9 @@ const ro=new ResizeObserver(draw);ro.observe(svg);
     $('dataInfo').textContent=`과거 시세 ${IDX.length}종목 · ${up?up.replace(/-/g,'.')+' 갱신':''} · 매주 토요일 자동 갱신`;
   }catch(e){$('dataInfo').textContent='과거 시세 목록을 불러오지 못했어요. 잠시 뒤 새로고침해 주세요.'}
   if(IDX.length&&!S.ports.some(P=>P.rows.some(r=>IMAP.has(r.c))))S.ports=[{n:'조합 A',rows:[{c:IDX.find(m=>m.t==='kr')?.c||IDX[0].c,w:100}]}];
+  try{const r=await fetch('data/hist/base_rate.json',{cache:'no-store'});if(r.ok){const J=await r.json();
+    BR=(J.items||[]).filter(x=>Array.isArray(x)&&/^\d{4}-\d{2}-\d{2}$/.test(x[0])&&isFinite(+x[1])).map(x=>[s2e(x[0]),+x[1]]).sort((a,b)=>a[0]-b[0]);
+    if(BR.length)BRD=e2s(BR[BR.length-1][0]).replace(/-/g,'.')}}catch(e){}
   {const h=location.hash.slice(1);if(h==='lump'||h==='dca')S.mode=h}
   drawPorts();segs();run();
 })();
